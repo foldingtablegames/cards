@@ -19,7 +19,8 @@ void main() {
         tester.view.physicalSize = e.value;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final players = def.info.maxPlayers.clamp(2, 6);
+        final solo = def.info.family == 'solitaire';
+        final players = solo ? 1 : def.info.maxPlayers.clamp(2, 6);
         final session = LocalSession(
           def,
           players: players,
@@ -35,10 +36,13 @@ void main() {
         await tester.pump();
 
         final keys = [
+          if (solo)
+            for (final p in session.view!.piles)
+              if (p.id != 'waste' && p.id != 'done') ValueKey('sol-${p.id}'),
           for (var s = 1; s < players; s++) ValueKey('seat$s'),
-          const ValueKey('status'),
+          if (!solo) const ValueKey('status'),
           const ValueKey('buttons'),
-          if (session.view!.seatPileCards > 0) const ValueKey('ownPiles'),
+          if (!solo && session.view!.seatPileCards > 0) const ValueKey('ownPiles'),
         ];
         Map<Key, Rect> rects() => {
           for (final k in keys)

@@ -28,6 +28,11 @@ class GameInfo {
   /// table, until its engine is moved onto [CardGame].
   final bool external;
 
+  /// Variants of one game (the Solitaire games) share a family and a single
+  /// tile in the lobby; only the family's own entry is [listed].
+  final String? family;
+  final bool listed;
+
   const GameInfo({
     required this.id,
     required this.name,
@@ -38,6 +43,8 @@ class GameInfo {
     this.status = GameStatus.planned,
     this.rating = RatingMode.individual,
     this.external = false,
+    this.family,
+    this.listed = true,
   }) : defaultPlayers = defaultPlayers ?? minPlayers;
 
   bool get multiplayer => maxPlayers > 1;
@@ -149,10 +156,82 @@ const gameCatalog = <GameInfo>[
   GameInfo(
     id: 'solitaire',
     name: 'Solitaire',
-    blurb: 'Klondike, FreeCell, Spider and more.',
+    blurb: 'Klondike, FreeCell and Spider.',
     minPlayers: 1,
     maxPlayers: 1,
+    status: GameStatus.playable,
     rating: RatingMode.highScore,
+  ),
+  ...solitaireVariants,
+];
+
+/// The Solitaire games. Each has its own high-score table.
+const solitaireVariants = <GameInfo>[
+  GameInfo(
+    id: 'klondike-1',
+    name: 'Klondike (draw 1)',
+    blurb: 'The classic. Build up the foundations from Ace to King; turn one card at a time.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'klondike-3',
+    name: 'Klondike (draw 3)',
+    blurb: 'Klondike turning three cards at a time. Harder.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'freecell',
+    name: 'FreeCell',
+    blurb: 'Every card face up, four free cells. Almost every deal can be won.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'spider-1',
+    name: 'Spider (1 suit)',
+    blurb: 'Two decks of spades. Build King-to-Ace runs to clear them.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'spider-2',
+    name: 'Spider (2 suits)',
+    blurb: 'Spades and hearts. Runs must be one suit to clear.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'spider-4',
+    name: 'Spider (4 suits)',
+    blurb: 'All four suits. For experts.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
   ),
 ];
 

@@ -2,7 +2,14 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+
+import 'dart:convert';
+
 import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:http/http.dart' as http;
+
+import '../services/profile.dart';
+import '../services/server.dart';
 
 import 'game_session.dart';
 
@@ -82,13 +89,57 @@ class LocalSession extends GameSession {
       _error = e.message;
     }
     _refresh();
+    if (game.isOver) _postHighScore();
+  }
+
+  final List<String> _notes = [];
+  bool _posted = false;
+
+  @override
+  List<String> get resultNotes => _notes;
+
+  /// Solo games post winning scores to the high-score table for players
+  /// with a username.
+  Future<void> _postHighScore() async {
+    if (_posted) return;
+    _posted = true;
+    final score = game.highScore(0);
+    if (score == null || def.info.rating != RatingMode.highScore) return;
+    if (!profile.named) {
+      _notes.add('Pick a username to put scores like this on the leaderboard.');
+      if (!_disposed) notifyListeners();
+      return;
+    }
+    try {
+      final res = await http.post(
+        ServerConfig.api('highscores/${def.id}'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode({
+          'name': profile.name,
+          'token': profile.token,
+          'score': score,
+        }),
+      );
+      _notes.add(
+        res.statusCode == 200
+            ? 'Score posted to the leaderboard.'
+            : "Couldn't post your score.",
+      );
+    } catch (_) {
+      _notes.add("Couldn't reach the server to post your score.");
+    }
+    if (!_disposed) notifyListeners();
   }
 
   @override
   bool get canRematch => true;
 
   @override
-  void rematch() => _newGame();
+  void rematch() {
+    _posted = false;
+    _notes.clear();
+    _newGame();
+  }
 
   @override
   void dispose() {
