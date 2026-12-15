@@ -1,0 +1,67 @@
+import 'package:cardhouse/main.dart';
+import 'package:cardhouse/session/local_session.dart';
+import 'package:cardhouse/ui/table_screen.dart';
+import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Card;
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('home lists every game', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const CardhouseApp());
+    for (final g in gameCatalog) {
+      expect(find.text(g.name), findsOneWidget);
+    }
+  });
+
+  for (final def in gameRegistry.values) {
+    testWidgets('${def.info.name}: play a few turns at the table', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final session = LocalSession(
+        def,
+        players: def.info.defaultPlayers,
+        level: BotLevel.normal,
+        playerName: 'Me',
+        botDelay: const Duration(milliseconds: 10),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TableScreen(session: session, title: def.info.name),
+        ),
+      );
+      for (var i = 0; i < 40 && !session.view!.over; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        final v = session.view!;
+        if (v.moves.isEmpty) continue;
+        final m = v.moves.first;
+        if (m.card != null && m.pile == null) {
+          // Tap the card in hand; pick from the sheet if several moves.
+          final idx = v.hand.indexWhere((c) => c.code == m.card);
+          await tester.tap(
+            find.byType(GestureDetector).at(0),
+            warnIfMissed: false,
+          );
+          expect(idx, greaterThanOrEqualTo(0));
+          session.play(m.id);
+        } else if (m.card == null && m.pile == null) {
+          await tester.tap(find.text(m.label).first);
+        } else {
+          session.play(m.id);
+        }
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+}

@@ -1,0 +1,3 @@
+[submodule "gin-rummy"]
+	path = gin-rummy
+	url = https://github.com/silverXnoise/gin-rummy.git

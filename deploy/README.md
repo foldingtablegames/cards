@@ -1,0 +1,54 @@
+# Hosting Cardhouse yourself
+
+One container runs the game server and serves the web app; Caddy in front
+of it handles HTTPS (Let's Encrypt) and WebSockets. Everything players need
+is on one address, e.g. `https://cards.example.com`.
+
+## With a public IP and port forwarding
+
+1. Point a DNS record (`cards.example.com`) at your public IP.
+2. Forward ports 80 and 443 on your router to this machine.
+3. On the machine (Docker with Compose v2):
+
+   ```sh
+   git clone --recurse-submodules https://github.com/silverXnoise/cardhouse.git
+   cd cardhouse/deploy
+   cp .env.example .env   # then set CARDHOUSE_DOMAIN
+   docker compose up -d --build
+   ```
+
+4. Open `https://cards.example.com`. `https://cards.example.com/api/health`
+   should answer `{"ok":true,...}`.
+
+Update with `git pull --recurse-submodules && docker compose up -d --build`.
+
+## Without opening ports (Cloudflare Tunnel or Tailscale Funnel)
+
+If you'd rather not forward ports, skip Caddy and let a tunnel provide HTTPS:
+
+```sh
+docker compose -f compose.tunnel.yaml up -d --build
+```
+
+Then point the tunnel at `http://localhost:8080`. Both Cloudflare Tunnel and
+Tailscale Funnel pass WebSockets through. (The two setups use separate data
+volumes, so pick one.)
+
+## Also using the GitHub Pages site
+
+The Pages build is single-player until it knows where the server is. In the
+repository's **Settings → Secrets and variables → Actions → Variables**, add
+`CARDHOUSE_SERVER` = `https://cards.example.com` and re-run the Pages
+workflow. The server already allows requests from other origins.
+
+## Data and backups
+
+Usernames, ratings and high scores live in one file,
+`/data/cardhouse.json`, in the `cardhouse-data` volume. Back it up with:
+
+```sh
+docker compose cp cardhouse:/data/cardhouse.json ./cardhouse-backup.json
+```
+
+Games in progress are kept in memory, so restarting the server ends any
+open tables (ratings already earned are saved).

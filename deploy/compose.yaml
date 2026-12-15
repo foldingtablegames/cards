@@ -1,0 +1,48 @@
+# Self-hosted Cardhouse: the game server (which also serves the web app)
+# behind Caddy, which gets HTTPS certificates automatically and passes
+# WebSockets through.
+#
+#   cd deploy
+#   cp .env.example .env      # set CARDHOUSE_DOMAIN
+#   docker compose up -d --build
+#
+# See deploy/README.md for DNS, ports, and running without public ports.
+
+services:
+  cardhouse:
+    build:
+      context: ..
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+    volumes:
+      - cardhouse-data:/data
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ok <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - cardhouse
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CARDHOUSE_DOMAIN: ${CARDHOUSE_DOMAIN:?Set CARDHOUSE_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  cardhouse-data:
+  caddy-data:
+  caddy-config:
