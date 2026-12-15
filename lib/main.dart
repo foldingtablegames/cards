@@ -9,13 +9,13 @@ class GinRummyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Gin Rummy',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.green.shade800),
-          useMaterial3: true,
-        ),
-        home: const EnginePreview(),
-      );
+    title: 'Gin Rummy',
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.green.shade800),
+      useMaterial3: true,
+    ),
+    home: const EnginePreview(),
+  );
 }
 
 /// Temporary page that deals a hand with the rules engine and shows the best
@@ -61,10 +61,14 @@ class _EnginePreviewState extends State<EnginePreview> {
               ),
               const SizedBox(height: 16),
               for (final m in a.melds)
-                Text('${m.type.name}: ${m.cards.join(' ')}',
-                    style: text.bodyLarge),
-              Text('Deadwood: ${a.deadwood.join(' ')} = ${a.deadwoodValue}',
-                  style: text.bodyLarge),
+                Text(
+                  '${m.type.name}: ${m.cards.join(' ')}',
+                  style: text.bodyLarge,
+                ),
+              Text(
+                'Deadwood: ${a.deadwood.join(' ')} = ${a.deadwoodValue}',
+                style: text.bodyLarge,
+              ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => setState(_deal),
@@ -84,17 +88,20 @@ class _CardChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 48,
-        height: 68,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.black26),
-        ),
-        child: Text(card.toString(),
-            style: TextStyle(
-                fontSize: 18,
-                color: card.suit.isRed ? Colors.red.shade700 : Colors.black)),
-      );
+    width: 48,
+    height: 68,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(6),
+      border: Border.all(color: Colors.black26),
+    ),
+    child: Text(
+      card.toString(),
+      style: TextStyle(
+        fontSize: 18,
+        color: card.suit.isRed ? Colors.red.shade700 : Colors.black,
+      ),
+    ),
+  );
 }

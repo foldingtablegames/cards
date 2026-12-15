@@ -5,4 +5,5 @@ export 'card.dart';
 export 'hand.dart';
 export 'match.dart';
 export 'melds.dart';
+export 'moves.dart';
 export 'rules.dart';

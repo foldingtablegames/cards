@@ -95,6 +95,14 @@ class GinHand {
   /// Cards each player has been seen taking from the discard pile.
   final List<List<Card>> pickedUpBy = [[], []];
 
+  /// Every card each player has discarded this hand, in order (including
+  /// cards the other player later picked up).
+  final List<List<Card>> discardedBy = [[], []];
+
+  /// Number of draws made so far this hand.
+  int get turnsTaken => _turns;
+  int _turns = 0;
+
   GinHand._(
     this.rules,
     this.dealer,
@@ -216,6 +224,7 @@ class GinHand {
     _pickedFromDiscard = null;
     _mustDrawFromStock = false;
     _phase = HandPhase.discard;
+    _turns++;
   }
 
   void drawFromDiscard(int player) {
@@ -233,6 +242,7 @@ class GinHand {
     _pickedFromDiscard = card;
     _mustDrawFromStock = false;
     _phase = HandPhase.discard;
+    _turns++;
   }
 
   void _removeForDiscard(int player, Card card) {
@@ -245,6 +255,7 @@ class GinHand {
     _hands[player].remove(card);
     _discards.add(card);
     pickedUpBy[player].remove(card);
+    discardedBy[player].add(card);
   }
 
   /// Discards [card] and passes the turn. Ends the hand as dead if the
