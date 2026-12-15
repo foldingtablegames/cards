@@ -174,14 +174,20 @@ class OldMaid extends CardGame {
       ],
       hand: seat >= 0 ? sortByRank(hands[seat]) : const [],
       piles: [
-        if (seat == turn && !isOver)
-          PileView(
-            id: 'from$v',
-            label: "${names[v]}'s hand",
-            owner: v,
-            layout: PileLayout.row,
-            cards: [for (final _ in hands[v]) const CardSlot.hidden()],
-          ),
+        // Always shown, in the middle, so the table doesn't shift when it
+        // becomes your turn: the hand you will draw from next.
+        PileView(
+          id: v >= 0 && v != seat ? 'from$v' : 'from',
+          label: v >= 0 && v != seat && hands[seat].isNotEmpty
+              ? "${names[v]}'s hand"
+              : 'Nothing to draw',
+          layout: PileLayout.fan,
+          capacity: 8,
+          cards: [
+            if (v >= 0 && v != seat && hands[seat].isNotEmpty)
+              for (final _ in hands[v]) const CardSlot.hidden(),
+          ],
+        ),
       ],
       moves: moves(seat),
       status: status,

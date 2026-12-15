@@ -232,12 +232,11 @@ class TexasHoldem extends CardGame {
             seat: i,
             name: names[i] + (i == t.dealerIndex ? ' (D)' : ''),
             handCount: t.seats[i].inHand ? 2 : 0,
-            detail: [
-              '${t.seats[i].chips} chips',
-              if (t.seats[i].streetBet > 0) 'bet ${t.seats[i].streetBet}',
-              if (t.seats[i].folded) 'folded',
-              if (t.seats[i].isAllIn) 'all-in',
-            ].join(' · '),
+            // Chips on the first line, this hand's state on the second, so
+            // the text wraps the same way whatever happens.
+            detail:
+                '${t.seats[i].chips} chips\n${[if (t.seats[i].streetBet > 0) 'bet ${t.seats[i].streetBet}', if (t.seats[i].folded) 'folded', if (t.seats[i].isAllIn) 'all-in'].join(' · ')}'
+                    .trimRight(),
             toAct: awaiting.contains(i),
             lastAction: lastAction[i],
           ),
@@ -248,6 +247,7 @@ class TexasHoldem extends CardGame {
           id: 'board',
           label: 'Board · pot ${t.pot}',
           layout: PileLayout.row,
+          capacity: 5,
           cards: [for (final c in t.board) CardSlot(fromCte(c))],
         ),
         if (showLast)
@@ -257,6 +257,7 @@ class TexasHoldem extends CardGame {
               label: '${names[int.parse(e.key)]} showed',
               owner: int.parse(e.key),
               layout: PileLayout.row,
+              capacity: 2,
               cards: [for (final c in e.value) CardSlot(c)],
             ),
       ],
@@ -269,6 +270,7 @@ class TexasHoldem extends CardGame {
           [names[i], '${t.seats[i].chips}'],
       ],
       over: isOver,
+      seatPileCards: 2,
       extra: {
         'hole': [for (final c in hole) c.code],
         'board': [for (final c in t.board) fromCte(c).code],
