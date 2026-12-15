@@ -177,6 +177,44 @@ class _ScoreTable extends StatelessWidget {
   );
 }
 
+/// Sizes the table uses for one game on one screen. They depend only on
+/// the screen size and the number of seats, never on game state, so
+/// nothing moves around as chips, actions or piles change. Rotating the
+/// device or resizing the window recomputes them.
+class _Metrics {
+  final double cardW;
+  final double seatW;
+  final double seatCardW;
+  final int seatPileCards;
+
+  _Metrics(BoxConstraints box, int opponents, this.seatPileCards)
+    : cardW = min(90.0, max(44.0, box.maxWidth / 11)),
+      seatW = opponents == 0
+          ? 150
+          : ((box.maxWidth - 16 - 8 * (opponents - 1)) / opponents).clamp(
+              104.0,
+              170.0,
+            ),
+      seatCardW = min(48.0, max(30.0, box.maxWidth / 22));
+
+  static const nameH = 18.0;
+  static const lineH = 15.0;
+  double get backW => seatCardW * 0.7;
+  double get backH => backW / cardAspect;
+  double get pileH =>
+      seatPileCards == 0 ? 0 : seatCardW / cardAspect + lineH + 4;
+  double get seatH =>
+      16 +
+      nameH +
+      2 * lineH +
+      4 +
+      backH +
+      4 +
+      lineH +
+      (pileH > 0 ? 4 + pileH : 0);
+  double get handH => cardW / cardAspect + 14;
+}
+
 class _Table extends StatelessWidget {
   final TableView view;
   final void Function(String) onMove;
@@ -218,20 +256,21 @@ class _Table extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        final cardW = min(90.0, max(44.0, box.maxWidth / 11));
-        final smallW = cardW * 0.72;
         final others = [
           for (final s in view.seats)
             if (s.seat != view.you) s,
         ];
+        final m = _Metrics(box, others.length, view.seatPileCards);
         final me = view.you >= 0 ? view.seats[view.you] : null;
         final buttons = [
-          for (final m in view.moves)
-            if (m.card == null && m.pile == null) m,
+          for (final mv in view.moves)
+            if (mv.card == null && mv.pile == null) mv,
         ];
+        PileView? ownPile(int seat) =>
+            view.piles.where((p) => p.owner == seat).firstOrNull;
         return Column(
           children: [
-            // Opponents.
+            // Opponents: fixed-size seats in a stable order.
             Padding(
               padding: const EdgeInsets.all(8),
               child: Wrap(
@@ -240,18 +279,18 @@ class _Table extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   for (final s in others)
-                    _SeatChip(
+                    _SeatBox(
+                      key: ValueKey('seat${s.seat}'),
                       seat: s,
-                      piles: view.piles
-                          .where((p) => p.owner == s.seat)
-                          .toList(),
-                      cardW: smallW,
-                      pileBuilder: (p) => _pile(context, p, smallW),
+                      m: m,
+                      pile: m.seatPileCards > 0
+                          ? _seatPile(context, ownPile(s.seat), m)
+                          : null,
                     ),
                 ],
               ),
             ),
-            // Middle of the table.
+            // Middle of the table: piles keep their reserved size.
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
@@ -261,62 +300,81 @@ class _Table extends StatelessWidget {
                     runSpacing: 12,
                     children: [
                       for (final p in view.piles)
-                        if (p.owner == null) _pile(context, p, cardW),
+                        if (p.owner == null) _pile(context, p, m.cardW),
                     ],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Text(
-                view.status,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+            if (me != null && m.seatPileCards > 0)
+              SizedBox(
+                key: const ValueKey('ownPiles'),
+                width: m.seatW,
+                height: m.pileH,
+                child: _seatPile(context, ownPile(view.you), m),
+              ),
+            // Status: always two lines tall.
+            SizedBox(
+              key: const ValueKey('status'),
+              height: 44,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Center(
+                  child: Text(
+                    view.status,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
-            if (buttons.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.all(4),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final m in buttons)
-                      m.group == null
-                          ? FilledButton(
-                              onPressed: () => onMove(m.id),
-                              child: Text(m.label),
-                            )
-                          : FilledButton.tonal(
-                              onPressed: () => onMove(m.id),
-                              child: Text(m.label),
-                            ),
-                  ],
+            // Action buttons: room is kept even when there are none, and
+            // extra buttons scroll sideways instead of wrapping.
+            SizedBox(
+              key: const ValueKey('buttons'),
+              height: 48,
+              child: Center(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    children: [
+                      for (final mv in buttons)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: mv.group == null
+                              ? FilledButton(
+                                  onPressed: () => onMove(mv.id),
+                                  child: Text(mv.label),
+                                )
+                              : FilledButton.tonal(
+                                  onPressed: () => onMove(mv.id),
+                                  child: Text(mv.label),
+                                ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            if (me != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${me.name} · ${me.detail}',
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ),
-            if (me != null && view.piles.any((p) => p.owner == view.you))
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final p in view.piles)
-                    if (p.owner == view.you) _pile(context, p, smallW),
-                ],
-              ),
-            _hand(context, box.maxWidth, cardW),
+            ),
+            SizedBox(
+              height: 20,
+              child: me == null
+                  ? null
+                  : Text(
+                      '${me.name} · ${me.detail.replaceAll('\n', ' · ')}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+            ),
+            _hand(context, box.maxWidth, m),
             const SizedBox(height: 8),
           ],
         );
@@ -324,15 +382,17 @@ class _Table extends StatelessWidget {
     );
   }
 
-  Widget _hand(BuildContext context, double maxWidth, double cardW) {
+  Widget _hand(BuildContext context, double maxWidth, _Metrics m) {
     final hand = view.hand;
-    if (hand.isEmpty) return SizedBox(height: cardW / cardAspect);
+    final cardW = m.cardW;
+    if (hand.isEmpty) return SizedBox(height: m.handH);
     final avail = maxWidth - 24;
     final step = hand.length == 1
         ? cardW
         : min(cardW * 0.62, (avail - cardW) / (hand.length - 1));
     return SizedBox(
-      height: cardW / cardAspect + 14,
+      key: const ValueKey('hand'),
+      height: m.handH,
       width: step * (hand.length - 1) + cardW,
       child: Stack(
         children: [
@@ -366,121 +426,205 @@ class _Table extends StatelessWidget {
     );
   }
 
+  /// Width a pile always takes, from its capacity (or its cards).
+  static double pileWidth(PileView p, double w) {
+    final n = max(
+      1,
+      max(p.capacity ?? 0, p.layout == PileLayout.stack ? 1 : p.cards.length),
+    );
+    return switch (p.layout) {
+      PileLayout.stack => w,
+      PileLayout.fan => w + w * 0.35 * (n - 1),
+      PileLayout.row => (w + 4) * n - 4,
+    };
+  }
+
+  Widget _cards(BuildContext context, PileView p, double w, double width) {
+    final whole = _movesForPile(
+      p.id,
+      null,
+    ).where((m) => m.index == null).toList();
+    if (p.layout == PileLayout.stack) {
+      return p.cards.isEmpty
+          ? EmptySlot(width: w)
+          : slotView(p.cards.last, w, selectable: whole.isNotEmpty);
+    }
+    final n = p.cards.length;
+    final natural = p.layout == PileLayout.fan ? w * 0.35 : w + 4;
+    final step = n <= 1 ? 0.0 : min(natural, (width - w) / (n - 1));
+    final cap = p.capacity ?? 0;
+    return SizedBox(
+      width: width,
+      height: w / cardAspect,
+      child: Stack(
+        children: [
+          // Faint outlines where the rest of a row will go (the board).
+          if (p.layout == PileLayout.row)
+            for (var i = n; i < cap; i++)
+              Positioned(
+                left: i * natural,
+                child: EmptySlot(width: w),
+              ),
+          if (n == 0 && p.layout == PileLayout.fan) EmptySlot(width: w),
+          for (var i = 0; i < n; i++)
+            Positioned(
+              left: i * step,
+              child: Builder(
+                builder: (context) {
+                  final ms = _movesForPile(
+                    p.id,
+                    i,
+                  ).where((m) => m.index == i).toList();
+                  return GestureDetector(
+                    onTap: ms.isEmpty ? null : () => _choose(context, ms),
+                    child: slotView(p.cards[i], w, selectable: ms.isNotEmpty),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _pile(BuildContext context, PileView p, double w) {
     final whole = _movesForPile(
       p.id,
       null,
     ).where((m) => m.index == null).toList();
-    Widget content;
-    if (p.cards.isEmpty) {
-      content = EmptySlot(width: w);
-    } else if (p.layout == PileLayout.stack) {
-      content = slotView(p.cards.last, w, selectable: whole.isNotEmpty);
-    } else {
-      final step = p.layout == PileLayout.fan ? w * 0.35 : w + 4;
-      content = SizedBox(
-        height: w / cardAspect,
-        width: step * (p.cards.length - 1) + w,
-        child: Stack(
+    final width = max(pileWidth(p, w), w * 1.6);
+    return GestureDetector(
+      key: ValueKey('pile-${p.label.split(' ').first}-${p.owner}'),
+      onTap: whole.isEmpty ? null : () => _choose(context, whole),
+      child: SizedBox(
+        width: width,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (var i = 0; i < p.cards.length; i++)
-              Positioned(
-                left: i * step,
-                child: Builder(
-                  builder: (context) {
-                    final ms = _movesForPile(
-                      p.id,
-                      i,
-                    ).where((m) => m.index == i).toList();
-                    return GestureDetector(
-                      onTap: ms.isEmpty ? null : () => _choose(context, ms),
-                      child: slotView(p.cards[i], w, selectable: ms.isNotEmpty),
-                    );
-                  },
-                ),
+            _cards(context, p, w, pileWidth(p, w)),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: 16,
+              child: Text(
+                p.layout == PileLayout.stack && p.count > 0
+                    ? '${p.label} (${p.count})'
+                    : p.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
+            ),
           ],
         ),
-      );
-    }
-    return GestureDetector(
-      onTap: whole.isEmpty ? null : () => _choose(context, whole),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          content,
-          const SizedBox(height: 2),
-          Text(
-            p.layout == PileLayout.stack && p.count > 0
-                ? '${p.label} (${p.count})'
-                : p.label,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
-          ),
-        ],
       ),
+    );
+  }
+
+  /// A seat's own pile, shrunk to fit the room every seat keeps for it.
+  Widget _seatPile(BuildContext context, PileView? p, _Metrics m) {
+    final boxW = m.seatW - 16;
+    final cardH = m.seatCardW / cardAspect;
+    return SizedBox(
+      width: boxW,
+      height: m.pileH,
+      child: p == null
+          ? null
+          : Column(
+              children: [
+                SizedBox(
+                  width: boxW,
+                  height: cardH,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _cards(
+                      context,
+                      p,
+                      m.seatCardW,
+                      max(pileWidth(p, m.seatCardW), m.seatCardW),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  height: _Metrics.lineH + 4,
+                  child: Text(
+                    p.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
 
-class _SeatChip extends StatelessWidget {
+/// One opponent. Every part has a fixed height and text is clipped to fit,
+/// so the box never changes size during a game.
+class _SeatBox extends StatelessWidget {
   final SeatView seat;
-  final List<PileView> piles;
-  final double cardW;
-  final Widget Function(PileView) pileBuilder;
+  final _Metrics m;
+  final Widget? pile;
 
-  const _SeatChip({
-    required this.seat,
-    required this.piles,
-    required this.cardW,
-    required this.pileBuilder,
-  });
+  const _SeatBox({super.key, required this.seat, required this.m, this.pile});
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 200),
-    padding: const EdgeInsets.all(8),
-    decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: seat.toAct ? 0.35 : 0.18),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(
-        color: seat.toAct ? const Color(0xFFFFC107) : Colors.transparent,
-        width: 2,
-      ),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          seat.name,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) {
+    Widget line(String text, TextStyle style, double h, {int lines = 1}) =>
+        SizedBox(
+          height: h,
+          width: double.infinity,
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
           ),
+        );
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: m.seatW,
+      height: m.seatH,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: seat.toAct ? 0.35 : 0.18),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: seat.toAct ? const Color(0xFFFFC107) : Colors.transparent,
+          width: 2,
         ),
-        if (seat.detail.isNotEmpty)
-          Text(
+      ),
+      child: Column(
+        children: [
+          line(
+            seat.name,
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            _Metrics.nameH,
+          ),
+          line(
             seat.detail,
-            style: const TextStyle(color: Colors.white70, fontSize: 12),
+            const TextStyle(color: Colors.white70, fontSize: 12),
+            2 * _Metrics.lineH,
+            lines: 2,
           ),
-        if (seat.handCount > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: CardBackView(width: cardW * 0.6, label: '${seat.handCount}'),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: m.backH,
+            child: seat.handCount > 0
+                ? CardBackView(width: m.backW, label: '${seat.handCount}')
+                // No cards: a blank outline holds the same space.
+                : EmptySlot(width: m.backW),
           ),
-        if (seat.lastAction != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              seat.lastAction!,
-              style: const TextStyle(color: Color(0xFFFFE082), fontSize: 12),
-            ),
+          const SizedBox(height: 4),
+          line(
+            seat.lastAction ?? '',
+            const TextStyle(color: Color(0xFFFFE082), fontSize: 12),
+            _Metrics.lineH,
           ),
-        for (final p in piles)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: pileBuilder(p),
-          ),
-      ],
-    ),
-  );
+          if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
+        ],
+      ),
+    );
+  }
 }

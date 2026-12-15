@@ -40,6 +40,11 @@ class PileView {
   /// middle of the table.
   final int? owner;
 
+  /// Most cards this pile will show at once (5 for a Hold'em board). The
+  /// table reserves room for that many so the layout doesn't shift as cards
+  /// arrive. Null means just the cards present.
+  final int? capacity;
+
   const PileView({
     required this.id,
     required this.label,
@@ -47,6 +52,7 @@ class PileView {
     int? count,
     this.layout = PileLayout.stack,
     this.owner,
+    this.capacity,
   }) : count = count ?? cards.length;
 
   Map<String, Object?> toJson() => {
@@ -56,6 +62,7 @@ class PileView {
     'count': count,
     'layout': layout.name,
     if (owner != null) 'owner': owner,
+    if (capacity != null) 'capacity': capacity,
   };
 
   factory PileView.fromJson(Map<String, Object?> j) => PileView(
@@ -65,6 +72,7 @@ class PileView {
     count: j['count'] as int,
     layout: PileLayout.values.byName(j['layout'] as String),
     owner: j['owner'] as int?,
+    capacity: j['capacity'] as int?,
   );
 }
 
@@ -187,6 +195,12 @@ class TableView {
   /// Game-specific extras for bots and custom widgets (Hold'em pot, etc.).
   final Map<String, Object?> extra;
 
+  /// How many cards a seat's own piles (tricks, books, shown cards) may need.
+  /// The table keeps that much room by every seat for the whole game, so
+  /// seats don't change size when piles come and go. 0 if seats never
+  /// have piles.
+  final int seatPileCards;
+
   const TableView({
     required this.gameId,
     required this.you,
@@ -199,6 +213,7 @@ class TableView {
     this.scores = const [],
     this.over = false,
     this.extra = const {},
+    this.seatPileCards = 0,
   });
 
   bool get yourTurn => moves.isNotEmpty;
@@ -222,6 +237,7 @@ class TableView {
     'scores': scores,
     'over': over,
     'extra': extra,
+    'seatPileCards': seatPileCards,
   };
 
   factory TableView.fromJson(Map<String, Object?> j) => TableView(
@@ -239,6 +255,7 @@ class TableView {
     ],
     over: j['over'] as bool? ?? false,
     extra: _map(j['extra'] ?? const <String, Object?>{}),
+    seatPileCards: j['seatPileCards'] as int? ?? 0,
   );
 }
 

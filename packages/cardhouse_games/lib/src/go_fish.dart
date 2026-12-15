@@ -195,6 +195,7 @@ class GoFish extends CardGame {
               label: '${names[i]}\'s books',
               owner: i,
               layout: PileLayout.fan,
+              capacity: 7,
               cards: [for (final r in books[i]) CardSlot(Card(r, Suit.spades))],
             ),
       ],
@@ -206,6 +207,7 @@ class GoFish extends CardGame {
         for (var i = 0; i < names.length; i++) [names[i], '${books[i].length}'],
       ],
       over: isOver,
+      seatPileCards: 7,
       extra: {
         // Public knowledge: what each player has asked for recently, which
         // tells everyone a rank they hold.

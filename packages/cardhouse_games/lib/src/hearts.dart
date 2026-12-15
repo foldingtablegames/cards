@@ -292,19 +292,31 @@ class Hearts extends CardGame {
             owner: i,
             cards: [if (trick[i] != null) CardSlot(trick[i])],
           ),
-        if (seat >= 0 && passing[seat].isNotEmpty && passingPhase)
+        // One spot in the middle that is always there: the cards you are
+        // passing during the pass, the last trick during play.
+        if (passingPhase)
           PileView(
             id: 'passing',
             label: 'Passing',
-            layout: PileLayout.row,
-            cards: [for (final c in passing[seat]) CardSlot(c)],
-          ),
-        if (lastTrickWinner != null && !passingPhase)
+            layout: PileLayout.fan,
+            capacity: 4,
+            cards: [
+              if (seat >= 0)
+                for (final c in passing[seat]) CardSlot(c),
+            ],
+          )
+        else
           PileView(
             id: 'lastTrick',
-            label: 'Last trick (${names[lastTrickWinner!]})',
+            label: lastTrickWinner == null
+                ? 'Last trick'
+                : 'Last trick (${names[lastTrickWinner!]})',
             layout: PileLayout.fan,
-            cards: [for (final c in lastTrick) CardSlot(c)],
+            capacity: 4,
+            cards: [
+              if (lastTrickWinner != null)
+                for (final c in lastTrick) CardSlot(c),
+            ],
           ),
       ],
       moves: moves(seat),
@@ -320,6 +332,7 @@ class Hearts extends CardGame {
           [names[i], for (final h in history) '${h[i]}', '${scores[i]}'],
       ],
       over: isOver,
+      seatPileCards: 1,
       extra: {
         'leader': leader,
         'trick': [for (final c in trick) c?.code],

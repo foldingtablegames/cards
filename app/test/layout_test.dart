@@ -1,0 +1,74 @@
+import 'dart:math';
+
+import 'package:cardhouse/session/local_session.dart';
+import 'package:cardhouse/ui/table_screen.dart';
+import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Card;
+
+/// Seats, the status line, the button row and the hand must not move or
+/// change size while a game is played. Only rotating or resizing may.
+void main() {
+  const screens = {'landscape': Size(1280, 800), 'portrait': Size(400, 860)};
+  for (final def in gameRegistry.values) {
+    for (final e in screens.entries) {
+      testWidgets('${def.info.name} (${e.key}): layout stays put', (
+        tester,
+      ) async {
+        tester.view.physicalSize = e.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final players = def.info.maxPlayers.clamp(2, 6);
+        final session = LocalSession(
+          def,
+          players: players,
+          level: BotLevel.normal,
+          playerName: 'Me',
+          botDelay: const Duration(milliseconds: 1),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: TableScreen(session: session, title: def.info.name),
+          ),
+        );
+        await tester.pump();
+
+        final keys = [
+          for (var s = 1; s < players; s++) ValueKey('seat$s'),
+          const ValueKey('status'),
+          const ValueKey('buttons'),
+          if (session.view!.seatPileCards > 0) const ValueKey('ownPiles'),
+        ];
+        Map<Key, Rect> rects() => {
+          for (final k in keys)
+            if (find.byKey(k).evaluate().isNotEmpty)
+              k: tester.getRect(find.byKey(k)),
+        };
+        final first = rects();
+        expect(first.length, keys.length);
+
+        final rng = Random(3);
+        for (var i = 0; i < 150 && !session.view!.over; i++) {
+          await tester.pump(const Duration(milliseconds: 5));
+          final v = session.view!;
+          if (v.moves.isNotEmpty) {
+            session.play(def.bot(BotLevel.normal, 0).choose(v, rng));
+            await tester.pump();
+          }
+          final now = rects();
+          for (final k in keys) {
+            expect(
+              now[k],
+              first[k],
+              reason: '$k moved at step $i (${v.status})',
+            );
+          }
+          expect(tester.takeException(), isNull);
+        }
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      });
+    }
+  }
+}
