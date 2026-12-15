@@ -1,0 +1,99 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_games/cardhouse_games.dart';
+
+import 'game_session.dart';
+
+/// You (seat 0) against computer players, all on this device.
+class LocalSession extends GameSession {
+  final GameDefinition def;
+  final int players;
+  final BotLevel level;
+  final String playerName;
+  final Duration botDelay;
+  final Random _random = Random();
+  late CardGame game;
+  TableView? _view;
+  String? _error;
+  Timer? _timer;
+  bool _disposed = false;
+
+  static const botNames = [
+    'Ada',
+    'Bo',
+    'Cy',
+    'Dee',
+    'Eli',
+    'Flo',
+    'Gus',
+    'Hal',
+  ];
+
+  LocalSession(
+    this.def, {
+    required this.players,
+    required this.level,
+    required this.playerName,
+    this.botDelay = const Duration(milliseconds: 700),
+  }) {
+    _newGame();
+  }
+
+  void _newGame() {
+    final names = [playerName, ...botNames.take(players - 1)];
+    game = def.create(names, _random);
+    _refresh();
+  }
+
+  @override
+  TableView? get view => _view;
+  @override
+  String? get error => _error;
+
+  void _refresh() {
+    _view = game.view(0);
+    if (!_disposed) notifyListeners();
+    _scheduleBots();
+  }
+
+  void _scheduleBots() {
+    _timer?.cancel();
+    if (game.isOver) return;
+    final seat = game.awaiting.where((s) => s != 0).firstOrNull;
+    if (seat == null) return;
+    // Bots wait while you still have a simultaneous move to make (passing),
+    // except that they do their own passing straight away.
+    _timer = Timer(game.awaiting.contains(0) ? Duration.zero : botDelay, () {
+      if (_disposed) return;
+      final bot = def.bot(level, seat);
+      game.play(seat, bot.choose(game.view(seat), _random));
+      _refresh();
+    });
+  }
+
+  @override
+  void play(String moveId) {
+    try {
+      _error = null;
+      game.play(0, moveId);
+    } on IllegalMove catch (e) {
+      _error = e.message;
+    }
+    _refresh();
+  }
+
+  @override
+  bool get canRematch => true;
+
+  @override
+  void rematch() => _newGame();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _timer?.cancel();
+    super.dispose();
+  }
+}

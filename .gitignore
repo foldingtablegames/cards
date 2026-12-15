@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+data/
+*.iml
+.idea/
+.vscode/
+packages/*/pubspec.lock
