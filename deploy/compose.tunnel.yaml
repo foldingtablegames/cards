@@ -1,0 +1,22 @@
+# Game server only, for use behind Cloudflare Tunnel or Tailscale Funnel
+# (the tunnel provides HTTPS, so no Caddy and no open ports).
+#
+#   docker compose -f compose.tunnel.yaml up -d --build
+#
+# Then point the tunnel at http://localhost:8080.
+
+services:
+  cardhouse:
+    build:
+      context: ..
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+    volumes:
+      - cardhouse-data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  cardhouse-data:

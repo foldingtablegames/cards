@@ -90,9 +90,10 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
-GitHub Pages hosts the app for single-player play. To turn on online play
-there, host the server somewhere with WebSocket support and set the
-repository variable `CARDHOUSE_SERVER` to its address.
+GitHub Pages hosts the app for single-player play. For online play, host
+the server yourself with Docker Compose and Caddy (see
+[`deploy/README.md`](deploy/README.md)); then optionally set the repository
+variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 
 ## Adding a game
 
@@ -106,7 +107,7 @@ repository variable `CARDHOUSE_SERVER` to its address.
 
 ## Roadmap
 
-1. **Hosting** the room server so online play works on the public site.
+1. **Hosting** the room server on your own machine (`deploy/`), so online play works.
 2. **Trick-taking family**: pull Hearts' trick logic into a shared base,
    then Spades, Euchre and Bridge (partnerships are already rated as teams).
 3. **Rummy family**: Rummy and Canasta, sharing meld logic with Gin Rummy.
