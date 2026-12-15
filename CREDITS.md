@@ -1,0 +1,190 @@
+# Credits
+
+Cardhouse stands on the shoulders of a lot of free and open-source
+software. This page lists the projects it is built with, the licenses they
+are shared under, and where to find them.
+
+## Thank you
+
+To every developer, maintainer, translator, tester and documentation writer
+behind the projects below: **thank you.** Your work is the reason a small
+project like Cardhouse can exist at all. Each of these projects was given
+away so that others could learn from it and build on it, and we're grateful.
+
+## Support free and open-source software
+
+If you enjoy Cardhouse, please consider giving something back to the
+projects that make it possible:
+
+- **Star, share and report.** A star, a kind word, or a clear bug report
+  helps maintainers more than you might think.
+- **Contribute.** Fix a typo in the docs, answer a question, or send a patch.
+- **Sponsor.** Many maintainers accept donations through GitHub Sponsors,
+  Open Collective or Liberapay. Look for a "Sponsor" button on their
+  repositories.
+- **Choose free software.** Use, recommend and build with FOSS, and share
+  your own work under a free license.
+
+Learn more at the [Free Software Foundation](https://www.fsf.org/) and the
+[Open Source Initiative](https://opensource.org/).
+
+## Cardhouse itself
+
+Cardhouse is free software, licensed under the
+[GNU General Public License v3.0 or later](LICENSE.md). The source code is at
+<https://github.com/silverXnoise/cardhouse>.
+
+| Project | What it is | Repository |
+| --- | --- | --- |
+| Gin Rummy | The Gin Rummy game, included as a git submodule | <https://github.com/silverXnoise/gin-rummy> |
+
+## Game and rating engines
+
+
+### [card_table_engine](https://github.com/abdiCobos/card_table_engine)
+
+Texas Hold'em rules, side pots, the poker hand evaluator and the Monte Carlo poker bots. Cardhouse's Hold'em table is built on it.
+
+- License: MIT
+- Package: <https://pub.dev/packages/card_table_engine>
+- Repository: <https://github.com/abdiCobos/card_table_engine>
+
+### [matchmaker](https://github.com/ricardodalarme/matchmaker)
+
+TrueSkill, Glicko-2 and Elo rating systems. Cardhouse uses its TrueSkill implementation for skill ratings and leaderboards.
+
+- License: MIT
+- Package: <https://pub.dev/packages/matchmaker>
+- Repository: <https://github.com/ricardodalarme/matchmaker>
+
+## Platform
+
+| Project | What it is | License | Website / repository |
+| --- | --- | --- | --- |
+| [Flutter](https://flutter.dev/) | UI toolkit the Cardhouse and Gin Rummy apps are built with | BSD-3-Clause | <https://github.com/flutter/flutter> |
+| [Dart](https://dart.dev/) | Language, SDK and runtime for the apps, engines and server | BSD-3-Clause | <https://github.com/dart-lang/sdk> |
+| [Skia](https://skia.org/) / CanvasKit | Graphics engine Flutter uses to draw in the browser | BSD-3-Clause | <https://skia.googlesource.com/skia> |
+| [Material Design Icons](https://fonts.google.com/icons) | Icons used in the app | Apache-2.0 | <https://github.com/google/material-design-icons> |
+| [Roboto](https://fonts.google.com/specimen/Roboto) | Default typeface of the web app | SIL OFL 1.1 | <https://github.com/googlefonts/roboto-3-classic> |
+
+## Packages used directly
+
+
+| Package | What it does | Used in | License | Repository |
+| --- | --- | --- | --- | --- |
+| [material_ui](https://pub.dev/packages/material_ui) | The official Flutter Material UI Library, implementing Google's Material Design design system. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/material_ui> |
+| [shared_preferences](https://pub.dev/packages/shared_preferences) | Flutter plugin for reading and writing simple key-value pairs. Wraps NSUserDefaults on iOS and SharedPreferences on Android. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences> |
+| [http](https://pub.dev/packages/http) | A composable, multi-platform, Future-based API for HTTP requests. | App | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/http> |
+| [web_socket_channel](https://pub.dev/packages/web_socket_channel) | StreamChannel wrappers for WebSockets. Provides a cross-platform WebSocketChannel API, a cross-platform implementation of that API that… | App & Server | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/web_socket_channel> |
+| [shelf](https://pub.dev/packages/shelf) | A model for web server middleware that encourages composition and easy reuse. | Server | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf> |
+| [shelf_router](https://pub.dev/packages/shelf_router) | A convenient request router for the shelf web-framework, with support for URL-parameters, nested routers and routers generated from… | Server | Apache-2.0 | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_router> |
+| [shelf_static](https://pub.dev/packages/shelf_static) | Static file server support for the shelf package and ecosystem. | Server | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_static> |
+| [shelf_web_socket](https://pub.dev/packages/shelf_web_socket) | A shelf handler that wires up a listener for every connection. | Server | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket> |
+| [crypto](https://pub.dev/packages/crypto) | Implementations of SHA, MD5, and HMAC cryptographic functions. | App & Server | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/crypto> |
+| [test](https://pub.dev/packages/test) | A full featured library for writing and running Dart tests across platforms. | Server | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test> |
+| [lints](https://pub.dev/packages/lints) | Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team. | App & Server | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/lints> |
+| [flutter_lints](https://pub.dev/packages/flutter_lints) | Recommended lints for Flutter apps, packages, and plugins to encourage good coding practices. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/flutter_lints> |
+
+## Packages used indirectly
+
+These packages come in as dependencies of the packages above.
+
+| Package | License | Repository |
+| --- | --- | --- |
+| [_fe_analyzer_shared](https://pub.dev/packages/_fe_analyzer_shared) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/_fe_analyzer_shared> |
+| [analyzer](https://pub.dev/packages/analyzer) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/analyzer> |
+| [args](https://pub.dev/packages/args) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/args> |
+| [async](https://pub.dev/packages/async) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/async> |
+| [boolean_selector](https://pub.dev/packages/boolean_selector) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/boolean_selector> |
+| [characters](https://pub.dev/packages/characters) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/characters> |
+| [cli_config](https://pub.dev/packages/cli_config) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/cli_config> |
+| [cli_util](https://pub.dev/packages/cli_util) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/cli_util> |
+| [clock](https://pub.dev/packages/clock) | Apache-2.0 | <https://github.com/dart-lang/tools/tree/main/pkgs/clock> |
+| [code_assets](https://pub.dev/packages/code_assets) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/code_assets> |
+| [collection](https://pub.dev/packages/collection) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/collection> |
+| [convert](https://pub.dev/packages/convert) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/convert> |
+| [coverage](https://pub.dev/packages/coverage) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/coverage> |
+| [cupertino_icons](https://pub.dev/packages/cupertino_icons) | MIT | <https://github.com/flutter/packages/tree/main/third_party/packages/cupertino_icons> |
+| [cupertino_ui](https://pub.dev/packages/cupertino_ui) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/cupertino_ui> |
+| [fake_async](https://pub.dev/packages/fake_async) | Apache-2.0 | <https://github.com/dart-lang/test/tree/master/pkgs/fake_async> |
+| [ffi](https://pub.dev/packages/ffi) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/ffi> |
+| [file](https://pub.dev/packages/file) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/file> |
+| [frontend_server_client](https://pub.dev/packages/frontend_server_client) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/frontend_server_client> |
+| [glob](https://pub.dev/packages/glob) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/glob> |
+| [hooks](https://pub.dev/packages/hooks) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/hooks> |
+| [http_methods](https://pub.dev/packages/http_methods) | Apache-2.0 | <https://github.com/google/dart-neats.git> |
+| [http_multi_server](https://pub.dev/packages/http_multi_server) | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/http_multi_server> |
+| [http_parser](https://pub.dev/packages/http_parser) | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/http_parser> |
+| [intl](https://pub.dev/packages/intl) | BSD-3-Clause | <https://github.com/dart-lang/i18n/tree/main/pkgs/intl> |
+| [io](https://pub.dev/packages/io) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/io> |
+| [jni](https://pub.dev/packages/jni) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/jni> |
+| [jni_util](https://pub.dev/packages/jni_util) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/jni_util> |
+| [leak_tracker](https://pub.dev/packages/leak_tracker) | BSD-3-Clause | <https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker> |
+| [leak_tracker_flutter_testing](https://pub.dev/packages/leak_tracker_flutter_testing) | BSD-3-Clause | <https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_flutter_testing> |
+| [leak_tracker_testing](https://pub.dev/packages/leak_tracker_testing) | BSD-3-Clause | <https://github.com/dart-lang/leak_tracker/tree/main/pkgs/leak_tracker_testing> |
+| [listen](https://pub.dev/packages/listen) | BSD-3-Clause | <https://github.com/flutter/core-packages/tree/main/packages/listen> |
+| [logging](https://pub.dev/packages/logging) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/logging> |
+| [matcher](https://pub.dev/packages/matcher) | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/matcher> |
+| [material_color_utilities](https://pub.dev/packages/material_color_utilities) | Apache-2.0 | <https://github.com/material-foundation/material-color-utilities/tree/main/dart> |
+| [meta](https://pub.dev/packages/meta) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/meta> |
+| [mime](https://pub.dev/packages/mime) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/mime> |
+| [objective_c](https://pub.dev/packages/objective_c) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/objective_c> |
+| [package_config](https://pub.dev/packages/package_config) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/package_config> |
+| [path](https://pub.dev/packages/path) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/path> |
+| [path_provider_linux](https://pub.dev/packages/path_provider_linux) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux> |
+| [path_provider_platform_interface](https://pub.dev/packages/path_provider_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface> |
+| [path_provider_windows](https://pub.dev/packages/path_provider_windows) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows> |
+| [platform](https://pub.dev/packages/platform) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/platform> |
+| [plugin_platform_interface](https://pub.dev/packages/plugin_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface> |
+| [pool](https://pub.dev/packages/pool) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/pool> |
+| [pub_semver](https://pub.dev/packages/pub_semver) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver> |
+| [record_use](https://pub.dev/packages/record_use) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/record_use> |
+| [shared_preferences_android](https://pub.dev/packages/shared_preferences_android) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android> |
+| [shared_preferences_foundation](https://pub.dev/packages/shared_preferences_foundation) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation> |
+| [shared_preferences_linux](https://pub.dev/packages/shared_preferences_linux) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_linux> |
+| [shared_preferences_platform_interface](https://pub.dev/packages/shared_preferences_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_platform_interface> |
+| [shared_preferences_web](https://pub.dev/packages/shared_preferences_web) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_web> |
+| [shared_preferences_windows](https://pub.dev/packages/shared_preferences_windows) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_windows> |
+| [shelf_packages_handler](https://pub.dev/packages/shelf_packages_handler) | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_packages_handler> |
+| [source_map_stack_trace](https://pub.dev/packages/source_map_stack_trace) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/source_map_stack_trace> |
+| [source_maps](https://pub.dev/packages/source_maps) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/source_maps> |
+| [source_span](https://pub.dev/packages/source_span) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/source_span> |
+| [stack_trace](https://pub.dev/packages/stack_trace) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/stack_trace> |
+| [stream_channel](https://pub.dev/packages/stream_channel) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/stream_channel> |
+| [string_scanner](https://pub.dev/packages/string_scanner) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/string_scanner> |
+| [term_glyph](https://pub.dev/packages/term_glyph) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/term_glyph> |
+| [test_api](https://pub.dev/packages/test_api) | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test_api> |
+| [test_core](https://pub.dev/packages/test_core) | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test_core> |
+| [typed_data](https://pub.dev/packages/typed_data) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/typed_data> |
+| [vector_math](https://pub.dev/packages/vector_math) | BSD-3-Clause | <https://github.com/flutter/core-packages/tree/main/packages/vector_math> |
+| [vm_service](https://pub.dev/packages/vm_service) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/vm_service> |
+| [watcher](https://pub.dev/packages/watcher) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/watcher> |
+| [web](https://pub.dev/packages/web) | BSD-3-Clause | <https://github.com/dart-lang/web> |
+| [web_socket](https://pub.dev/packages/web_socket) | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/web_socket> |
+| [webkit_inspection_protocol](https://pub.dev/packages/webkit_inspection_protocol) | BSD-3-Clause | <https://github.com/google/webkit_inspection_protocol.dart> |
+| [xdg_directories](https://pub.dev/packages/xdg_directories) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/xdg_directories> |
+| [yaml](https://pub.dev/packages/yaml) | MIT | <https://github.com/dart-lang/tools/tree/main/pkgs/yaml> |
+
+## Hosting, build and deployment tools
+
+| Project | What it is | License | Website / repository |
+| --- | --- | --- | --- |
+| [Caddy](https://caddyserver.com/) | Web server with automatic HTTPS, used in `deploy/` | Apache-2.0 | <https://github.com/caddyserver/caddy> |
+| [Docker official Dart image](https://hub.docker.com/_/dart) | Builds the server in the `Dockerfile` | BSD-3-Clause | <https://github.com/dart-lang/dart-docker> |
+| [Cirrus Labs Flutter images](https://github.com/cirruslabs/docker-images-flutter) | Builds the web app in the `Dockerfile` | See repository | <https://github.com/cirruslabs/docker-images-flutter> |
+| [Debian](https://www.debian.org/) | Base image for the server container | Various free licenses ([DFSG](https://www.debian.org/social_contract#guidelines)) | <https://salsa.debian.org/> |
+| [subosito/flutter-action](https://github.com/subosito/flutter-action) | Installs Flutter in GitHub Actions | MIT | <https://github.com/subosito/flutter-action> |
+| [actions/checkout](https://github.com/actions/checkout), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Build and publish the site with GitHub Actions | MIT | <https://github.com/actions> |
+
+## Notes
+
+- License information for packages comes from their listings on
+  [pub.dev](https://pub.dev/). The full license text of every package
+  compiled into the app is also shown in the app under **About → View
+  licenses**.
+- All of these licenses (BSD-3-Clause, MIT, Apache-2.0 and SIL OFL 1.1) are
+  compatible with the GNU GPL v3.
+- TrueSkill is a trademark of Microsoft. Cardhouse uses the open-source
+  implementation in the `matchmaker` package.
+- Spotted a missing or incorrect credit? Please open an issue or a pull
+  request.
