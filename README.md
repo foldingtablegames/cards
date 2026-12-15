@@ -20,7 +20,7 @@ skill rating on the leaderboards.
 | Canasta | Planned | 2–4 | | Teams |
 | Rummy | Planned | 2–6 | | Individual |
 | Cribbage | Planned | 2–4 | | Individual |
-| Solitaire (Klondike, FreeCell, Spider…) | Planned | 1 | | High score |
+| Solitaire: Klondike (draw 1/3), FreeCell, Spider (1/2/4 suits) | Playable | 1 | | High score per variant |
 
 ## How it fits together
 
@@ -102,8 +102,10 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
    card in hand, a pile, or a button.
 2. Register it in `registry.dart` and set its catalog entry to `playable`.
 3. The playout tests in `test/playout_test.dart` pick it up automatically.
-4. Most games need no UI code. Games with special layouts (Solitaire,
-   Cribbage's board) get a custom widget keyed on `TableView.gameId`.
+4. Most games need no UI code. Games with special layouts get their own
+   widget: Solitaire games extend `SolitaireGame` and are drawn by
+   `app/lib/ui/solitaire_board.dart` (picked when `view.extra['solitaire']`
+   is true); Cribbage's board will work the same way.
 
 ## Roadmap
 
@@ -115,9 +117,15 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
    `CardGame` so it uses the same rooms, quick match and ratings.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
    Seven-Card Stud.
-6. **Cribbage** and **Solitaire** (Klondike, FreeCell, Spider) with their
-   own table layouts and high scores.
-7. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
+6. **Cribbage** with its own board layout, and more Solitaire variants
+   (Pyramid, Golf solitaire, Yukon).
+7. **New games, first wave**: Blackjack, Oh Hell, Golf (6-card).
+8. **New games, second wave**: Cheat (I Doubt It), Whist, Pinochle-lite,
+   Kings Corner, Rummy 500.
+9. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
+10. **Speed (Spit)** *(lower priority, bigger job)*: a real-time game with its
+    own fast mechanics (simultaneous play, no turns), so it needs server-side
+    timing and conflict handling rather than the turn-based engine.
 
 ## License
 

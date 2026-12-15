@@ -7,4 +7,5 @@ export 'src/go_fish.dart';
 export 'src/hearts.dart';
 export 'src/old_maid.dart';
 export 'src/registry.dart';
+export 'src/solitaire.dart';
 export 'src/texas_holdem.dart';

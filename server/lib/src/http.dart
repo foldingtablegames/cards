@@ -101,6 +101,10 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       final name = body['name'] as String? ?? '',
           token = body['token'] as String? ?? '';
       final score = body['score'];
+      final info = gameCatalog.where((g) => g.id == game).firstOrNull;
+      if (info == null || info.rating != RatingMode.highScore) {
+        return _json({'error': 'No high scores for that game.'}, status: 404);
+      }
       if (store.verify(name, token) == null) {
         return _json({'error': 'Unknown name or token.'}, status: 403);
       }

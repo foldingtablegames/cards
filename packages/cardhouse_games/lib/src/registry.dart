@@ -6,6 +6,7 @@ import 'crazy_eights.dart';
 import 'go_fish.dart';
 import 'hearts.dart';
 import 'old_maid.dart';
+import 'solitaire.dart';
 import 'texas_holdem.dart';
 
 /// Ties a catalog entry to its rules engine and computer players.
@@ -51,6 +52,23 @@ final Map<String, GameDefinition> gameRegistry = {
       create: (n, r) => TexasHoldem(n, random: r),
       bot: (l, s) => TexasHoldemBot(l, s),
     ),
+    for (final draw in [1, 3])
+      GameDefinition(
+        info: gameInfo('klondike-$draw'),
+        create: (n, r) => Klondike(n, draw: draw, random: r),
+        bot: (_, _) => const SolitaireBot(),
+      ),
+    GameDefinition(
+      info: gameInfo('freecell'),
+      create: (n, r) => FreeCell(n, random: r),
+      bot: (_, _) => const SolitaireBot(),
+    ),
+    for (final suits in [1, 2, 4])
+      GameDefinition(
+        info: gameInfo('spider-$suits'),
+        create: (n, r) => Spider(n, suits: suits, random: r),
+        bot: (_, _) => const SolitaireBot(),
+      ),
   ])
     d.id: d,
 };

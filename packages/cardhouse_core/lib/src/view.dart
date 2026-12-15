@@ -137,6 +137,10 @@ class MoveOption {
   /// Moves with the same group are shown together (e.g. raise sizes).
   final String? group;
 
+  /// Where the card goes, for games where you move cards between piles
+  /// (Solitaire): drop the card from [pile]/[index] onto this pile.
+  final String? target;
+
   const MoveOption(
     this.id,
     this.label, {
@@ -144,6 +148,7 @@ class MoveOption {
     this.pile,
     this.index,
     this.group,
+    this.target,
   });
 
   Map<String, Object?> toJson() => {
@@ -153,6 +158,7 @@ class MoveOption {
     if (pile != null) 'pile': pile,
     if (index != null) 'index': index,
     if (group != null) 'group': group,
+    if (target != null) 'target': target,
   };
 
   factory MoveOption.fromJson(Map<String, Object?> j) => MoveOption(
@@ -162,6 +168,7 @@ class MoveOption {
     pile: j['pile'] as String?,
     index: j['index'] as int?,
     group: j['group'] as String?,
+    target: j['target'] as String?,
   );
 
   @override

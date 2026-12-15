@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
 import 'cards.dart';
+import 'solitaire_board.dart';
 
 /// The shared table every game is played on. It draws whatever the game's
 /// [TableView] describes: seats, piles, your hand, and the moves you can
@@ -66,7 +67,10 @@ class _TableScreenState extends State<TableScreen> {
                 )
               : Stack(
                   children: [
-                    _Table(view: view, onMove: widget.session.play),
+                    if (view.extra['solitaire'] == true)
+                      SolitaireBoard(view: view, onMove: widget.session.play)
+                    else
+                      _Table(view: view, onMove: widget.session.play),
                     if (view.over) _gameOver(context, view),
                   ],
                 ),

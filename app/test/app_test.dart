@@ -15,9 +15,29 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const CardhouseApp());
-    for (final g in gameCatalog) {
+    for (final g in gameCatalog.where((g) => g.listed)) {
       expect(find.text(g.name), findsOneWidget);
     }
+  });
+
+  testWidgets('Solitaire tile opens the variant picker', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const CardhouseApp());
+    await tester.tap(find.text('Solitaire'));
+    await tester.pumpAndSettle();
+    for (final g in solitaireVariants) {
+      expect(find.text(g.name), findsOneWidget);
+    }
+    await tester.tap(find.text('FreeCell'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('sol-c0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sol-f3')), findsOneWidget);
+    expect(find.textContaining('Moves 0'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
   });
 
   for (final def in gameRegistry.values) {

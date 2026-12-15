@@ -8,6 +8,7 @@ import 'cards.dart';
 import 'game_screen.dart';
 import 'name_dialog.dart';
 import 'room_screen.dart';
+import 'solitaire_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   /// Table code from an invite link (`?room=CODE`).
@@ -74,7 +75,10 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
         childAspectRatio: 1.6,
-        children: [for (final g in gameCatalog) _GameTile(game: g)],
+        children: [
+          for (final g in gameCatalog)
+            if (g.listed) _GameTile(game: g),
+        ],
       ),
     ),
   );
@@ -121,7 +125,7 @@ void joinByCode(BuildContext context, String code) {
           final id = session.room?.game;
           final info = id == null
               ? null
-              : gameCatalog.where((g) => g.id == id).firstOrNull;
+              : gameCatalog.where((g) => g.id == id && g.listed).firstOrNull;
           return RoomScreen(
             session: session,
             game:
@@ -159,6 +163,8 @@ class _GameTile extends StatelessWidget {
                 MaterialPageRoute<void>(
                   builder: (_) => game.external
                       ? const gin.NewGameScreen()
+                      : game.id == 'solitaire'
+                      ? const SolitaireScreen()
                       : GameScreen(game: game),
                 ),
               ),
