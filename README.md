@@ -9,8 +9,9 @@ Development build: https://silverxnoise.github.io/gin-rummy/
 
 1. **Rules engine** (done): pure Dart in `lib/engine/`, with unit tests.
 2. **Computer opponent** (done): easy and hard levels in `lib/ai/`.
-3. **Browser UI**: new-game screen with house-rule toggles, game table,
-   hand and match scoring.
+3. **Browser UI** (done): new-game screen with house-rule toggles (saved
+   between visits), game table with tap or drag-to-discard play, hand results
+   with melds and lay-offs, and the end-of-match score breakdown.
 4. **Online play**: invite links via a small backend, then mobile builds.
 
 ## Rules
