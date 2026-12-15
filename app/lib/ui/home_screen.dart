@@ -36,6 +36,20 @@ class _HomeScreenState extends State<HomeScreen> {
       title: const Text('Cardhouse'),
       actions: [
         IconButton(
+          tooltip: 'About Cardhouse',
+          icon: const Icon(Icons.info_outline),
+          onPressed: () => showAboutDialog(
+            context: context,
+            applicationName: 'Cardhouse',
+            applicationLegalese:
+                'Free software under the GNU GPL v3 or later.\n'
+                'Source code: github.com/silverXnoise/cardhouse\n\n'
+                'Built with Flutter, Dart and many open-source packages. '
+                'See CREDITS.md in the repository, or View licenses below. '
+                'Thank you to their developers!',
+          ),
+        ),
+        IconButton(
           tooltip: 'Join a table',
           icon: const Icon(Icons.login),
           onPressed: () => _askCode(context),

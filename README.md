@@ -118,3 +118,13 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 6. **Cribbage** and **Solitaire** (Klondike, FreeCell, Spider) with their
    own table layouts and high scores.
 7. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
+
+## License
+
+Cardhouse is free software: you can redistribute it and/or modify it under
+the terms of the [GNU General Public License](LICENSE.md) as published by the
+Free Software Foundation, either version 3 of the License, or (at your
+option) any later version.
+
+Cardhouse is built on many open-source projects. See [CREDITS.md](CREDITS.md)
+for the full list, and please consider supporting them.
