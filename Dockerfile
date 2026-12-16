@@ -2,7 +2,20 @@
 #   docker build -t cardhouse .
 #   docker run -p 8080:8080 -v cardhouse-data:/data cardhouse
 
-FROM ghcr.io/cirruslabs/flutter:stable AS web
+FROM debian:stable-slim AS web
+# Pin Flutter by version: cirruslabs/flutter images lag behind (their newest
+# tag ships Dart 3.12, the app needs ^3.14.3). Install the official stable
+# tarball that matches the app's SDK constraint.
+ARG FLUTTER_VERSION=3.50.3
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl git xz-utils file \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+        -o /tmp/flutter.tar.xz \
+    && mkdir /flutter \
+    && tar -xJf /tmp/flutter.tar.xz -C /flutter --strip-components=1 \
+    && rm /tmp/flutter.tar.xz
+ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
 COPY . .
 RUN cd app && flutter pub get && flutter build web --release
