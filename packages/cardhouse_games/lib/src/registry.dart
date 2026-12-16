@@ -2,12 +2,18 @@ import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
 
+import 'bridge.dart';
 import 'crazy_eights.dart';
+import 'euchre.dart';
 import 'go_fish.dart';
 import 'hearts.dart';
+import 'oh_hell.dart';
 import 'old_maid.dart';
+import 'pinochle.dart';
 import 'solitaire.dart';
+import 'spades.dart';
 import 'texas_holdem.dart';
+import 'whist.dart';
 
 /// Ties a catalog entry to its rules engine and computer players.
 class GameDefinition {
@@ -46,6 +52,36 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('hearts'),
       create: (n, r) => Hearts(n, random: r),
       bot: (l, _) => HeartsBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('spades'),
+      create: (n, r) => Spades(n, random: r),
+      bot: (l, _) => SpadesBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('oh-hell'),
+      create: (n, r) => OhHell(n, random: r),
+      bot: (l, _) => OhHellBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('whist'),
+      create: (n, r) => Whist(n, random: r),
+      bot: (l, _) => WhistBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('euchre'),
+      create: (n, r) => Euchre(n, random: r),
+      bot: (l, _) => EuchreBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('bridge'),
+      create: (n, r) => Bridge(n, random: r),
+      bot: (l, _) => BridgeBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('pinochle'),
+      create: (n, r) => Pinochle(n, random: r),
+      bot: (l, _) => PinochleBot(l),
     ),
     GameDefinition(
       info: gameInfo('texas-holdem'),

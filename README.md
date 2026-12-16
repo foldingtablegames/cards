@@ -14,9 +14,12 @@ skill rating on the leaderboards.
 | Hearts | Playable | 4 | Yes | Individual |
 | Old Maid | Playable | 2–6 | Yes | Individual |
 | Go Fish | Playable | 2–6 | Yes | Individual |
-| Spades | Planned | 4 | | Teams |
-| Bridge | Planned | 4 | | Teams |
-| Euchre | Planned | 4 | | Teams |
+| Spades | Playable | 4 | Yes | Teams |
+| Bridge (Chicago scoring) | Playable | 4 | Yes | Teams |
+| Euchre | Playable | 4 | Yes | Teams |
+| Oh Hell | Playable | 3–7 | Yes | Individual |
+| Whist | Playable | 4 | Yes | Teams |
+| Pinochle (lighter partnership rules) | Playable | 4 | Yes | Teams |
 | Canasta | Planned | 2–4 | | Teams |
 | Rummy | Planned | 2–6 | | Individual |
 | Cribbage | Planned | 2–4 | | Individual |
@@ -110,8 +113,8 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 ## Roadmap
 
 1. **Hosting** the room server on your own machine (`deploy/`), so online play works.
-2. **Trick-taking family**: pull Hearts' trick logic into a shared base,
-   then Spades, Euchre and Bridge (partnerships are already rated as teams).
+2. **Trick-taking family**: done (Spades, Bridge, Euchre, Oh Hell, Whist,
+   Pinochle on a shared `TrickGame` base). Hearts could move onto it too.
 3. **Rummy family**: Rummy and Canasta, sharing meld logic with Gin Rummy.
 4. **Gin Rummy online**: once its engine is a plain Dart package, wrap it in
    `CardGame` so it uses the same rooms, quick match and ratings.
@@ -119,9 +122,8 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
    Seven-Card Stud.
 6. **Cribbage** with its own board layout, and more Solitaire variants
    (Pyramid, Golf solitaire, Yukon).
-7. **New games, first wave**: Blackjack, Oh Hell, Golf (6-card).
-8. **New games, second wave**: Cheat (I Doubt It), Whist, Pinochle-lite,
-   Kings Corner, Rummy 500.
+7. **New games, first wave**: Blackjack, Golf (6-card).
+8. **New games, second wave**: Cheat (I Doubt It), Kings Corner, Rummy 500.
 9. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
 10. **Speed (Spit)** *(lower priority, bigger job)*: a real-time game with its
     own fast mechanics (simultaneous play, no turns), so it needs server-side

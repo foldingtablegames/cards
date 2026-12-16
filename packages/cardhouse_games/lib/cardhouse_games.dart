@@ -2,10 +2,17 @@
 /// one to its catalog entry and computer players.
 library;
 
+export 'src/bridge.dart';
 export 'src/crazy_eights.dart';
+export 'src/euchre.dart';
 export 'src/go_fish.dart';
 export 'src/hearts.dart';
+export 'src/oh_hell.dart';
 export 'src/old_maid.dart';
+export 'src/pinochle.dart';
 export 'src/registry.dart';
 export 'src/solitaire.dart';
+export 'src/spades.dart';
 export 'src/texas_holdem.dart';
+export 'src/trick.dart';
+export 'src/whist.dart';
