@@ -1,8 +1,12 @@
 # Folding Table server with the web app, in one image.
 #   docker build -t cardhouse .
 #   docker run -p 8080:8080 -v cardhouse-data:/data cardhouse
+#
+# Base images come from mirror.gcr.io (Google's Docker Hub mirror): Docker Hub
+# rate-limits GitHub Actions runner IPs (429 on auth.docker.io), which breaks
+# CI builds at random.
 
-FROM debian:stable-slim AS web
+FROM mirror.gcr.io/library/debian:stable-slim AS web
 # Pin Flutter by version: cirruslabs/flutter images lag behind (their newest
 # tag ships Dart 3.12, the app needs ^3.14.3). Install the official stable
 # tarball that matches the app's SDK constraint.
@@ -20,13 +24,13 @@ WORKDIR /src
 COPY . .
 RUN cd app && flutter pub get && flutter build web --release
 
-FROM dart:stable AS server
+FROM mirror.gcr.io/library/dart:stable AS server
 WORKDIR /src
 COPY packages packages
 COPY server server
 RUN cd server && dart pub get && dart compile exe bin/server.dart -o /cardhouse-server
 
-FROM debian:stable-slim
+FROM mirror.gcr.io/library/debian:stable-slim
 # dart compile exe bundles its runtime libraries under /runtime in the build
 # stage. Merge each top-level directory into the matching real directory:
 # debian:stable-slim has /lib and /lib64 as usr-merge symlinks, so a blanket
