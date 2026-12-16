@@ -1,4 +1,4 @@
-/// Shared building blocks for every Cardhouse game: the 52-card deck, the
+/// Shared building blocks for every Folding Table game: the 52-card deck, the
 /// [CardGame] interface every rules engine implements, the [TableView] a
 /// player is shown, and computer players.
 library;

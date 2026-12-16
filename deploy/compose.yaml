@@ -1,4 +1,4 @@
-# Self-hosted Cardhouse: the game server (which also serves the web app)
+# Self-hosted Folding Table: the game server (which also serves the web app)
 # behind Caddy, which gets HTTPS certificates automatically and passes
 # WebSockets through.
 #

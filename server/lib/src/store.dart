@@ -5,7 +5,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 
-/// A claimed username. Cardhouse has no accounts: whoever claims a free name
+/// A claimed username. Folding Table has no accounts: whoever claims a free name
 /// gets a secret token, kept in their browser, that proves the name is theirs.
 class PlayerRecord {
   final String name;

@@ -1,0 +1,11 @@
+:root {
+  --ft-ink: #1F1E1C;
+  --ft-paper: #F1EEE7;
+  --ft-chalk: #FAF8F4;
+  --ft-stone: #D9D4CA;
+  --ft-graphite: #6E6B65;
+  --ft-red: #A9554A;
+  --ft-felt: #5A6B5F;
+  --ft-font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --ft-font-ui: "Inter", "Helvetica Neue", Arial, sans-serif;
+}

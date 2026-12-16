@@ -1,4 +1,4 @@
-/// Where the Cardhouse server lives.
+/// Where the Folding Table server lives.
 ///
 /// Set at build time with `--dart-define=CARDHOUSE_SERVER=https://example.com`.
 /// When unset, the web build talks to the server it was loaded from, and

@@ -57,7 +57,7 @@ class Profile extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (_) {
-      return "Couldn't reach the Cardhouse server.";
+      return "Couldn't reach the Folding Table server.";
     }
   }
 

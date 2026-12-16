@@ -9,7 +9,7 @@ import 'package:cardhouse_core/cardhouse_core.dart';
 ///
 /// The betting rules, side pots, showdown and hand evaluator come from the
 /// open-source `card_table_engine` package (MIT); this class adapts it to
-/// the Cardhouse [CardGame] interface.
+/// the Folding Table [CardGame] interface.
 class TexasHoldem extends CardGame {
   final int startingChips;
   final int blindLevelHands;

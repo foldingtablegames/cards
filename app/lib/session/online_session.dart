@@ -45,7 +45,7 @@ class RoomState {
       ];
 }
 
-/// A connection to the Cardhouse server: hosting or joining a table by
+/// A connection to the Folding Table server: hosting or joining a table by
 /// code, quick matches, and the game itself.
 class OnlineSession extends GameSession {
   WebSocketChannel? _ws;
@@ -108,7 +108,7 @@ class OnlineSession extends GameSession {
   }
 
   void _fail() {
-    _error = "Couldn't reach the Cardhouse server.";
+    _error = "Couldn't reach the Folding Table server.";
     _changed();
   }
 

@@ -1,0 +1,30 @@
+{
+  "ink": {
+    "name": "Ink",
+    "hex": "#1F1E1C"
+  },
+  "paper": {
+    "name": "Paper",
+    "hex": "#F1EEE7"
+  },
+  "chalk": {
+    "name": "Chalk",
+    "hex": "#FAF8F4"
+  },
+  "stone": {
+    "name": "Stone",
+    "hex": "#D9D4CA"
+  },
+  "graphite": {
+    "name": "Graphite",
+    "hex": "#6E6B65"
+  },
+  "red": {
+    "name": "Table Red",
+    "hex": "#A9554A"
+  },
+  "felt": {
+    "name": "Felt",
+    "hex": "#5A6B5F"
+  }
+}

@@ -14,7 +14,7 @@ void main() {
     tester.view.physicalSize = const Size(1600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const CardhouseApp());
+    await tester.pumpWidget(const FoldingTableApp());
     for (final g in gameCatalog.where((g) => g.listed)) {
       expect(find.text(g.name), findsOneWidget);
     }
@@ -24,7 +24,7 @@ void main() {
     tester.view.physicalSize = const Size(1600, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const CardhouseApp());
+    await tester.pumpWidget(const FoldingTableApp());
     await tester.tap(find.text('Solitaire'));
     await tester.pumpAndSettle();
     for (final g in solitaireVariants) {
