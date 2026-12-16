@@ -1,11 +1,12 @@
-# Folding Table brand assets (approved December 2026)
+# Folding Table brand assets
 
-Project name: **Folding Table Games**. App name: **Folding Table**.
-See `png/brand-sheet.png` for the full sheet.
+Project: **Folding Table Games** · App: **Folding Table** · Approved by Steve on 2026-12-16.
+`brand-sheet.png` is the one-page guide.
 
 ## Mark
-A folding card table seen side-on: a Table Red tabletop over crossed Ink legs, on a 72 × 54 unit box.
-Strokes are 10 units. Keep 18 units of clear space. Below 48 px use `favicon` (15-unit strokes).
+A folding card table seen side-on: a Table Red tabletop over crossed legs in Ink, on a 72 × 54 unit box.
+Strokes are 10 units. Keep 18 units of clear space. Below 48 px use the heavier favicon cut (15-unit strokes).
+The legs are Ink, or Paper on dark grounds. Never make them red.
 
 ## Palette
 | Name | Hex | Use |
@@ -18,38 +19,26 @@ Strokes are 10 units. Keep 18 units of clear space. Below 48 px use `favicon` (1
 | Table Red | `#A9554A` | Accent (the tabletop) |
 | Felt | `#5A6B5F` | Play surface, quiet fills |
 
-```dart
-// Folding Table palette
-const ink = Color(0xFF1F1E1C);
-const paper = Color(0xFFF1EEE7);
-const chalk = Color(0xFFFAF8F4);
-const stone = Color(0xFFD9D4CA);
-const graphite = Color(0xFF6E6B65);
-const tableRed = Color(0xFFA9554A);
-const felt = Color(0xFF5A6B5F);
-```
-
 ## Type
 - Display and logo: Inter Tight Semibold, −2% tracking, sentence case, flush left.
-- UI and body: Inter Regular / Medium.
-- Both are SIL Open Font License (add to CREDITS.md if bundled).
+- UI and body: Inter Regular and Medium.
+- Both use the SIL Open Font License (`fonts/OFL-*.txt`). Add them to CREDITS.md if bundled.
 
-## Files
-- `svg/` and `png/`: `mark-*`, `logo-app-horizontal-*` (Folding / Table), `logo-project-horizontal-*` and `logo-project-stacked-*` (with "Games"), `wordmark-*`. Each in `light`, `dark` (for Ink grounds), `mono` and `mono-paper`. Logo text is outlined, so no font is needed.
-- App icons: `icon-light-{180,192,512,1024}` (default), `icon-dark-*`, `icon-maskable-{192,512}`, `favicon-{16,32,48}.png`, `favicon.ico`.
-- `social-card-1200x630.png`: Open Graph / link preview.
-- `source/`: the Python scripts that generate everything (fonttools, uharfbuzz, resvg-py, Inter from @fontsource).
+## Folders
+| Path | Contents |
+|---|---|
+| `logo/svg`, `logo/png` | `mark-*`, `logo-app-horizontal-*` (Folding / Table), `logo-project-horizontal-*` and `logo-project-stacked-*` (with "Games"), `wordmark-app-*`, `wordmark-project-*`. Each comes in `light`, `dark` (for Ink grounds), `mono` and `mono-paper`. The logo text is outlined, so no font is needed. |
+| `icons/web` | `favicon.ico` (16/32/48), `favicon.svg`, `favicon-{16,32,48}.png`, `apple-touch-icon.png`, `Icon-{192,512}.png`, `Icon-maskable-{192,512}.png`, `safari-pinned-tab.svg`, `manifest.json` (name, colors, icons) |
+| `icons/android` | `mipmap-*/ic_launcher.png` (legacy), plus `ic_launcher_foreground.png` and `ic_launcher_monochrome.png` for adaptive and themed icons. The background color is `#F1EEE7`. |
+| `icons/ios/AppIcon.appiconset` | Drop-in replacement for `ios/Runner/Assets.xcassets/AppIcon.appiconset` (no alpha) |
+| `icons/macos/AppIcon.appiconset` | Drop-in replacement for `macos/Runner/Assets.xcassets/AppIcon.appiconset` (rounded plate per the macOS grid) |
+| `icons/windows/app_icon.ico` | Replaces `windows/runner/resources/app_icon.ico` (16 to 256 px, with hand-weighted small sizes) |
+| `icons/linux` | `folding-table-{64,128,256,512}.png` |
+| `banners` | `social-card-1200x630.png` (Open Graph), `github-social-preview-1280x640.png`, `readme-header-{light,dark}.png` |
+| `fonts` | Inter 400/500/600 and Inter Tight 400/600, Latin subset, as TTF (Flutter) and WOFF2 (web), plus licenses |
+| `tokens` | `colors.json`, `colors.css` (CSS custom properties), `brand_colors.dart` (a `BrandColors` class) |
+| `source` | The Python scripts that generated everything: `build.py`, then `sheet.py`, then `extras.py`. They need fonttools, uharfbuzz, resvg-py, Pillow and @fontsource Inter. The font paths are hard-coded to `/tmp/brand/fonts`. |
 
 ## Flutter web mapping
-`app/web/favicon.png` ← `favicon-32.png`; `app/web/icons/Icon-192.png` / `Icon-512.png` ← `icon-light-192/512`;
-`Icon-maskable-192.png` / `Icon-maskable-512.png` ← `icon-maskable-192/512`. Manifest `background_color` and `theme_color`: `#F1EEE7`.
-
-## Regenerating
-```sh
-cd assets/brand/source
-pip install -r requirements.txt brotli
-./fetch_fonts.sh          # Inter + Inter Tight into ./fonts (git-ignored)
-python3 build.py ..       # logos, marks, icons, colors.json
-python3 sheet.py ..       # social card and brand sheet
-```
-The app's copies (web icons, favicon, Android mipmaps, iOS AppIcon) are made from these files; re-copy them after a rebuild.
+Copy `icons/web/favicon.png` (use `favicon-32.png`), `Icon-*.png` and `Icon-maskable-*.png` into `app/web/` and `app/web/icons/`.
+Merge `name`, `short_name`, `description`, `background_color` and `theme_color` from `icons/web/manifest.json` into `app/web/manifest.json`.

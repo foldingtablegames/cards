@@ -178,13 +178,15 @@ These packages come in as dependencies of the packages above.
 
 ## Brand fonts and tools
 
-The logo text is outlined from Inter Tight, so the app ships no font files.
-The scripts in `assets/brand/source/` use these to regenerate the assets.
+The logo text is outlined from Inter Tight, so the app itself needs no font
+files. The Inter and Inter Tight files in `assets/brand/fonts/` are included
+under the SIL Open Font License (see the `OFL-*.txt` files beside them), and
+the scripts in `assets/brand/source/` use these tools to regenerate the assets.
 
 | Project | What it is | License | Website / repository |
 | --- | --- | --- | --- |
 | [Inter and Inter Tight](https://rsms.me/inter/) | Typefaces for the logo and brand sheet, by Rasmus Andersson | SIL Open Font License 1.1 | <https://github.com/rsms/inter> |
-| [Fontsource](https://fontsource.org/) | npm packages the brand scripts download Inter from | MIT (fonts keep their own license) | <https://github.com/fontsource/fontsource> |
+| [Fontsource](https://fontsource.org/) | npm packages the bundled Inter font files come from | MIT (fonts keep their own license) | <https://github.com/fontsource/fontsource> |
 | [fontTools](https://fonttools.readthedocs.io/) | Reads font outlines to turn logo text into paths | MIT | <https://github.com/fonttools/fonttools> |
 | [uharfbuzz](https://github.com/harfbuzz/uharfbuzz) / [HarfBuzz](https://harfbuzz.github.io/) | Text shaping (kerning, spacing) for the logo | Apache-2.0 / MIT | <https://github.com/harfbuzz/harfbuzz> |
 | [resvg](https://github.com/linebender/resvg) via [resvg-py](https://github.com/baseplate-admin/resvg-py) | Renders the SVGs to PNG icons | Apache-2.0 or MIT / MIT | <https://github.com/linebender/resvg> |

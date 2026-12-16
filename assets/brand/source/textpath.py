@@ -2,8 +2,7 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-import os
-F=os.environ.get('BRAND_FONTS',os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts'))+'/'
+F='/tmp/brand/fonts/'
 _cache={}
 def _load(name):
     if name not in _cache:

@@ -5,8 +5,8 @@
     "display": "standalone",
     "background_color": "#F1EEE7",
     "theme_color": "#F1EEE7",
-    "description": "Folding Table: classic card games, alone or with friends. No accounts.",
-    "orientation": "portrait-primary",
+    "description": "Classic card games in your browser. No accounts, no downloads.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -1,11 +1,10 @@
-import sys, re, os
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys, re
+sys.path.insert(0,'/tmp/brand/src')
 from textpath import text_path
 import resvg_py
 OUT=sys.argv[1]
 C=dict(ink='#1F1E1C',paper='#F1EEE7',chalk='#FAF8F4',stone='#D9D4CA',graphite='#6E6B65',red='#A9554A',felt='#5A6B5F')
-from textpath import F
-FONTS=[f'{F}{n}.ttf' for n in ['inter-latin-400-normal','inter-latin-500-normal','inter-latin-600-normal','inter-tight-latin-400-normal','inter-tight-latin-600-normal']]
+FONTS=[f'/tmp/brand/fonts/{n}.ttf' for n in ['inter-latin-400-normal','inter-latin-500-normal','inter-latin-600-normal','inter-tight-latin-400-normal','inter-tight-latin-600-normal']]
 def emb(name,x,y,w):
     s=open(f'{OUT}/svg/{name}.svg').read()
     vw,vh=map(float,re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"',s).groups()); h=w*vh/vw

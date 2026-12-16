@@ -1,5 +1,5 @@
 import sys, os, json, io
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,'/tmp/brand/src')
 from textpath import text_path
 import resvg_py
 from PIL import Image
