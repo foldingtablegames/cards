@@ -80,7 +80,7 @@ games will post to high-score tables instead.
 Needs Flutter (stable). Clone with submodules:
 
 ```sh
-git clone --recurse-submodules https://github.com/silverXnoise/cardhouse.git
+git clone --recurse-submodules https://github.com/foldingtablegames/cards.git
 ```
 
 ```sh

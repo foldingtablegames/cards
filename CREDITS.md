@@ -32,7 +32,7 @@ Learn more at the [Free Software Foundation](https://www.fsf.org/) and the
 
 Folding Table Games is free software, licensed under the
 [GNU General Public License v3.0 or later](LICENSE.md). The source code is at
-<https://github.com/silverXnoise/cardhouse>.
+<https://github.com/foldingtablegames/cards>.
 
 | Project | What it is | Repository |
 | --- | --- | --- |
