@@ -21,7 +21,6 @@ These are hard or impossible to change after the first store upload.
 | Store publisher name | "Folding Table Games" | Needs a D-U-N-S number for an Apple organisation account; an individual account shows Steve's legal name instead. |
 | Poker in the store build | Ship it, accept the higher age rating | Texas Hold'em is "simulated gambling": Apple puts that at its top age tier and Google's IARC questionnaire flags it. Alternative: leave Hold'em out of mobile builds and keep everything else at a family rating. |
 | License for store builds | Add an App Store exception to the GPL, or keep GPL and accept the risk | The FSF considers App Store terms incompatible with GPL (VLC was pulled in 2011 over this). Steve owns the code so he can ship it, but outside contributions and GPL dependencies need an explicit exception or a contributor agreement. See "License" below. |
-| Gin Rummy | Bring it in as a plain Dart package with a license, or leave it out of mobile v1 | The `gin-rummy` submodule has no LICENSE, which blocks distributing it in a store binary. |
 | Distribution channels | Google Play, App Store, and F-Droid | F-Droid suits a GPL, no-tracking app and needs no Google services; it requires a build flavor without Play Services (affects Block Store, FCM). |
 
 ## Accounts and costs
@@ -43,7 +42,7 @@ These are hard or impossible to change after the first store upload.
       website and `/.well-known/` files from it.
 - [ ] Change the application id / bundle id and Android `namespace`.
 - [ ] Enroll in Apple Developer Program and Google Play Console.
-- [ ] Decide poker, license exception and Gin Rummy (table above).
+- [ ] Decide poker and the license exception (table above).
 - [ ] Build flavors: `play`, `appstore`, `fdroid` (Dart defines + Gradle
       product flavors) so store-only code stays out of the F-Droid build.
 - [ ] Production server URL baked in with `--dart-define=CARDHOUSE_SERVER`

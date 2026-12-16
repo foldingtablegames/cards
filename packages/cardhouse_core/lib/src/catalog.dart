@@ -24,8 +24,8 @@ class GameInfo {
   final GameStatus status;
   final RatingMode rating;
 
-  /// Gin Rummy runs its own app from the submodule rather than the shared
-  /// table, until its engine is moved onto [CardGame].
+  /// Gin Rummy opens its own screens (packages/gin_rummy) rather than the
+  /// shared table, until its engine is moved onto [CardGame].
   final bool external;
 
   /// Variants of one game (the Solitaire games) share a family and a single
