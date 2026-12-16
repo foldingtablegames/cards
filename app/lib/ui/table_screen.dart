@@ -433,9 +433,11 @@ class _Table extends StatelessWidget {
 
   /// Width a pile always takes, from its capacity (or its cards).
   static double pileWidth(PileView p, double w) {
+    // A pile with a capacity keeps that width and squeezes its cards if
+    // more arrive, so the table never shifts.
     final n = max(
       1,
-      max(p.capacity ?? 0, p.layout == PileLayout.stack ? 1 : p.cards.length),
+      p.capacity ?? (p.layout == PileLayout.stack ? 1 : p.cards.length),
     );
     return switch (p.layout) {
       PileLayout.stack => w,
@@ -470,7 +472,10 @@ class _Table extends StatelessWidget {
                 left: i * natural,
                 child: EmptySlot(width: w),
               ),
-          if (n == 0 && p.layout == PileLayout.fan) EmptySlot(width: w),
+          // An unlabelled empty fan is a reserved spot (an unused meld
+          // slot): it keeps its space but draws nothing.
+          if (n == 0 && p.layout == PileLayout.fan && p.label.isNotEmpty)
+            EmptySlot(width: w),
           for (var i = 0; i < n; i++)
             Positioned(
               left: i * step,
@@ -499,7 +504,7 @@ class _Table extends StatelessWidget {
     ).where((m) => m.index == null).toList();
     final width = max(pileWidth(p, w), w * 1.6);
     return GestureDetector(
-      key: ValueKey('pile-${p.label.split(' ').first}-${p.owner}'),
+      key: ValueKey('pile-${p.id}'),
       onTap: whole.isEmpty ? null : () => _choose(context, whole),
       child: SizedBox(
         width: width,

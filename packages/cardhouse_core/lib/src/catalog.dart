@@ -144,10 +144,11 @@ const gameCatalog = <GameInfo>[
   GameInfo(
     id: 'canasta',
     name: 'Canasta',
-    blurb: 'Build seven-card melds with a partner.',
+    blurb: 'Build seven-card melds with a partner. Two decks, 2s wild.',
     minPlayers: 2,
     maxPlayers: 4,
     defaultPlayers: 4,
+    status: GameStatus.playable,
     rating: RatingMode.teams,
   ),
   GameInfo(
@@ -157,6 +158,25 @@ const gameCatalog = <GameInfo>[
     minPlayers: 2,
     maxPlayers: 6,
     defaultPlayers: 4,
+    status: GameStatus.playable,
+  ),
+  GameInfo(
+    id: 'rummy-500',
+    name: 'Rummy 500',
+    blurb: 'Dig into the discard pile, score what you meld, race to 500.',
+    minPlayers: 2,
+    maxPlayers: 6,
+    defaultPlayers: 3,
+    status: GameStatus.playable,
+  ),
+  GameInfo(
+    id: 'kings-corner',
+    name: 'Kings Corner',
+    blurb: 'Build down in alternating colours. Kings take the corners.',
+    minPlayers: 2,
+    maxPlayers: 4,
+    defaultPlayers: 3,
+    status: GameStatus.playable,
   ),
   GameInfo(
     id: 'cribbage',
