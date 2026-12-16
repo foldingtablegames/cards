@@ -17,7 +17,7 @@ RUN apt-get update \
     && curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
         -o /tmp/flutter.tar.xz \
     && mkdir /flutter \
-    && tar -xJf /tmp/flutter.tar.xz -C /flutter --strip-components=1 \
+    && tar -xJf /tmp/flutter.tar.xz -C /flutter --strip-components=1 --no-same-owner \
     && rm /tmp/flutter.tar.xz
 ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
