@@ -44,8 +44,23 @@
 
   <title>Folding Table</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* Shown on Paper while the app loads, so there is no white flash. */
+    html, body { margin: 0; height: 100%; background: #F1EEE7; }
+    #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #loading svg { width: 72px; animation: ft-pulse 1.4s ease-in-out infinite; }
+    @keyframes ft-pulse { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { #loading svg { animation: none; } }
+  </style>
 </head>
 <body>
+  <div id="loading" aria-label="Loading Folding Table">
+    <svg viewBox="0 0 72 54" aria-hidden="true"><rect width="72" height="10" fill="#A9554A"/><polygon fill="#1F1E1C" points="10,10 20,10 62,54 52,54"/><polygon fill="#1F1E1C" points="52,10 62,10 20,54 10,54"/></svg>
+  </div>
+  <script>
+    // Remove the placeholder once Flutter has drawn its first frame.
+    window.addEventListener('flutter-first-frame', () => document.getElementById('loading')?.remove());
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

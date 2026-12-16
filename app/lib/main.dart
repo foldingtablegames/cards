@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'services/profile.dart';
+import 'ui/brand.dart';
 import 'ui/home_screen.dart';
 
 Future<void> main() async {
@@ -17,10 +18,7 @@ class FoldingTableApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Folding Table',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E5E3A)),
-      useMaterial3: true,
-    ),
+    theme: brandTheme(),
     home: HomeScreen(inviteCode: inviteCode),
   );
 }
