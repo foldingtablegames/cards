@@ -3,10 +3,13 @@ import 'dart:math';
 import 'package:cardhouse_core/cardhouse_core.dart';
 
 import 'bridge.dart';
+import 'canasta.dart';
 import 'crazy_eights.dart';
 import 'euchre.dart';
 import 'go_fish.dart';
 import 'hearts.dart';
+import 'kings_corner.dart';
+import 'meld.dart';
 import 'oh_hell.dart';
 import 'old_maid.dart';
 import 'pinochle.dart';
@@ -82,6 +85,26 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('pinochle'),
       create: (n, r) => Pinochle(n, random: r),
       bot: (l, _) => PinochleBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('rummy'),
+      create: (n, r) => Rummy(n, random: r),
+      bot: (l, _) => RummyBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('rummy-500'),
+      create: (n, r) => Rummy500(n, random: r),
+      bot: (l, _) => RummyBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('canasta'),
+      create: (n, r) => Canasta(n, random: r),
+      bot: (l, _) => CanastaBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('kings-corner'),
+      create: (n, r) => KingsCorner(n, random: r),
+      bot: (l, _) => KingsCornerBot(l),
     ),
     GameDefinition(
       info: gameInfo('texas-holdem'),

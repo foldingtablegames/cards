@@ -20,8 +20,10 @@ skill rating on the leaderboards.
 | Oh Hell | Playable | 3–7 | Yes | Individual |
 | Whist | Playable | 4 | Yes | Teams |
 | Pinochle (lighter partnership rules) | Playable | 4 | Yes | Teams |
-| Canasta | Planned | 2–4 | | Teams |
-| Rummy | Planned | 2–6 | | Individual |
+| Canasta (two decks, 2s wild) | Playable | 2–4 | Yes | Teams (4 players) |
+| Rummy | Playable | 2–6 | Yes | Individual |
+| Rummy 500 | Playable | 2–6 | Yes | Individual |
+| Kings Corner | Playable | 2–4 | Yes | Individual |
 | Cribbage | Planned | 2–4 | | Individual |
 | Solitaire: Klondike (draw 1/3), FreeCell, Spider (1/2/4 suits) | Playable | 1 | | High score per variant |
 
@@ -115,7 +117,9 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 1. **Hosting** the room server on your own machine (`deploy/`), so online play works.
 2. **Trick-taking family**: done (Spades, Bridge, Euchre, Oh Hell, Whist,
    Pinochle on a shared `TrickGame` base). Hearts could move onto it too.
-3. **Rummy family**: Rummy and Canasta, sharing meld logic with Gin Rummy.
+3. **Rummy family**: done (Rummy, Rummy 500, Canasta on a shared tap-to-select
+   meld base; Kings Corner). Canasta uses two decks with 2s as the only wild
+   cards, since the shared assets have no jokers.
 4. **Gin Rummy online**: once its engine is a plain Dart package, wrap it in
    `CardGame` so it uses the same rooms, quick match and ratings.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
@@ -123,7 +127,7 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 6. **Cribbage** with its own board layout, and more Solitaire variants
    (Pyramid, Golf solitaire, Yukon).
 7. **New games, first wave**: Blackjack, Golf (6-card).
-8. **New games, second wave**: Cheat (I Doubt It), Kings Corner, Rummy 500.
+8. **New games, second wave**: Cheat (I Doubt It).
 9. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
 10. **Speed (Spit)** *(lower priority, bigger job)*: a real-time game with its
     own fast mechanics (simultaneous play, no turns), so it needs server-side
