@@ -286,6 +286,7 @@ class _Table extends StatelessWidget {
                     _SeatBox(
                       key: ValueKey('seat${s.seat}'),
                       seat: s,
+                      partner: s.team != null && s.team == me?.team,
                       m: m,
                       pile: m.seatPileCards > 0
                           ? _seatPile(context, ownPile(s.seat), m)
@@ -510,7 +511,7 @@ class _Table extends StatelessWidget {
             SizedBox(
               height: 16,
               child: Text(
-                p.layout == PileLayout.stack && p.count > 0
+                p.layout == PileLayout.stack && p.count > 1
                     ? '${p.label} (${p.count})'
                     : p.label,
                 maxLines: 1,
@@ -570,7 +571,15 @@ class _SeatBox extends StatelessWidget {
   final _Metrics m;
   final Widget? pile;
 
-  const _SeatBox({super.key, required this.seat, required this.m, this.pile});
+  final bool partner;
+
+  const _SeatBox({
+    super.key,
+    required this.seat,
+    required this.m,
+    this.pile,
+    this.partner = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -602,13 +611,13 @@ class _SeatBox extends StatelessWidget {
       child: Column(
         children: [
           line(
-            seat.name,
+            partner ? '${seat.name} (partner)' : seat.name,
             const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             _Metrics.nameH,
           ),
           line(
             seat.detail,
-            const TextStyle(color: Colors.white70, fontSize: 12),
+            const TextStyle(color: Colors.white70, fontSize: 12, height: 1.2),
             2 * _Metrics.lineH,
             lines: 2,
           ),

@@ -60,10 +60,14 @@ void main() {
 
     test('undo puts everything back', () {
       final g = Klondike(['Me'], random: Random(4));
-      final before = [for (final p in g.piles) p.cards.map((x) => x.code).join()];
+      final before = [
+        for (final p in g.piles) p.cards.map((x) => x.code).join(),
+      ];
       g.play(0, 'draw');
       g.play(0, 'undo');
-      expect([for (final p in g.piles) p.cards.map((x) => x.code).join()], before);
+      expect([
+        for (final p in g.piles) p.cards.map((x) => x.code).join(),
+      ], before);
     });
 
     test('finish plays everything home and scores a win', () {
@@ -74,7 +78,9 @@ void main() {
         p.faceDown = 0;
       }
       for (var s = 0; s < 4; s++) {
-        g.pile('t$s').cards.addAll([for (var r = 13; r >= 1; r--) Card(r, Suit.values[s])]);
+        g.pile('t$s').cards.addAll([
+          for (var r = 13; r >= 1; r--) Card(r, Suit.values[s]),
+        ]);
       }
       expect(g.canFinish, isTrue);
       now = now.add(const Duration(seconds: 100));
@@ -107,7 +113,9 @@ void main() {
     test('deals 54 cards, 50 in the stock', () {
       for (final suits in [1, 2, 4]) {
         final g = Spider(['Me'], suits: suits, random: Random(1));
-        final dealt = g.ofKind(PileKind.tableau).fold(0, (n, t) => n + t.cards.length);
+        final dealt = g
+            .ofKind(PileKind.tableau)
+            .fold(0, (n, t) => n + t.cards.length);
         expect(dealt, 54);
         expect(g.pile('stock').cards, hasLength(50));
       }
