@@ -24,7 +24,7 @@ skill rating on the leaderboards.
 | Rummy | Playable | 2–6 | Yes | Individual |
 | Rummy 500 | Playable | 2–6 | Yes | Individual |
 | Kings Corner | Playable | 2–4 | Yes | Individual |
-| Cribbage | Planned | 2–4 | | Individual |
+| Cribbage (with pegging board) | Playable | 2–4 | Yes | Individual (teams with 4) |
 | Solitaire: Klondike (draw 1/3), FreeCell, Spider (1/2/4 suits) | Playable | 1 | | High score per variant |
 
 ## How it fits together
@@ -124,8 +124,8 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
    `CardGame` so it uses the same rooms, quick match and ratings.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
    Seven-Card Stud.
-6. **Cribbage** with its own board layout, and more Solitaire variants
-   (Pyramid, Golf solitaire, Yukon).
+6. **More Solitaire variants** (Pyramid, Golf solitaire, Yukon). Cribbage is
+   done, with a pegging board drawn above the table.
 7. **New games, first wave**: Blackjack, Golf (6-card).
 8. **New games, second wave**: Cheat (I Doubt It).
 9. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.

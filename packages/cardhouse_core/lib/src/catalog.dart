@@ -184,6 +184,7 @@ const gameCatalog = <GameInfo>[
     blurb: 'Fifteens, pairs and runs, pegged to 121.',
     minPlayers: 2,
     maxPlayers: 4,
+    status: GameStatus.playable,
   ),
   GameInfo(
     id: 'old-maid',
