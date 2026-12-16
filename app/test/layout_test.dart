@@ -42,6 +42,8 @@ void main() {
           for (var s = 1; s < players; s++) ValueKey('seat$s'),
           if (!solo) const ValueKey('status'),
           const ValueKey('buttons'),
+          if (session.view!.extra['pegBoard'] != null)
+            const ValueKey('pegBoard'),
           if (!solo && session.view!.seatPileCards > 0)
             const ValueKey('ownPiles'),
         ];

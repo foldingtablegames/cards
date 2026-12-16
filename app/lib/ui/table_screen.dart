@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
 import 'cards.dart';
+import 'peg_board.dart';
 import 'solitaire_board.dart';
 
 /// The shared table every game is played on. It draws whatever the game's
@@ -304,6 +305,13 @@ class _Table extends StatelessWidget {
                     spacing: 16,
                     runSpacing: 12,
                     children: [
+                      // Games with a scoring board (Cribbage) show it first.
+                      if (view.extra['pegBoard'] is Map)
+                        PegBoard(
+                          data: (view.extra['pegBoard'] as Map)
+                              .cast<String, Object?>(),
+                          width: min(box.maxWidth - 24, 560),
+                        ),
                       for (final p in view.piles)
                         if (p.owner == null) _pile(context, p, m.cardW),
                     ],

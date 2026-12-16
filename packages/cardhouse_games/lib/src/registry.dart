@@ -5,6 +5,7 @@ import 'package:cardhouse_core/cardhouse_core.dart';
 import 'bridge.dart';
 import 'canasta.dart';
 import 'crazy_eights.dart';
+import 'cribbage.dart';
 import 'euchre.dart';
 import 'go_fish.dart';
 import 'hearts.dart';
@@ -100,6 +101,11 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('canasta'),
       create: (n, r) => Canasta(n, random: r),
       bot: (l, _) => CanastaBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('cribbage'),
+      create: (n, r) => Cribbage(n, random: r),
+      bot: (l, _) => CribbageBot(l),
     ),
     GameDefinition(
       info: gameInfo('kings-corner'),
