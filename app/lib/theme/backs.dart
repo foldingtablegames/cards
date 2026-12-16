@@ -129,6 +129,14 @@ class PatternBack extends CardBackStyle {
   /// Draw a thin rule just inside the frame.
   final bool innerRule;
 
+  /// A small one-colour Folding Table mark in the top-left corner and a
+  /// flipped one in the bottom-right, like the maker's mark on printed
+  /// decks. Null for none. Skipped on backs too small to show it.
+  final Color? cornerMark;
+
+  /// Corner mark width as a fraction of the inner width.
+  final double cornerMarkWidth;
+
   const PatternBack({
     required super.background,
     required this.ink,
@@ -136,6 +144,8 @@ class PatternBack extends CardBackStyle {
     this.spacing = 0.09,
     this.stroke = 0.018,
     this.innerRule = true,
+    this.cornerMark,
+    this.cornerMarkWidth = 0.2,
     super.border,
     super.borderWidth,
     super.radius,
@@ -157,6 +167,7 @@ class PatternBack extends CardBackStyle {
     ink: Color(0xFF55524C),
     pattern: BackPattern.lattice,
     spacing: 0.11,
+    cornerMark: Color(0xFF9A958C),
   );
 
   @override
@@ -217,6 +228,32 @@ class PatternBack extends CardBackStyle {
         ),
         r,
       );
+    }
+    final mark = cornerMark;
+    if (mark != null && size.width >= 28) {
+      final mw = w * cornerMarkWidth;
+      final mh = mw * 54 / 72;
+      final pad = mw * 0.22;
+      final inset = w * 0.06 + max(0.6, w * stroke) + pad;
+      void corner() {
+        // A plate of the background keeps the lattice off the mark.
+        canvas.drawRect(
+          Rect.fromLTWH(inset - pad, inset - pad, mw + 2 * pad, mh + 2 * pad),
+          Paint()..color = background,
+        );
+        canvas.save();
+        canvas.translate(inset, inset);
+        canvas.scale(mw / 72);
+        paintFoldingTableMark(canvas, top: mark, legs: mark);
+        canvas.restore();
+      }
+
+      corner();
+      canvas.save();
+      canvas.translate(size.width, size.height);
+      canvas.rotate(pi);
+      corner();
+      canvas.restore();
     }
   }
 }
