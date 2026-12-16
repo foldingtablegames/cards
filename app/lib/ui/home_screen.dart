@@ -223,6 +223,7 @@ class _GameTileState extends State<_GameTile> {
         : game.maxPlayers == 1
         ? 'Solo'
         : '${game.minPlayers == game.maxPlayers ? game.minPlayers : '${game.minPlayers}–${game.maxPlayers}'} players';
+    final rule = _hover && ready ? 3.0 : 1.0;
     return InkWell(
       onHover: (h) => setState(() => _hover = h),
       hoverColor: Colors.transparent,
@@ -239,12 +240,14 @@ class _GameTileState extends State<_GameTile> {
               ),
             ),
       child: Container(
-        padding: const EdgeInsets.only(top: 12),
+        // The rule thickens on hover; the padding shrinks by the same
+        // amount so the text below it stays where it is.
+        padding: EdgeInsets.only(top: 15 - rule),
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
               color: _hover && ready ? BrandColors.tableRed : BrandColors.ink,
-              width: _hover && ready ? 3 : 1,
+              width: rule,
             ),
           ),
         ),
