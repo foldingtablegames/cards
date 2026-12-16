@@ -128,6 +128,9 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
    done, with a pegging board drawn above the table.
 7. **New games, first wave**: Blackjack, Golf (6-card).
 8. **New games, second wave**: Cheat (I Doubt It).
+   Also Deuces (Big Two, a shedding game where 2s rank highest), Deuces with
+   European rules, and Acey Deucey (In-Between, bet on whether the next card
+   falls between two face-up cards).
 9. **Tournaments**: knockout and Swiss brackets built on rooms and ratings.
 10. **Speed (Spit)** *(lower priority, bigger job)*: a real-time game with its
     own fast mechanics (simultaneous play, no turns), so it needs server-side
