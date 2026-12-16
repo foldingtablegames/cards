@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gin_rummy/ai/computer_player.dart';
 import 'package:gin_rummy/engine/engine.dart';
-import 'package:gin_rummy/main.dart';
 import 'package:gin_rummy/ui/game_controller.dart';
 import 'package:gin_rummy/ui/game_screen.dart';
+import 'package:gin_rummy/ui/new_game_screen.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,7 +56,7 @@ void main() {
     t.view.physicalSize = const Size(1200, 1600);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(const GinRummyApp());
+    await t.pumpWidget(const MaterialApp(home: NewGameScreen()));
     await t.pumpAndSettle();
     expect(find.text('Oklahoma Gin'), findsOneWidget);
     expect(find.text('Straight Gin'), findsOneWidget);

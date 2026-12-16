@@ -1,18 +1,8 @@
 # Gin Rummy
 
-A two-player Gin Rummy game built with Flutter, for the browser first and
-Android/iOS later.
-
-Development build: https://silverxnoise.github.io/gin-rummy/
-
-## Plan
-
-1. **Rules engine** (done): pure Dart in `lib/engine/`, with unit tests.
-2. **Computer opponent** (done): easy and hard levels in `lib/ai/`.
-3. **Browser UI** (done): new-game screen with house-rule toggles (saved
-   between visits), game table with tap or drag-to-discard play, hand results
-   with melds and lay-offs, and the end-of-match score breakdown.
-4. **Online play**: invite links via a small backend, then mobile builds.
+Two-player Gin Rummy for Folding Table. It has its own rules engine
+(`lib/engine/`, pure Dart), computer players (`lib/ai/`) and screens
+(`lib/ui/`), which the Folding Table app (`app/`) opens from the lobby.
 
 ## Rules
 
@@ -53,10 +43,11 @@ Both opponents see only what a player at the table could see (`PlayerView`).
 ## Development
 
 ```sh
+cd packages/gin_rummy
 flutter pub get
 flutter test
-flutter run -d chrome
+dart run tool/ai_benchmark.dart
 ```
 
-Every push to `main` runs the tests and deploys the web build to GitHub
-Pages.
+To play it, run the Folding Table app (`app/`) and pick Gin Rummy in the
+lobby.
