@@ -1,7 +1,7 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../theme/game_theme.dart';
+import 'game_theme.dart';
 
 /// Shared card widgets for every game. How they look comes from the
 /// current [GameTheme]: the deck draws faces and backs, the table draws

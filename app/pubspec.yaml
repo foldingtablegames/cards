@@ -17,6 +17,8 @@ dependencies:
     path: ../packages/cardhouse_core
   cardhouse_games:
     path: ../packages/cardhouse_games
+  cardhouse_ui:
+    path: ../packages/cardhouse_ui
   gin_rummy:
     path: ../packages/gin_rummy
 

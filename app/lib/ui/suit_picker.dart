@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../theme/game_theme.dart';
 import 'brand.dart';
 
 /// Shows the suit picker for [moves], which all share one

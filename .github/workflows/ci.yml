@@ -31,6 +31,13 @@ jobs:
             (cd $d && dart pub get && dart analyze --fatal-infos && dart test)
           done
 
+      - name: Cardhouse UI
+        working-directory: packages/cardhouse_ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
       - name: Gin Rummy
         working-directory: packages/gin_rummy
         run: |

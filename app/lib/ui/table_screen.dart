@@ -1,12 +1,11 @@
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
-import '../theme/game_theme.dart';
 import 'appearance_screen.dart';
-import 'cards.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
 import 'suit_picker.dart';
