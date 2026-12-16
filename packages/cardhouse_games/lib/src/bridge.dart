@@ -29,9 +29,6 @@ class Bridge extends TrickGame with Partnerships {
   int doubled = 0;
   int passes = 0;
 
-  /// Level picked on the first tap of a two-step bid, or null.
-  int? picking;
-
   int? declarer;
   int? contractLevel;
   int? contractStrain;
@@ -74,7 +71,6 @@ class Bridge extends TrickGame with Partnerships {
     auction.clear();
     highBid = highBidder = null;
     doubled = passes = 0;
-    picking = null;
     declarer = contractLevel = contractStrain = null;
     bidder = dealer;
     addLog(
@@ -98,39 +94,29 @@ class Bridge extends TrickGame with Partnerships {
 
   @override
   List<MoveOption> auctionMoves(int seat) {
-    if (picking != null) {
-      final l = picking!;
-      return [
+    // Each level is one suit picker: the app shows a "Bid 3" button that
+    // opens the four suits with no trump in the middle.
+    return [
+      const MoveOption('pass', 'Pass', group: 'pass'),
+      if (_canDouble(seat)) const MoveOption('double', 'Double'),
+      if (_canRedouble(seat)) const MoveOption('redouble', 'Redouble'),
+      for (var l = _minBid ~/ 5 + 1; l <= 7; l++)
         for (var s = 0; s < 5; s++)
           if ((l - 1) * 5 + s >= _minBid)
             MoveOption(
               'bid:$l${strains[s]}',
               '$l${strainSymbols[s]}',
               group: 'bid',
+              suit: strains[s],
+              choice: 'Bid $l',
+              hint:
+                  'Pick a suit, or no trump in the middle, to contract for ${l + 6} tricks.',
             ),
-        const MoveOption('back', 'Back', group: 'pass'),
-      ];
-    }
-    return [
-      const MoveOption('pass', 'Pass', group: 'pass'),
-      if (_canDouble(seat)) const MoveOption('double', 'Double'),
-      if (_canRedouble(seat)) const MoveOption('redouble', 'Redouble'),
-      for (var l = _minBid ~/ 5 + 1; l <= 7; l++)
-        MoveOption('level:$l', 'Bid $l…', group: 'bid'),
     ];
   }
 
   @override
   void playAuction(int seat, String id) {
-    if (id.startsWith('level:')) {
-      picking = int.parse(id.substring(6));
-      return;
-    }
-    if (id == 'back') {
-      picking = null;
-      return;
-    }
-    picking = null;
     switch (id) {
       case 'pass':
         auction.add((seat, 'P'));
@@ -314,9 +300,7 @@ class Bridge extends TrickGame with Partnerships {
           ? 'No bids yet.'
           : 'High bid ${bidName(highBid!)}${['', ' doubled', ' redoubled'][doubled]} by ${names[highBidder!]}.';
       if (seat == bidder) {
-        return picking != null
-            ? 'Bid $picking of what? $high'
-            : 'Your call. $high';
+        return 'Your call. $high';
       }
       return 'Waiting for ${names[bidder!]}. $high';
     }
@@ -359,7 +343,6 @@ class Bridge extends TrickGame with Partnerships {
     'auction': [
       for (final c in auction) [c.$1, c.$2],
     ],
-    'picking': picking,
     'highBid': highBid,
   };
 }
@@ -386,11 +369,7 @@ class BridgeBot extends TrickBot {
   @override
   String bid(TableView view, Random rng) {
     final target = _target(view, rng);
-    final picking = view.extra['picking'] as int?;
-    if (target == null) return picking != null ? 'back' : 'pass';
-    final level = int.parse(target.substring(0, 1));
-    if (picking == null) return 'level:$level';
-    return picking == level ? 'bid:$target' : 'back';
+    return target == null ? 'pass' : 'bid:$target';
   }
 
   /// The bid to make, like "4S", or null to pass.

@@ -9,6 +9,7 @@ import 'appearance_screen.dart';
 import 'cards.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
+import 'suit_picker.dart';
 
 /// The shared table every game is played on. It draws whatever the game's
 /// [TableView] describes: seats, piles, your hand, and the moves you can
@@ -262,22 +263,30 @@ class _Table extends StatelessWidget {
 
   Future<void> _choose(BuildContext context, List<MoveOption> moves) async {
     if (moves.isEmpty) return;
-    if (moves.length == 1) return onMove(moves.single.id);
-    final id = await showModalBottomSheet<String>(
+    final entries = _MoveEntry.collect(moves);
+    if (entries.length == 1) return _run(context, entries.single);
+    final picked = await showModalBottomSheet<_MoveEntry>(
       context: context,
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
-            for (final m in moves)
+            for (final e in entries)
               ListTile(
-                title: Text(m.label),
-                onTap: () => Navigator.pop(ctx, m.id),
+                title: Text(e.label),
+                onTap: () => Navigator.pop(ctx, e),
               ),
           ],
         ),
       ),
     );
+    if (picked != null && context.mounted) await _run(context, picked);
+  }
+
+  /// Makes a plain move, or opens the suit picker for a suit choice.
+  Future<void> _run(BuildContext context, _MoveEntry e) async {
+    if (e.suitChoice == null) return onMove(e.moves.single.id);
+    final id = await showSuitPicker(context, e.suitChoice!);
     if (id != null) onMove(id);
   }
 
@@ -292,10 +301,10 @@ class _Table extends StatelessWidget {
         final m = _Metrics(box, others.length, view.seatPileCards);
         final style = GameTheme.of(context).style;
         final me = view.you >= 0 ? view.seats[view.you] : null;
-        final buttons = [
+        final buttons = _MoveEntry.collect([
           for (final mv in view.moves)
             if (mv.card == null && mv.pile == null) mv,
-        ];
+        ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;
         return Column(
@@ -383,17 +392,17 @@ class _Table extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
                     children: [
-                      for (final mv in buttons)
+                      for (final e in buttons)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: mv.group == null
+                          child: e.moves.first.group == null
                               ? FilledButton(
-                                  onPressed: () => onMove(mv.id),
-                                  child: Text(mv.label),
+                                  onPressed: () => _run(context, e),
+                                  child: Text(e.label),
                                 )
                               : FilledButton.tonal(
-                                  onPressed: () => onMove(mv.id),
-                                  child: Text(mv.label),
+                                  onPressed: () => _run(context, e),
+                                  child: Text(e.label),
                                 ),
                         ),
                     ],
@@ -710,5 +719,36 @@ class _SeatBox extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// One thing to offer the player: a single move, or every move of one suit
+/// choice (which opens the suit picker).
+class _MoveEntry {
+  final List<MoveOption> moves;
+
+  const _MoveEntry(this.moves);
+
+  List<MoveOption>? get suitChoice => moves.first.picksSuit ? moves : null;
+
+  String get label =>
+      suitChoice == null ? moves.single.label : '${moves.first.choice}…';
+
+  /// Folds moves that share a suit choice into one entry, kept where the
+  /// first of them was.
+  static List<_MoveEntry> collect(List<MoveOption> moves) {
+    final out = <_MoveEntry>[];
+    final byChoice = <String, List<MoveOption>>{};
+    for (final m in moves) {
+      if (!m.picksSuit) {
+        out.add(_MoveEntry([m]));
+      } else if (byChoice[m.choice!] case final list?) {
+        list.add(m);
+      } else {
+        final list = byChoice[m.choice!] = [m];
+        out.add(_MoveEntry(list));
+      }
+    }
+    return out;
   }
 }
