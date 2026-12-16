@@ -2,7 +2,7 @@ name: Test and deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, dev-server]
   pull_request:
   workflow_dispatch:
 

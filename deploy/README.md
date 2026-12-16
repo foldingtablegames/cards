@@ -4,6 +4,9 @@ One container runs the game server and serves the web app; Caddy in front
 of it handles HTTPS (Let's Encrypt) and WebSockets. Everything players need
 is on one address, e.g. `https://cards.example.com`.
 
+On a CapRover server, use [`caprover/`](caprover/) instead — a one-click app
+template and notes on CI deployment.
+
 ## With a public IP and port forwarding
 
 1. Point a DNS record (`cards.example.com`) at your public IP.
