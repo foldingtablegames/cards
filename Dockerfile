@@ -8,7 +8,7 @@ FROM debian:stable-slim AS web
 # tarball that matches the app's SDK constraint.
 ARG FLUTTER_VERSION=3.50.3
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl git xz-utils file \
+    && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils file \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
         -o /tmp/flutter.tar.xz \
