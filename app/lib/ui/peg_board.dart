@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'brand.dart';
+
 /// A cribbage board: one track of holes per side, in groups of five, with
 /// a front peg and the back peg it leapfrogged. Its size depends only on
 /// the number of tracks and the width it is given, never on the scores.
@@ -13,10 +15,10 @@ class PegBoard extends StatelessWidget {
 
   static const trackH = 22.0;
   static const colours = [
-    Color(0xFFE53935),
-    Color(0xFF1E88E5),
-    Color(0xFFFDD835),
-    Color(0xFF43A047),
+    BrandColors.redLight,
+    BrandColors.chalk,
+    Color(0xFF9DB0A2), // light felt
+    Color(0xFFC9A86A), // brass
   ];
 
   @override
@@ -32,9 +34,8 @@ class PegBoard extends StatelessWidget {
       height: tracks.length * trackH + 20,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF8D6E63),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF5D4037), width: 2),
+        color: BrandColors.ink,
+        border: Border.all(color: BrandColors.ink, width: 2),
       ),
       child: Column(
         children: [
@@ -50,7 +51,7 @@ class PegBoard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: BrandColors.paper,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -100,7 +101,7 @@ class _TrackPainter extends CustomPainter {
       return i * step + (i ~/ 5) * gap + step / 2;
     }
 
-    final hole = Paint()..color = const Color(0xFF3E2723);
+    final hole = Paint()..color = BrandColors.graphite;
     final r = max(0.8, min(step * 0.3, 2.0));
     for (var n = 1; n < target; n++) {
       canvas.drawCircle(Offset(x(n), y), r, hole);

@@ -174,7 +174,7 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
                   borderRadius: BorderRadius.circular(w * 0.1),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0xAAFFC107),
+                      color: Color(0xCCFAF8F4),
                       blurRadius: 12,
                       spreadRadius: 2,
                     ),

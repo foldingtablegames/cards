@@ -4,6 +4,7 @@ import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
+import 'brand.dart';
 import 'cards.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
@@ -86,7 +87,7 @@ class _TableScreenState extends State<TableScreen> {
       constraints: const BoxConstraints(maxWidth: 420),
       child: Material(
         elevation: 8,
-        borderRadius: BorderRadius.circular(16),
+        color: BrandColors.chalk,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -615,9 +616,8 @@ class _SeatBox extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: seat.toAct ? 0.35 : 0.18),
-        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: seat.toAct ? const Color(0xFFFFC107) : Colors.transparent,
+          color: seat.toAct ? BrandColors.chalk : Colors.transparent,
           width: 2,
         ),
       ),
@@ -645,7 +645,7 @@ class _SeatBox extends StatelessWidget {
           const SizedBox(height: 4),
           line(
             seat.lastAction ?? '',
-            const TextStyle(color: Color(0xFFFFE082), fontSize: 12),
+            const TextStyle(color: BrandColors.stone, fontSize: 12),
             _Metrics.lineH,
           ),
           if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],

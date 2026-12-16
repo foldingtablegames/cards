@@ -65,7 +65,6 @@ TrueSkill, Glicko-2 and Elo rating systems. Folding Table uses its TrueSkill imp
 | [Dart](https://dart.dev/) | Language, SDK and runtime for the apps, engines and server | BSD-3-Clause | <https://github.com/dart-lang/sdk> |
 | [Skia](https://skia.org/) / CanvasKit | Graphics engine Flutter uses to draw in the browser | BSD-3-Clause | <https://skia.googlesource.com/skia> |
 | [Material Design Icons](https://fonts.google.com/icons) | Icons used in the app | Apache-2.0 | <https://github.com/google/material-design-icons> |
-| [Roboto](https://fonts.google.com/specimen/Roboto) | Default typeface of the web app | SIL OFL 1.1 | <https://github.com/googlefonts/roboto-3-classic> |
 
 ## Packages used directly
 
@@ -178,16 +177,18 @@ These packages come in as dependencies of the packages above.
 
 ## Brand fonts and tools
 
-The logo text is outlined from Inter Tight, so the app itself needs no font
-files. The Inter and Inter Tight files in `assets/brand/fonts/` are included
-under the SIL Open Font License (see the `OFL-*.txt` files beside them), and
-the scripts in `assets/brand/source/` use these tools to regenerate the assets.
+The app's text is set in Inter and Inter Tight, bundled in `app/assets/fonts/`
+(and `assets/brand/fonts/`) under the SIL Open Font License; see the
+`OFL-*.txt` files beside them. Card suits come from a four-glyph subset of
+Noto Sans Symbols 2. The scripts in `assets/brand/source/` use the tools
+below to regenerate the brand assets.
 
 | Project | What it is | License | Website / repository |
 | --- | --- | --- | --- |
-| [Inter and Inter Tight](https://rsms.me/inter/) | Typefaces for the logo and brand sheet, by Rasmus Andersson | SIL Open Font License 1.1 | <https://github.com/rsms/inter> |
+| [Inter and Inter Tight](https://rsms.me/inter/) | Typefaces of the app, logo and brand sheet, by Rasmus Andersson | SIL Open Font License 1.1 | <https://github.com/rsms/inter> |
+| [Noto Sans Symbols 2](https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2) | Card suit symbols (♠ ♥ ♦ ♣ subset) in the app | SIL Open Font License 1.1 | <https://github.com/notofonts/symbols> |
 | [Fontsource](https://fontsource.org/) | npm packages the bundled Inter font files come from | MIT (fonts keep their own license) | <https://github.com/fontsource/fontsource> |
-| [fontTools](https://fonttools.readthedocs.io/) | Reads font outlines to turn logo text into paths | MIT | <https://github.com/fonttools/fonttools> |
+| [fontTools](https://fonttools.readthedocs.io/) | Reads font outlines to turn logo text into paths, and subsets the suit font | MIT | <https://github.com/fonttools/fonttools> |
 | [uharfbuzz](https://github.com/harfbuzz/uharfbuzz) / [HarfBuzz](https://harfbuzz.github.io/) | Text shaping (kerning, spacing) for the logo | Apache-2.0 / MIT | <https://github.com/harfbuzz/harfbuzz> |
 | [resvg](https://github.com/linebender/resvg) via [resvg-py](https://github.com/baseplate-admin/resvg-py) | Renders the SVGs to PNG icons | Apache-2.0 or MIT / MIT | <https://github.com/linebender/resvg> |
 | [Pillow](https://python-pillow.org/) | Writes PNG and ICO icon files | MIT-CMU | <https://github.com/python-pillow/Pillow> |

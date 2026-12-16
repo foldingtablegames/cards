@@ -1,9 +1,14 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-/// Shared card art for every game. Same look as Gin Rummy's cards.
+import 'brand.dart';
+
+/// Shared card art for every game, in the Folding Table palette.
 const cardAspect = 0.7; // width / height
-const feltColor = Color(0xFF1E5E3A);
+const feltColor = BrandColors.felt;
+
+/// Outline for cards and seats that can be acted on now.
+const highlightColor = BrandColors.tableRed;
 
 class PlayingCardView extends StatelessWidget {
   final Card card;
@@ -21,9 +26,7 @@ class PlayingCardView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = card.suit.isRed
-        ? const Color(0xFFC62828)
-        : const Color(0xFF1B1B1B);
+    final color = card.suit.isRed ? BrandColors.tableRed : BrandColors.ink;
     final corner = TextStyle(
       color: color,
       fontSize: width * 0.26,
@@ -36,10 +39,10 @@ class PlayingCardView extends StatelessWidget {
         width: width,
         height: width / cardAspect,
         decoration: BoxDecoration(
-          color: dimmed ? const Color(0xFFE0E0E0) : Colors.white,
+          color: dimmed ? BrandColors.stone : BrandColors.chalk,
           borderRadius: BorderRadius.circular(width * 0.1),
           border: Border.all(
-            color: selectable ? const Color(0xFFFFC107) : Colors.black26,
+            color: selectable ? highlightColor : Colors.black26,
             width: selectable ? 2.5 : 1,
           ),
           boxShadow: const [
@@ -104,26 +107,23 @@ class CardBackView extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(width * 0.1),
       border: Border.all(
-        color: selectable ? const Color(0xFFFFC107) : Colors.white,
+        color: selectable ? BrandColors.chalk : BrandColors.paper,
         width: selectable ? 3 : width * 0.05,
       ),
       boxShadow: const [
         BoxShadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1)),
       ],
-      gradient: const LinearGradient(
-        colors: [Color(0xFF1A3A6B), Color(0xFF2E5C9E)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      color: BrandColors.tableRed,
     ),
     alignment: Alignment.center,
     child: label == null
-        ? null
+        ? FoldingTableMark(width: width * 0.5, legs: BrandColors.paper)
         : Text(
             label!,
             style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+              color: BrandColors.chalk,
+              fontFamily: displayFont,
+              fontWeight: FontWeight.w600,
               fontSize: width * 0.26,
             ),
           ),

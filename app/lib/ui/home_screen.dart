@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/profile.dart';
 import '../session/online_session.dart';
-import 'cards.dart';
+import 'brand.dart';
 import 'game_screen.dart';
 import 'name_dialog.dart';
 import 'room_screen.dart';
@@ -34,7 +34,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Folding Table'),
+      titleSpacing: 20,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const FoldingTableMark(width: 34),
+          const SizedBox(width: 12),
+          Text('Folding Table', style: display(20)),
+        ],
+      ),
       actions: [
         IconButton(
           tooltip: 'About Folding Table',
@@ -42,9 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
           onPressed: () => showAboutDialog(
             context: context,
             applicationName: 'Folding Table',
+            applicationIcon: const FoldingTableMark(width: 48),
             applicationLegalese:
                 'Free software under the GNU GPL v3 or later.\n'
-                'Source code: github.com/silverXnoise/cardhouse\n\n'
+                'Rules and docs: foldingtablegames.github.io/website\n'
+                'Source code: github.com/foldingtablegames/cards\n\n'
                 'Built with Flutter, Dart and many open-source packages. '
                 'See CREDITS.md in the repository, or View licenses below. '
                 'Thank you to their developers!',
@@ -58,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ListenableBuilder(
           listenable: profile,
           builder: (context, _) => Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: 12, left: 4),
             child: ActionChip(
               avatar: const Icon(Icons.person, size: 18),
               label: Text(profile.named ? profile.name! : 'Pick a username'),
@@ -69,17 +79,66 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     ),
     body: LayoutBuilder(
-      builder: (context, box) => GridView.count(
-        padding: const EdgeInsets.all(16),
-        crossAxisCount: (box.maxWidth / 260).floor().clamp(1, 5),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.6,
-        children: [
-          for (final g in gameCatalog)
-            if (g.listed) _GameTile(game: g),
-        ],
-      ),
+      builder: (context, box) {
+        final pad = box.maxWidth < 600 ? 20.0 : 40.0;
+        final big = (box.maxWidth * 0.085).clamp(44.0, 104.0);
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, pad * 1.2, pad, pad),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'Pick a '),
+                          TextSpan(
+                            text: 'game',
+                            style: display(big, color: BrandColors.tableRed),
+                          ),
+                          const TextSpan(text: '.'),
+                        ],
+                      ),
+                      style: display(big).copyWith(height: 0.95),
+                    ),
+                    const SizedBox(height: 16),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: const Text(
+                        'Play against the computer, or host a table and '
+                        'share its code with friends. No accounts, no '
+                        'downloads.',
+                        style: TextStyle(
+                          fontSize: 17,
+                          height: 1.45,
+                          color: BrandColors.graphite,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, pad * 1.5),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 320,
+                  mainAxisExtent: 132,
+                  crossAxisSpacing: 28,
+                  mainAxisSpacing: 20,
+                ),
+                delegate: SliverChildListDelegate([
+                  for (final g in gameCatalog)
+                    if (g.listed) _GameTile(game: g),
+                ]),
+              ),
+            ),
+          ],
+        );
+      },
     ),
   );
 
@@ -144,61 +203,89 @@ void joinByCode(BuildContext context, String code) {
   );
 }
 
-class _GameTile extends StatelessWidget {
+class _GameTile extends StatefulWidget {
   final GameInfo game;
   const _GameTile({required this.game});
 
   @override
+  State<_GameTile> createState() => _GameTileState();
+}
+
+class _GameTileState extends State<_GameTile> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
+    final game = widget.game;
     final ready = game.status == GameStatus.playable;
-    final theme = Theme.of(context);
-    return Material(
-      color: ready ? feltColor : Colors.grey.shade400,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: !ready
-            ? null
-            : () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => game.external
-                      ? const gin.NewGameScreen()
-                      : game.id == 'solitaire'
-                      ? const SolitaireScreen()
-                      : GameScreen(game: game),
-                ),
+    final players = !ready
+        ? 'Coming soon'
+        : game.maxPlayers == 1
+        ? 'Solo'
+        : '${game.minPlayers == game.maxPlayers ? game.minPlayers : '${game.minPlayers}–${game.maxPlayers}'} players';
+    return InkWell(
+      onHover: (h) => setState(() => _hover = h),
+      hoverColor: Colors.transparent,
+      highlightColor: BrandColors.stone.withValues(alpha: 0.4),
+      onTap: !ready
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => game.external
+                    ? const gin.NewGameScreen()
+                    : game.id == 'solitaire'
+                    ? const SolitaireScreen()
+                    : GameScreen(game: game),
               ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                game.name,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Text(
-                  game.blurb,
-                  style: const TextStyle(color: Colors.white70),
-                ),
-              ),
-              Text(
-                ready
-                    ? (game.maxPlayers == 1
-                          ? 'Solo'
-                          : '${game.minPlayers == game.maxPlayers ? game.minPlayers : '${game.minPlayers}–${game.maxPlayers}'} players')
-                    : 'Coming soon',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+            ),
+      child: Container(
+        padding: const EdgeInsets.only(top: 12),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: _hover && ready ? BrandColors.tableRed : BrandColors.ink,
+              width: _hover && ready ? 3 : 1,
+            ),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              game.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: display(
+                26,
+                color: !ready
+                    ? BrandColors.graphite
+                    : _hover
+                    ? BrandColors.ink
+                    : BrandColors.tableRed,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: Text(
+                game.blurb,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: BrandColors.graphite,
+                ),
+              ),
+            ),
+            Text(
+              players,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: BrandColors.ink,
+              ),
+            ),
+          ],
         ),
       ),
     );

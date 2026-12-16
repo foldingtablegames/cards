@@ -28,3 +28,22 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Brand typefaces (SIL Open Font License, see assets/fonts/OFL-*.txt).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter-latin-400-normal.ttf
+        - asset: assets/fonts/inter-latin-500-normal.ttf
+          weight: 500
+        - asset: assets/fonts/inter-latin-600-normal.ttf
+          weight: 600
+    # The four card suits only, subset from Noto Sans Symbols 2, so suits
+    # draw as text in the card colours instead of as colour emoji.
+    - family: Card Suits
+      fonts:
+        - asset: assets/fonts/card-suits.ttf
+    - family: Inter Tight
+      fonts:
+        - asset: assets/fonts/inter-tight-latin-400-normal.ttf
+        - asset: assets/fonts/inter-tight-latin-600-normal.ttf
+          weight: 600

@@ -106,7 +106,10 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
         if (room.rated) const Text('Rated game', textAlign: TextAlign.center),
         if (s.error != null)
-          Text(s.error!, style: const TextStyle(color: Colors.red)),
+          Text(
+            s.error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         const SizedBox(height: 16),
         if (room.host)
           FilledButton(
