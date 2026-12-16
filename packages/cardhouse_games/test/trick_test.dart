@@ -184,16 +184,16 @@ void main() {
       expect(sc(2, 2, 1, false, 9), 570);
     });
 
-    test('bids take two taps and must outrank the last', () {
+    test('bids are suit pickers per level and must outrank the last', () {
       final g = Bridge(four, random: Random(10));
       final s = g.bidder!;
-      g.play(s, 'level:1');
-      expect(g.moves(s).map((m) => m.id), contains('bid:1H'));
+      final first = g.moves(s).where((m) => m.id == 'bid:1H').single;
+      expect(first.suit, 'H');
+      expect(first.choice, 'Bid 1');
       g.play(s, 'bid:1H');
       final n = g.bidder!;
-      g.play(n, 'level:1');
       final ids = g.moves(n).map((m) => m.id).toList();
-      expect(ids, containsAll(['bid:1S', 'bid:1N', 'back']));
+      expect(ids, containsAll(['bid:1S', 'bid:1N', 'bid:2C', 'pass']));
       expect(ids, isNot(contains('bid:1C')));
     });
 
@@ -206,10 +206,8 @@ void main() {
       expect(g.dealer, dealer);
       expect(g.auction, isEmpty);
       // Dealer opens 1♠, partner raises to 2♠ after an opponent passes.
-      g.play(dealer, 'level:1');
       g.play(dealer, 'bid:1S');
       g.play(g.bidder!, 'pass');
-      g.play(g.bidder!, 'level:2');
       g.play(g.bidder!, 'bid:2S');
       for (var i = 0; i < 3; i++) {
         g.play(g.bidder!, 'pass');

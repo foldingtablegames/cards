@@ -1,5 +1,6 @@
 import 'package:cardhouse/main.dart';
 import 'package:cardhouse/session/local_session.dart';
+import 'package:cardhouse/ui/suit_picker.dart';
 import 'package:cardhouse/ui/table_screen.dart';
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:cardhouse_games/cardhouse_games.dart';
@@ -115,6 +116,20 @@ void main() {
           );
           expect(idx, greaterThanOrEqualTo(0));
           session.play(m.id);
+        } else if (m.card == null && m.pile == null && m.picksSuit) {
+          // Suit choices share one button that opens the suit picker.
+          await tester.tap(find.text('${m.choice}…').first);
+          await tester.pumpAndSettle();
+          final symbol = m.suit == 'N'
+              ? 'NT'
+              : SuitInfo.fromLetter(m.suit!).symbol;
+          await tester.tap(
+            find.descendant(
+              of: find.byType(SuitPicker),
+              matching: find.text(symbol),
+            ),
+          );
+          await tester.pumpAndSettle();
         } else if (m.card == null && m.pile == null) {
           await tester.tap(find.text(m.label).first);
         } else {
