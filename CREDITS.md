@@ -176,6 +176,20 @@ These packages come in as dependencies of the packages above.
 | [subosito/flutter-action](https://github.com/subosito/flutter-action) | Installs Flutter in GitHub Actions | MIT | <https://github.com/subosito/flutter-action> |
 | [actions/checkout](https://github.com/actions/checkout), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Build and publish the site with GitHub Actions | MIT | <https://github.com/actions> |
 
+## Brand fonts and tools
+
+The logo text is outlined from Inter Tight, so the app ships no font files.
+The scripts in `assets/brand/source/` use these to regenerate the assets.
+
+| Project | What it is | License | Website / repository |
+| --- | --- | --- | --- |
+| [Inter and Inter Tight](https://rsms.me/inter/) | Typefaces for the logo and brand sheet, by Rasmus Andersson | SIL Open Font License 1.1 | <https://github.com/rsms/inter> |
+| [Fontsource](https://fontsource.org/) | npm packages the brand scripts download Inter from | MIT (fonts keep their own license) | <https://github.com/fontsource/fontsource> |
+| [fontTools](https://fonttools.readthedocs.io/) | Reads font outlines to turn logo text into paths | MIT | <https://github.com/fonttools/fonttools> |
+| [uharfbuzz](https://github.com/harfbuzz/uharfbuzz) / [HarfBuzz](https://harfbuzz.github.io/) | Text shaping (kerning, spacing) for the logo | Apache-2.0 / MIT | <https://github.com/harfbuzz/harfbuzz> |
+| [resvg](https://github.com/linebender/resvg) via [resvg-py](https://github.com/baseplate-admin/resvg-py) | Renders the SVGs to PNG icons | Apache-2.0 or MIT / MIT | <https://github.com/linebender/resvg> |
+| [Pillow](https://python-pillow.org/) | Writes PNG and ICO icon files | MIT-CMU | <https://github.com/python-pillow/Pillow> |
+
 ## Notes
 
 - License information for packages comes from their listings on
