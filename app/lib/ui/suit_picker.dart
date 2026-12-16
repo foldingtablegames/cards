@@ -291,14 +291,21 @@ class _SuitTileState extends State<_SuitTile> {
                     style: face.suitStyle(widget.suit, side * 0.5),
                   ),
                   SizedBox(height: side * 0.04),
-                  Text(
-                    name.toUpperCase(),
-                    style: TextStyle(
-                      fontFamily: textFont,
-                      fontSize: max(8, side * 0.1),
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6,
-                      color: const Color(0xFF6E6B65),
+                  // Never wraps: long names shrink to fit small tiles.
+                  SizedBox(
+                    width: side * 0.9,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        name.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: textFont,
+                          fontSize: max(8, side * 0.1),
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.6,
+                          color: const Color(0xFF6E6B65),
+                        ),
+                      ),
                     ),
                   ),
                 ],
