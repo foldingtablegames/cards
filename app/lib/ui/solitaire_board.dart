@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../theme/game_theme.dart';
 import 'cards.dart';
 
 /// The Solitaire table: a top row (stock, waste, free cells, foundations)
@@ -338,9 +339,10 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
   Widget _bar(BuildContext context) {
     final s = _seconds;
     final has = {for (final m in view.moves) m.id};
+    final style = GameTheme.of(context).style;
     return Container(
       key: const ValueKey('buttons'),
-      color: Colors.black26,
+      color: style.bar,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
@@ -349,10 +351,7 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
               'Score ${view.extra['score']} · Moves ${view.extra['moves']} · ${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: style.text, fontWeight: FontWeight.w600),
             ),
           ),
           if (has.contains('finish'))
@@ -365,7 +364,8 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
             ),
           IconButton(
             tooltip: 'Undo',
-            color: Colors.white,
+            color: style.text,
+            disabledColor: style.textFaint,
             onPressed: has.contains('undo')
                 ? () => widget.onMove('undo')
                 : null,
@@ -373,7 +373,8 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
           ),
           IconButton(
             tooltip: 'Give up',
-            color: Colors.white,
+            color: style.text,
+            disabledColor: style.textFaint,
             onPressed: has.contains('resign')
                 ? () => widget.onMove('resign')
                 : null,
