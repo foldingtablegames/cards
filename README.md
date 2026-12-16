@@ -53,7 +53,14 @@ can't peek at hidden cards.
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`app/lib/ui/cards.dart`, matching Gin Rummy's look).
+(`app/lib/ui/cards.dart`), drawn in the player's chosen theme.
+
+**Themes.** Card faces, card backs, the table and player avatars are
+themeable (`app/lib/theme/`). The default is the Folding Table theme, and
+players can switch decks (including one with the Folding Table logo on the
+back), tables and avatars under **Cards and table**. See
+[Themes](https://foldingtablegames.github.io/website/developers/themes.html)
+in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
 [`card_table_engine`](https://pub.dev/packages/card_table_engine) (MIT) for
