@@ -47,6 +47,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  cardhouse_ui:
+    dependency: "direct main"
+    description:
+      path: "../packages/cardhouse_ui"
+      relative: true
+    source: path
+    version: "1.0.0"
   characters:
     dependency: transitive
     description:

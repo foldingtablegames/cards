@@ -1,4 +1,4 @@
-import 'package:cardhouse/theme/game_theme.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:cardhouse/ui/suit_picker.dart';
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:flutter/services.dart';

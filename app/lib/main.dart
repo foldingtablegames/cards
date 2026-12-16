@@ -1,8 +1,7 @@
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'services/profile.dart';
-import 'theme/game_theme.dart';
-import 'theme/theme_settings.dart';
 import 'ui/brand.dart';
 import 'ui/home_screen.dart';
 

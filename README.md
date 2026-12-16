@@ -38,6 +38,7 @@ builds keep working.
 ```
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
+packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
 packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
@@ -53,10 +54,12 @@ can't peek at hidden cards.
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`app/lib/ui/cards.dart`), drawn in the player's chosen theme.
+(`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen
+theme.
 
 **Themes.** Card faces, card backs, the table and player avatars are
-themeable (`app/lib/theme/`). The default is the Folding Table theme, and
+themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
+default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
 [Themes](https://foldingtablegames.github.io/website/developers/themes.html)
@@ -93,6 +96,7 @@ git clone https://github.com/foldingtablegames/cards.git
 ```sh
 # Engines and server
 (cd packages/cardhouse_games && dart test)
+(cd packages/cardhouse_ui && flutter test)
 (cd packages/gin_rummy && flutter test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
