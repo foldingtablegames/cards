@@ -58,12 +58,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to CapRover
-        uses: caprover/deploy-from-github@v1.2.0
-        with:
-          server: https://captain.dev.nativeit.net
-          app: foldingtable
-          token: ${{ secrets.CAPROVER_APP_TOKEN }}
-          image: ghcr.io/foldingtablegames/cards:sha-${{ github.sha }}
+        # Same call caprover/deploy-from-github makes, but with curl: the
+        # action is a Docker action that builds node:22-alpine on the runner,
+        # which Docker Hub rate-limits (429).
+        run: |
+          payload=$(jq -n \
+            --arg image "ghcr.io/foldingtablegames/cards:sha-$GITHUB_SHA" \
+            --arg hash "$GITHUB_SHA" \
+            '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
+          curl -fsS -X POST \
+            "https://captain.dev.nativeit.net/api/user/apps/appData/foldingtable?detached=1" \
+            -H "x-captain-app-token: ${{ secrets.CAPROVER_APP_TOKEN }}" \
+            -H "x-namespace: captain" \
+            -H "content-type: application/json" \
+            -d "$payload"
 
       - name: Health check
         run: |
