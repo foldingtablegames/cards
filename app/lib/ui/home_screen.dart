@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/profile.dart';
 import '../session/online_session.dart';
+import 'appearance_screen.dart';
 import 'brand.dart';
 import 'game_screen.dart';
 import 'name_dialog.dart';
@@ -59,6 +60,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 'See CREDITS.md in the repository, or View licenses below. '
                 'Thank you to their developers!',
           ),
+        ),
+        IconButton(
+          tooltip: 'Cards and table',
+          icon: const Icon(Icons.palette_outlined),
+          onPressed: () => openAppearance(context),
         ),
         IconButton(
           tooltip: 'Join a table',
