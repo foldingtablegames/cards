@@ -1,4 +1,4 @@
-# Cardhouse server with the web app, in one image.
+# Folding Table server with the web app, in one image.
 #   docker build -t cardhouse .
 #   docker run -p 8080:8080 -v cardhouse-data:/data cardhouse
 

@@ -1,4 +1,4 @@
-/// The Cardhouse room server.
+/// The Folding Table room server.
 library;
 
 export 'src/http.dart';

@@ -1,11 +1,11 @@
 {
-    "name": "cardhouse",
-    "short_name": "cardhouse",
+    "name": "Folding Table",
+    "short_name": "Folding Table",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Folding Table: classic card games, alone or with friends. No accounts.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

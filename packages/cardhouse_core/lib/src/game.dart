@@ -4,7 +4,7 @@ import 'view.dart';
 
 /// A rules engine for one game in progress.
 ///
-/// Every Cardhouse game implements this, so the same code can run a game
+/// Every Folding Table game implements this, so the same code can run a game
 /// on one device against computer players, or on the room server for an
 /// online table. Moves are identified by string ids from [moves], which keeps
 /// the network protocol and the UI the same for every game.

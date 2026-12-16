@@ -1,8 +1,12 @@
-# Cardhouse
+# Folding Table Games
 
 Classic card games in the browser, alone against the computer or online
 with friends. No accounts: pick a username if you want your scores and
 skill rating on the leaderboards.
+
+The app is called **Folding Table**. Package names, environment variables
+and Docker service names still use `cardhouse`, so existing servers and
+builds keep working.
 
 ## Games
 
@@ -138,10 +142,10 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 
 ## License
 
-Cardhouse is free software: you can redistribute it and/or modify it under
+Folding Table Games is free software: you can redistribute it and/or modify it under
 the terms of the [GNU General Public License](LICENSE.md) as published by the
 Free Software Foundation, either version 3 of the License, or (at your
 option) any later version.
 
-Cardhouse is built on many open-source projects. See [CREDITS.md](CREDITS.md)
+Folding Table Games is built on many open-source projects. See [CREDITS.md](CREDITS.md)
 for the full list, and please consider supporting them.

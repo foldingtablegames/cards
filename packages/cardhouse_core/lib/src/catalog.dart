@@ -50,7 +50,7 @@ class GameInfo {
   bool get multiplayer => maxPlayers > 1;
 }
 
-/// Every game Cardhouse offers or plans to, in lobby order.
+/// Every game Folding Table offers or plans to, in lobby order.
 const gameCatalog = <GameInfo>[
   GameInfo(
     id: 'gin-rummy',

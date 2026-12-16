@@ -1,5 +1,5 @@
 name: cardhouse_server
-description: Cardhouse room server. Hosts online tables, quick matches, usernames, skill ratings and leaderboards.
+description: Folding Table room server. Hosts online tables, quick matches, usernames, skill ratings and leaderboards.
 publish_to: none
 version: 0.1.0
 

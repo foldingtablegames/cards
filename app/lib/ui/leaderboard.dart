@@ -26,7 +26,7 @@ class Leaderboard extends StatelessWidget {
     builder: (context, snap) {
       if (snap.hasError) {
         return const Center(
-          child: Text("Couldn't reach the Cardhouse server."),
+          child: Text("Couldn't reach the Folding Table server."),
         );
       }
       if (!snap.hasData) {

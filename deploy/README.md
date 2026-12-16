@@ -1,4 +1,4 @@
-# Hosting Cardhouse yourself
+# Hosting Folding Table yourself
 
 One container runs the game server and serves the web app; Caddy in front
 of it handles HTTPS (Let's Encrypt) and WebSockets. Everything players need

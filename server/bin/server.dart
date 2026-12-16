@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:cardhouse_server/cardhouse_server.dart';
 import 'package:shelf/shelf_io.dart' as io;
 
-/// Starts the Cardhouse server.
+/// Starts the Folding Table server.
 ///
 /// Environment:
 ///   PORT      port to listen on (default 8080)
@@ -20,7 +20,7 @@ Future<void> main() async {
     port,
   );
   stdout.writeln(
-    'Cardhouse server on http://${server.address.host}:${server.port}',
+    'Folding Table server on http://${server.address.host}:${server.port}',
   );
   ProcessSignal.sigint.watch().listen((_) {
     store.save();

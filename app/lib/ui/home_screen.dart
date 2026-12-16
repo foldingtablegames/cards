@@ -34,14 +34,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Cardhouse'),
+      title: const Text('Folding Table'),
       actions: [
         IconButton(
-          tooltip: 'About Cardhouse',
+          tooltip: 'About Folding Table',
           icon: const Icon(Icons.info_outline),
           onPressed: () => showAboutDialog(
             context: context,
-            applicationName: 'Cardhouse',
+            applicationName: 'Folding Table',
             applicationLegalese:
                 'Free software under the GNU GPL v3 or later.\n'
                 'Source code: github.com/silverXnoise/cardhouse\n\n'

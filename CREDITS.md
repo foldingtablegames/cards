@@ -1,6 +1,6 @@
 # Credits
 
-Cardhouse stands on the shoulders of a lot of free and open-source
+Folding Table Games stands on the shoulders of a lot of free and open-source
 software. This page lists the projects it is built with, the licenses they
 are shared under, and where to find them.
 
@@ -8,12 +8,12 @@ are shared under, and where to find them.
 
 To every developer, maintainer, translator, tester and documentation writer
 behind the projects below: **thank you.** Your work is the reason a small
-project like Cardhouse can exist at all. Each of these projects was given
+project like Folding Table Games can exist at all. Each of these projects was given
 away so that others could learn from it and build on it, and we're grateful.
 
 ## Support free and open-source software
 
-If you enjoy Cardhouse, please consider giving something back to the
+If you enjoy Folding Table Games, please consider giving something back to the
 projects that make it possible:
 
 - **Star, share and report.** A star, a kind word, or a clear bug report
@@ -28,9 +28,9 @@ projects that make it possible:
 Learn more at the [Free Software Foundation](https://www.fsf.org/) and the
 [Open Source Initiative](https://opensource.org/).
 
-## Cardhouse itself
+## Folding Table Games itself
 
-Cardhouse is free software, licensed under the
+Folding Table Games is free software, licensed under the
 [GNU General Public License v3.0 or later](LICENSE.md). The source code is at
 <https://github.com/silverXnoise/cardhouse>.
 
@@ -43,7 +43,7 @@ Cardhouse is free software, licensed under the
 
 ### [card_table_engine](https://github.com/abdiCobos/card_table_engine)
 
-Texas Hold'em rules, side pots, the poker hand evaluator and the Monte Carlo poker bots. Cardhouse's Hold'em table is built on it.
+Texas Hold'em rules, side pots, the poker hand evaluator and the Monte Carlo poker bots. Folding Table's Hold'em table is built on it.
 
 - License: MIT
 - Package: <https://pub.dev/packages/card_table_engine>
@@ -51,7 +51,7 @@ Texas Hold'em rules, side pots, the poker hand evaluator and the Monte Carlo pok
 
 ### [matchmaker](https://github.com/ricardodalarme/matchmaker)
 
-TrueSkill, Glicko-2 and Elo rating systems. Cardhouse uses its TrueSkill implementation for skill ratings and leaderboards.
+TrueSkill, Glicko-2 and Elo rating systems. Folding Table uses its TrueSkill implementation for skill ratings and leaderboards.
 
 - License: MIT
 - Package: <https://pub.dev/packages/matchmaker>
@@ -61,7 +61,7 @@ TrueSkill, Glicko-2 and Elo rating systems. Cardhouse uses its TrueSkill impleme
 
 | Project | What it is | License | Website / repository |
 | --- | --- | --- | --- |
-| [Flutter](https://flutter.dev/) | UI toolkit the Cardhouse and Gin Rummy apps are built with | BSD-3-Clause | <https://github.com/flutter/flutter> |
+| [Flutter](https://flutter.dev/) | UI toolkit the Folding Table and Gin Rummy apps are built with | BSD-3-Clause | <https://github.com/flutter/flutter> |
 | [Dart](https://dart.dev/) | Language, SDK and runtime for the apps, engines and server | BSD-3-Clause | <https://github.com/dart-lang/sdk> |
 | [Skia](https://skia.org/) / CanvasKit | Graphics engine Flutter uses to draw in the browser | BSD-3-Clause | <https://skia.googlesource.com/skia> |
 | [Material Design Icons](https://fonts.google.com/icons) | Icons used in the app | Apache-2.0 | <https://github.com/google/material-design-icons> |
@@ -184,7 +184,7 @@ These packages come in as dependencies of the packages above.
   licenses**.
 - All of these licenses (BSD-3-Clause, MIT, Apache-2.0 and SIL OFL 1.1) are
   compatible with the GNU GPL v3.
-- TrueSkill is a trademark of Microsoft. Cardhouse uses the open-source
+- TrueSkill is a trademark of Microsoft. Folding Table Games uses the open-source
   implementation in the `matchmaker` package.
 - Spotted a missing or incorrect credit? Please open an issue or a pull
   request.

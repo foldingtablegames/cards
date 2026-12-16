@@ -1,4 +1,4 @@
-/// Rules engines for the Cardhouse games, and the registry that ties each
+/// Rules engines for the Folding Table games, and the registry that ties each
 /// one to its catalog entry and computer players.
 library;
 
