@@ -375,13 +375,38 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
             tooltip: 'Give up',
             color: style.text,
             disabledColor: style.textFaint,
-            onPressed: has.contains('resign')
-                ? () => widget.onMove('resign')
-                : null,
+            onPressed: has.contains('resign') ? _confirmResign : null,
             icon: const Icon(Icons.flag_outlined),
           ),
         ],
       ),
     );
+  }
+
+  /// Giving up ends the deal for good, so ask first: the flag sits next to
+  /// Undo and is easy to hit by mistake.
+  Future<void> _confirmResign() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Give up this game?'),
+        content: const Text(
+          'This deal will end and you won\'t be able to undo it.',
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('resign-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep playing'),
+          ),
+          FilledButton(
+            key: const ValueKey('resign-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Give up'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) widget.onMove('resign');
   }
 }

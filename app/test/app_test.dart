@@ -40,6 +40,48 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('Give up asks before ending a solitaire deal', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FoldingTableApp());
+    await tester.tap(find.text('Solitaire'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('FreeCell'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byTooltip('Give up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give up this game?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('resign-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.text('Give up this game?'), findsNothing);
+    expect(find.textContaining('Moves 0'), findsOneWidget);
+    expect(find.text('Game over.'), findsNothing);
+
+    await tester.tap(find.byTooltip('Give up'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('resign-confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Give up this game?'), findsNothing);
+    expect(find.byTooltip('Give up'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byIcon(Icons.flag_outlined),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   for (final def in gameRegistry.values) {
     testWidgets('${def.info.name}: play a few turns at the table', (
       tester,
