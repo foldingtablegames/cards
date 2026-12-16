@@ -1,4 +1,6 @@
-# Folding Table Games
+# Folding Table Cards
+
+![social-preview](assets/brand/banners/github-social-preview-1280x640.png)
 
 Classic card games in the browser, alone against the computer or online
 with friends. No accounts: pick a username if you want your scores and
