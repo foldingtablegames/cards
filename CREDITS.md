@@ -32,11 +32,7 @@ Learn more at the [Free Software Foundation](https://www.fsf.org/) and the
 
 Folding Table Games is free software, licensed under the
 [GNU General Public License v3.0 or later](LICENSE.md). The source code is at
-<https://github.com/silverXnoise/cardhouse>.
-
-| Project | What it is | Repository |
-| --- | --- | --- |
-| Gin Rummy | The Gin Rummy game, included as a git submodule | <https://github.com/silverXnoise/gin-rummy> |
+<https://github.com/foldingtablegames/cards>.
 
 ## Game and rating engines
 
@@ -61,7 +57,7 @@ TrueSkill, Glicko-2 and Elo rating systems. Folding Table uses its TrueSkill imp
 
 | Project | What it is | License | Website / repository |
 | --- | --- | --- | --- |
-| [Flutter](https://flutter.dev/) | UI toolkit the Folding Table and Gin Rummy apps are built with | BSD-3-Clause | <https://github.com/flutter/flutter> |
+| [Flutter](https://flutter.dev/) | UI toolkit the Folding Table app is built with | BSD-3-Clause | <https://github.com/flutter/flutter> |
 | [Dart](https://dart.dev/) | Language, SDK and runtime for the apps, engines and server | BSD-3-Clause | <https://github.com/dart-lang/sdk> |
 | [Skia](https://skia.org/) / CanvasKit | Graphics engine Flutter uses to draw in the browser | BSD-3-Clause | <https://skia.googlesource.com/skia> |
 | [Material Design Icons](https://fonts.google.com/icons) | Icons used in the app | Apache-2.0 | <https://github.com/google/material-design-icons> |

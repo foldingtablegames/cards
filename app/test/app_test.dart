@@ -1,5 +1,6 @@
 import 'package:cardhouse/main.dart';
 import 'package:cardhouse/session/local_session.dart';
+import 'package:cardhouse/ui/suit_picker.dart';
 import 'package:cardhouse/ui/table_screen.dart';
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:cardhouse_games/cardhouse_games.dart';
@@ -40,6 +41,48 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('Give up asks before ending a solitaire deal', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FoldingTableApp());
+    await tester.tap(find.text('Solitaire'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('FreeCell'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.byTooltip('Give up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give up this game?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('resign-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.text('Give up this game?'), findsNothing);
+    expect(find.textContaining('Moves 0'), findsOneWidget);
+    expect(find.text('Game over.'), findsNothing);
+
+    await tester.tap(find.byTooltip('Give up'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('resign-confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Give up this game?'), findsNothing);
+    expect(find.byTooltip('Give up'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byIcon(Icons.flag_outlined),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   for (final def in gameRegistry.values) {
     testWidgets('${def.info.name}: play a few turns at the table', (
       tester,
@@ -73,6 +116,20 @@ void main() {
           );
           expect(idx, greaterThanOrEqualTo(0));
           session.play(m.id);
+        } else if (m.card == null && m.pile == null && m.picksSuit) {
+          // Suit choices share one button that opens the suit picker.
+          await tester.tap(find.text('${m.choice}…').first);
+          await tester.pumpAndSettle();
+          final symbol = m.suit == 'N'
+              ? 'NT'
+              : SuitInfo.fromLetter(m.suit!).symbol;
+          await tester.tap(
+            find.descendant(
+              of: find.byType(SuitPicker),
+              matching: find.text(symbol),
+            ),
+          );
+          await tester.pumpAndSettle();
         } else if (m.card == null && m.pile == null) {
           await tester.tap(find.text(m.label).first);
         } else {

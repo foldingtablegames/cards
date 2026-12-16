@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/profile.dart';
 import '../session/online_session.dart';
+import 'appearance_screen.dart';
 import 'brand.dart';
 import 'game_screen.dart';
 import 'name_dialog.dart';
@@ -35,12 +36,23 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       titleSpacing: 20,
+      // On phones the name is dropped and the username becomes an icon,
+      // so the mark and the buttons never overlap.
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const FoldingTableMark(width: 34),
-          const SizedBox(width: 12),
-          Text('Folding Table', style: display(20)),
+          if (!_compact(context)) ...[
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                'Folding Table',
+                style: display(20),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ],
       ),
       actions: [
@@ -61,20 +73,40 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         IconButton(
+          tooltip: 'Cards and table',
+          icon: const Icon(Icons.palette_outlined),
+          onPressed: () => openAppearance(context),
+        ),
+        IconButton(
           tooltip: 'Join a table',
           icon: const Icon(Icons.login),
           onPressed: () => _askCode(context),
         ),
         ListenableBuilder(
           listenable: profile,
-          builder: (context, _) => Padding(
-            padding: const EdgeInsets.only(right: 12, left: 4),
-            child: ActionChip(
-              avatar: const Icon(Icons.person, size: 18),
-              label: Text(profile.named ? profile.name! : 'Pick a username'),
-              onPressed: () => showNameDialog(context),
-            ),
-          ),
+          builder: (context, _) => _compact(context)
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: IconButton(
+                    tooltip: profile.named
+                        ? 'Signed in as ${profile.name}'
+                        : 'Pick a username',
+                    icon: Icon(
+                      profile.named ? Icons.person : Icons.person_outline,
+                    ),
+                    onPressed: () => showNameDialog(context),
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.only(right: 12, left: 4),
+                  child: ActionChip(
+                    avatar: const Icon(Icons.person, size: 18),
+                    label: Text(
+                      profile.named ? profile.name! : 'Pick a username',
+                    ),
+                    onPressed: () => showNameDialog(context),
+                  ),
+                ),
         ),
       ],
     ),
@@ -141,6 +173,10 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     ),
   );
+
+  /// Phone-sized screens get a shorter app bar.
+  static bool _compact(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 640;
 
   Future<void> _askCode(BuildContext context) async {
     final ctl = TextEditingController();
@@ -223,6 +259,7 @@ class _GameTileState extends State<_GameTile> {
         : game.maxPlayers == 1
         ? 'Solo'
         : '${game.minPlayers == game.maxPlayers ? game.minPlayers : '${game.minPlayers}–${game.maxPlayers}'} players';
+    final rule = _hover && ready ? 3.0 : 1.0;
     return InkWell(
       onHover: (h) => setState(() => _hover = h),
       hoverColor: Colors.transparent,
@@ -239,12 +276,14 @@ class _GameTileState extends State<_GameTile> {
               ),
             ),
       child: Container(
-        padding: const EdgeInsets.only(top: 12),
+        // The rule thickens on hover; the padding shrinks by the same
+        // amount so the text below it stays where it is.
+        padding: EdgeInsets.only(top: 15 - rule),
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
               color: _hover && ready ? BrandColors.tableRed : BrandColors.ink,
-              width: _hover && ready ? 3 : 1,
+              width: rule,
             ),
           ),
         ),

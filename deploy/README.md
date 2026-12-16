@@ -11,8 +11,8 @@ is on one address, e.g. `https://cards.example.com`.
 3. On the machine (Docker with Compose v2):
 
    ```sh
-   git clone --recurse-submodules https://github.com/silverXnoise/cardhouse.git
-   cd cardhouse/deploy
+   git clone https://github.com/foldingtablegames/cards.git
+   cd cards/deploy
    cp .env.example .env   # then set CARDHOUSE_DOMAIN
    docker compose up -d --build
    ```
@@ -20,7 +20,7 @@ is on one address, e.g. `https://cards.example.com`.
 4. Open `https://cards.example.com`. `https://cards.example.com/api/health`
    should answer `{"ok":true,...}`.
 
-Update with `git pull --recurse-submodules && docker compose up -d --build`.
+Update with `git pull && docker compose up -d --build`.
 
 ## Without opening ports (Cloudflare Tunnel or Tailscale Funnel)
 

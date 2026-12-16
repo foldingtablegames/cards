@@ -107,13 +107,24 @@ class Euchre extends TrickGame with Partnerships {
       case 2:
         return [
           for (final s in Suit.values)
-            if (s != up) MoveOption('call:${s.letter}', 'Call ${s.symbol}'),
+            if (s != up)
+              MoveOption(
+                'call:${s.letter}',
+                'Call ${s.symbol}',
+                suit: s.letter,
+                choice: 'Name trump',
+                hint: 'Pick trump for this hand. ${up.symbol} was turned down.',
+              ),
           for (final s in Suit.values)
             if (s != up)
               MoveOption(
                 'alone:${s.letter}',
                 '${s.symbol} alone',
                 group: 'alone',
+                suit: s.letter,
+                choice: 'Go alone',
+                hint:
+                    'Pick trump and play without your partner. ${up.symbol} was turned down.',
               ),
           if (seat != dealer) const MoveOption('pass', 'Pass', group: 'pass'),
         ];

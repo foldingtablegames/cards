@@ -141,6 +141,20 @@ class MoveOption {
   /// (Solitaire): drop the card from [pile]/[index] onto this pile.
   final String? target;
 
+  /// For moves that name a suit (call trump, a wild eight, a bid's
+  /// strain): the suit letter `C`, `D`, `H` or `S`, or `N` for no trump.
+  /// The app shows moves that share a [choice] as one suit picker instead
+  /// of a button or list entry each.
+  final String? suit;
+
+  /// Heading of the suit picker this move belongs to, like "Call trump".
+  /// Moves with the same [choice] are offered together; when they are not
+  /// tied to a card or pile, they share one button with this label.
+  final String? choice;
+
+  /// One line under the suit picker telling the player what to do.
+  final String? hint;
+
   const MoveOption(
     this.id,
     this.label, {
@@ -149,7 +163,13 @@ class MoveOption {
     this.index,
     this.group,
     this.target,
+    this.suit,
+    this.choice,
+    this.hint,
   });
+
+  /// True if this move belongs to a suit picker.
+  bool get picksSuit => suit != null && choice != null;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -159,6 +179,9 @@ class MoveOption {
     if (index != null) 'index': index,
     if (group != null) 'group': group,
     if (target != null) 'target': target,
+    if (suit != null) 'suit': suit,
+    if (choice != null) 'choice': choice,
+    if (hint != null) 'hint': hint,
   };
 
   factory MoveOption.fromJson(Map<String, Object?> j) => MoveOption(
@@ -169,6 +192,9 @@ class MoveOption {
     index: j['index'] as int?,
     group: j['group'] as String?,
     target: j['target'] as String?,
+    suit: j['suit'] as String?,
+    choice: j['choice'] as String?,
+    hint: j['hint'] as String?,
   );
 
   @override

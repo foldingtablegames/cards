@@ -118,7 +118,13 @@ class Pinochle extends TrickGame with Partnerships {
     if (namingTrump) {
       return [
         for (final s in Suit.values)
-          MoveOption('trump:${s.letter}', 'Trump ${s.symbol}'),
+          MoveOption(
+            'trump:${s.letter}',
+            'Trump ${s.symbol}',
+            suit: s.letter,
+            choice: 'Name trump',
+            hint: 'You won the bid. Pick the trump suit.',
+          ),
       ];
     }
     final next = highBidder == null ? minBid : highBid + 1;

@@ -76,6 +76,9 @@ class CrazyEights extends CardGame {
               'play:${c.code}:${s.letter}',
               'Play ${c.label}, call ${s.plural} ${s.symbol}',
               card: c.code,
+              suit: s.letter,
+              choice: 'Eights are wild',
+              hint: 'Pick the suit the next player must follow.',
             )
         else
           MoveOption('play:${c.code}', 'Play ${c.label}', card: c.code),

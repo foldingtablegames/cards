@@ -2,7 +2,7 @@ name: Test and deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
 
@@ -20,8 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -32,6 +30,13 @@ jobs:
           for d in packages/cardhouse_core packages/cardhouse_games server; do
             (cd $d && dart pub get && dart analyze --fatal-infos && dart test)
           done
+
+      - name: Gin Rummy
+        working-directory: packages/gin_rummy
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
 
       - name: App
         working-directory: app

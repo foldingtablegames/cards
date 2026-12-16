@@ -17,9 +17,8 @@ dependencies:
     path: ../packages/cardhouse_core
   cardhouse_games:
     path: ../packages/cardhouse_games
-  # Gin Rummy is developed in its own repository and included as a submodule.
   gin_rummy:
-    path: ../gin-rummy
+    path: ../packages/gin_rummy
 
 dev_dependencies:
   flutter_test:

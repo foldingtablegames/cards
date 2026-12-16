@@ -4,10 +4,12 @@ import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
-import 'brand.dart';
+import '../theme/game_theme.dart';
+import 'appearance_screen.dart';
 import 'cards.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
+import 'suit_picker.dart';
 
 /// The shared table every game is played on. It draws whatever the game's
 /// [TableView] describes: seats, piles, your hand, and the moves you can
@@ -41,11 +43,18 @@ class _TableScreenState extends State<TableScreen> {
       listenable: widget.session,
       builder: (context, _) {
         final view = widget.session.view;
+        final theme = GameTheme.of(context);
+        final style = theme.style;
         return Scaffold(
-          backgroundColor: feltColor,
+          backgroundColor: style.background,
           appBar: AppBar(
             title: Text(widget.title),
             actions: [
+              IconButton(
+                tooltip: 'Cards and table',
+                icon: const Icon(Icons.palette_outlined),
+                onPressed: () => openAppearance(context),
+              ),
               if (view != null && view.scores.isNotEmpty)
                 IconButton(
                   tooltip: 'Scores',
@@ -60,69 +69,84 @@ class _TableScreenState extends State<TableScreen> {
                 ),
             ],
           ),
-          body: view == null
-              ? Center(
-                  child: Text(
-                    widget.session.error ?? 'Dealing…',
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                )
-              : Stack(
-                  children: [
-                    if (view.extra['solitaire'] == true)
-                      SolitaireBoard(view: view, onMove: widget.session.play)
-                    else
-                      _Table(view: view, onMove: widget.session.play),
-                    if (view.over) _gameOver(context, view),
-                  ],
-                ),
+          body: DecoratedBox(
+            decoration: style.decoration,
+            child: Theme(
+              data: theme.tableMaterialTheme(Theme.of(context)),
+              child: view == null
+                  ? Center(
+                      child: Text(
+                        widget.session.error ?? 'Dealing…',
+                        style: TextStyle(color: style.text),
+                      ),
+                    )
+                  : Stack(
+                      children: [
+                        if (view.extra['solitaire'] == true)
+                          SolitaireBoard(
+                            view: view,
+                            onMove: widget.session.play,
+                          )
+                        else
+                          _Table(view: view, onMove: widget.session.play),
+                        if (view.over) _gameOver(context, view, style),
+                      ],
+                    ),
+            ),
+          ),
         );
       },
     );
   }
 
-  Widget _gameOver(BuildContext context, TableView view) => Align(
-    alignment: Alignment.center,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Material(
-        elevation: 8,
-        color: BrandColors.chalk,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                view.status,
-                style: Theme.of(context).textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              if (view.scores.isNotEmpty) _ScoreTable(rows: view.scores),
-              for (final n in widget.session.resultNotes)
-                Padding(padding: const EdgeInsets.only(top: 4), child: Text(n)),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
+  Widget _gameOver(BuildContext context, TableView view, TableStyle style) =>
+      Align(
+        alignment: Alignment.center,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Material(
+            elevation: 8,
+            color: style.panel,
+            textStyle: TextStyle(color: style.onPanel),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Leave table'),
+                  Text(
+                    view.status,
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(color: style.onPanel),
+                    textAlign: TextAlign.center,
                   ),
-                  if (widget.session.canRematch)
-                    FilledButton(
-                      onPressed: widget.session.rematch,
-                      child: const Text('Play again'),
+                  const SizedBox(height: 12),
+                  if (view.scores.isNotEmpty) _ScoreTable(rows: view.scores),
+                  for (final n in widget.session.resultNotes)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(n),
                     ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Leave table'),
+                      ),
+                      if (widget.session.canRematch)
+                        FilledButton(
+                          onPressed: widget.session.rematch,
+                          child: const Text('Play again'),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   void _showScores(BuildContext context, TableView view) => showDialog<void>(
     context: context,
@@ -239,22 +263,30 @@ class _Table extends StatelessWidget {
 
   Future<void> _choose(BuildContext context, List<MoveOption> moves) async {
     if (moves.isEmpty) return;
-    if (moves.length == 1) return onMove(moves.single.id);
-    final id = await showModalBottomSheet<String>(
+    final entries = _MoveEntry.collect(moves);
+    if (entries.length == 1) return _run(context, entries.single);
+    final picked = await showModalBottomSheet<_MoveEntry>(
       context: context,
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
-            for (final m in moves)
+            for (final e in entries)
               ListTile(
-                title: Text(m.label),
-                onTap: () => Navigator.pop(ctx, m.id),
+                title: Text(e.label),
+                onTap: () => Navigator.pop(ctx, e),
               ),
           ],
         ),
       ),
     );
+    if (picked != null && context.mounted) await _run(context, picked);
+  }
+
+  /// Makes a plain move, or opens the suit picker for a suit choice.
+  Future<void> _run(BuildContext context, _MoveEntry e) async {
+    if (e.suitChoice == null) return onMove(e.moves.single.id);
+    final id = await showSuitPicker(context, e.suitChoice!);
     if (id != null) onMove(id);
   }
 
@@ -267,11 +299,12 @@ class _Table extends StatelessWidget {
             if (s.seat != view.you) s,
         ];
         final m = _Metrics(box, others.length, view.seatPileCards);
+        final style = GameTheme.of(context).style;
         final me = view.you >= 0 ? view.seats[view.you] : null;
-        final buttons = [
+        final buttons = _MoveEntry.collect([
           for (final mv in view.moves)
             if (mv.card == null && mv.pile == null) mv,
-        ];
+        ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;
         return Column(
@@ -339,8 +372,8 @@ class _Table extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: style.text,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -359,17 +392,17 @@ class _Table extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
                     children: [
-                      for (final mv in buttons)
+                      for (final e in buttons)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: mv.group == null
+                          child: e.moves.first.group == null
                               ? FilledButton(
-                                  onPressed: () => onMove(mv.id),
-                                  child: Text(mv.label),
+                                  onPressed: () => _run(context, e),
+                                  child: Text(e.label),
                                 )
                               : FilledButton.tonal(
-                                  onPressed: () => onMove(mv.id),
-                                  child: Text(mv.label),
+                                  onPressed: () => _run(context, e),
+                                  child: Text(e.label),
                                 ),
                         ),
                     ],
@@ -385,7 +418,7 @@ class _Table extends StatelessWidget {
                       '${me.name} · ${me.detail.replaceAll('\n', ' · ')}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70),
+                      style: TextStyle(color: style.textMuted),
                     ),
             ),
             _hand(context, box.maxWidth, m),
@@ -530,7 +563,10 @@ class _Table extends StatelessWidget {
                     : p.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: TextStyle(
+                  color: GameTheme.of(context).style.textMuted,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],
@@ -569,7 +605,10 @@ class _Table extends StatelessWidget {
                     p.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                    style: TextStyle(
+                      color: GameTheme.of(context).style.textFaint,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ],
@@ -597,6 +636,8 @@ class _SeatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = GameTheme.of(context);
+    final ts = theme.style;
     Widget line(String text, TextStyle style, double h, {int lines = 1}) =>
         SizedBox(
           height: h,
@@ -615,22 +656,18 @@ class _SeatBox extends StatelessWidget {
       height: m.seatH,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: seat.toAct ? 0.35 : 0.18),
+        color: seat.toAct ? ts.seatActive : ts.seat,
         border: Border.all(
-          color: seat.toAct ? BrandColors.chalk : Colors.transparent,
+          color: seat.toAct ? ts.seatActiveBorder : Colors.transparent,
           width: 2,
         ),
       ),
       child: Column(
         children: [
-          line(
-            partner ? '${seat.name} (partner)' : seat.name,
-            const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            _Metrics.nameH,
-          ),
+          _nameLine(context, theme),
           line(
             seat.detail,
-            const TextStyle(color: Colors.white70, fontSize: 12, height: 1.2),
+            TextStyle(color: ts.textMuted, fontSize: 12, height: 1.2),
             2 * _Metrics.lineH,
             lines: 2,
           ),
@@ -645,12 +682,73 @@ class _SeatBox extends StatelessWidget {
           const SizedBox(height: 4),
           line(
             seat.lastAction ?? '',
-            const TextStyle(color: BrandColors.stone, fontSize: 12),
+            TextStyle(color: ts.textFaint, fontSize: 12),
             _Metrics.lineH,
           ),
           if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
         ],
       ),
     );
+  }
+
+  /// The name, with the avatar beside it. The avatar fits in the name's
+  /// own line, so seats are the same size with or without avatars.
+  Widget _nameLine(BuildContext context, GameThemeData theme) {
+    final text = Text(
+      partner ? '${seat.name} (partner)' : seat.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: theme.style.text, fontWeight: FontWeight.bold),
+    );
+    return SizedBox(
+      height: _Metrics.nameH,
+      width: double.infinity,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (theme.avatars.visible) ...[
+            theme.avatars.build(
+              context,
+              player: seat.name,
+              seat: seat.seat,
+              size: _Metrics.nameH,
+            ),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: text),
+        ],
+      ),
+    );
+  }
+}
+
+/// One thing to offer the player: a single move, or every move of one suit
+/// choice (which opens the suit picker).
+class _MoveEntry {
+  final List<MoveOption> moves;
+
+  const _MoveEntry(this.moves);
+
+  List<MoveOption>? get suitChoice => moves.first.picksSuit ? moves : null;
+
+  String get label =>
+      suitChoice == null ? moves.single.label : '${moves.first.choice}…';
+
+  /// Folds moves that share a suit choice into one entry, kept where the
+  /// first of them was.
+  static List<_MoveEntry> collect(List<MoveOption> moves) {
+    final out = <_MoveEntry>[];
+    final byChoice = <String, List<MoveOption>>{};
+    for (final m in moves) {
+      if (!m.picksSuit) {
+        out.add(_MoveEntry([m]));
+      } else if (byChoice[m.choice!] case final list?) {
+        list.add(m);
+      } else {
+        final list = byChoice[m.choice!] = [m];
+        out.add(_MoveEntry(list));
+      }
+    }
+    return out;
   }
 }
