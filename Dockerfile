@@ -49,7 +49,9 @@ COPY --from=web /src/app/build/web /app/web
 # on the container's HTTP port; the server binds PORT behind it.
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
 COPY deploy/Caddyfile.container /etc/caddy/Caddyfile
+COPY deploy/container-entrypoint /entrypoint
+RUN chmod +x /entrypoint
 ENV PORT=8081 DATA_DIR=/data WEB_ROOT=/app/web
 VOLUME /data
 EXPOSE 8080
-CMD ["/usr/local/bin/caddy", "run", "--config", "/etc/caddy/Caddyfile"]
+ENTRYPOINT ["/bin/sh", "/entrypoint"]

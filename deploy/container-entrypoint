@@ -1,0 +1,21 @@
+#!/bin/sh
+# The container runs two processes: Caddy fronts the container's HTTP port
+# (8080) and the game server listens on 8081 behind it. Caddy must get
+# SIGTERM (CapRover stops the container gracefully), and the game server
+# saves its store on SIGTERM — so the trap forwards it and waits for the
+# save before Caddy goes down.
+
+/app/cardhouse-server &
+server_pid=$!
+
+term() {
+	kill -TERM "$server_pid" 2>/dev/null
+	wait "$server_pid"
+	exit 0
+}
+trap term TERM INT
+
+caddy run --config /etc/caddy/Caddyfile &
+caddy_pid=$!
+wait "$caddy_pid"
+term
