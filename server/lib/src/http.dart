@@ -45,12 +45,14 @@ Middleware errors() =>
       try {
         return await inner(req);
       } catch (e, stack) {
+        // The trace goes to stdout, where the hosting platform's log view
+        // finds it; the response stays generic.
         stdout.writeln(
           '${DateTime.now().toUtc()} 500 ${req.method} ${req.url}\n'
           'headers: ${req.headers}\n$e\n$stack',
         );
         return Response.internalServerError(
-          body: jsonEncode({'error': 'Internal server error', 'detail': '$e'}),
+          body: jsonEncode({'error': 'Internal server error'}),
           headers: {'content-type': 'application/json'},
         );
       }
