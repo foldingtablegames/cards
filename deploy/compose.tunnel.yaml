@@ -11,7 +11,7 @@ services:
       context: ..
     restart: unless-stopped
     environment:
-      PORT: "8080"
+      PORT: "8081"
       DATA_DIR: /data
     volumes:
       - cardhouse-data:/data

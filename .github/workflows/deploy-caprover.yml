@@ -2,14 +2,14 @@
 # image to CapRover, so the (memory-hungry) Flutter web build never runs on
 # the CapRover server itself.
 #
-# Branches map to CapRover apps:
-#   dev-server -> app `foldingtable`  (https://foldingtable.dev.nativeit.net)
-#   server     -> app `foldingtables` (https://foldingtables.dev.nativeit.net)
+# Both branches deploy the same CapRover app:
+#   dev-server -> app `foldingtable` (rolling tag `dev`)
+#   server     -> app `foldingtable` (rolling tag `prod`)
+# at https://foldingtable.dev.nativeit.net.
 #
-# Requires repository secrets (app deployment tokens: Deployment tab ->
+# Requires one repository secret (app deployment token: Deployment tab ->
 # "Enable App Token"):
-#   CAPROVER_APP_TOKEN               - token of the dev app (foldingtable)
-#   CAPROVER_APP_TOKEN_FOLDINGTABLES - token of the prod app (foldingtables)
+#   CAPROVER_APP_TOKEN - token of the app `foldingtable`
 #
 # The GHCR package is public, so CapRover can pull it without registry
 # credentials. See deploy/caprover/README.md.
@@ -64,10 +64,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     env:
-      APP: ${{ github.ref_name == 'server' && 'foldingtables' || 'foldingtable' }}
-      HOST: ${{ github.ref_name == 'server' && 'foldingtables.dev.nativeit.net' || 'foldingtable.dev.nativeit.net' }}
-      HAS_TOKEN: ${{ github.ref_name == 'server' && secrets.CAPROVER_APP_TOKEN_FOLDINGTABLES != '' || secrets.CAPROVER_APP_TOKEN != '' }}
-      APP_TOKEN: ${{ github.ref_name == 'server' && secrets.CAPROVER_APP_TOKEN_FOLDINGTABLES || secrets.CAPROVER_APP_TOKEN }}
+      # Both branches deploy the same app: `server` is the release line
+      # (rolling tag `prod`), `dev-server` the test line (tag `dev`).
+      APP: foldingtable
+      HOST: foldingtable.dev.nativeit.net
+      HAS_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN != '' }}
+      APP_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN }}
       IMAGE: ${{ needs.build.outputs.image }}
     steps:
       - name: Deploy to CapRover

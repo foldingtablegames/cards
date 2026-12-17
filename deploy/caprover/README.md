@@ -14,6 +14,14 @@ compiled on the CapRover server. CapRover variables set sensible defaults
 After deploying, enable **WebSocket support** and **HTTPS (force HTTPS)** in
 the app's settings — the room server uses WebSockets for live tables.
 
+WebSocket support matters doubly for this app: CapRover's nginx then puts
+`Connection: upgrade` on every request, which makes Dart's HTTP layer
+deliver empty request bodies (every POST fails with a 500). That is why the
+image runs Caddy on the container's HTTP port in front of the game server
+(see `deploy/Caddyfile.container`): Caddy drops the bogus hop-by-hop header
+on ordinary requests and passes real WebSocket upgrades through. Leave
+WebSocket support ON and keep the container HTTP port at 8080.
+
 The GHCR package must be public, or add GHCR credentials under
 Cluster → Registry, so CapRover can pull the image.
 

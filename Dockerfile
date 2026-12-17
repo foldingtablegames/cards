@@ -30,6 +30,8 @@ COPY packages packages
 COPY server server
 RUN cd server && dart pub get && dart compile exe bin/server.dart -o /cardhouse-server
 
+FROM mirror.gcr.io/library/caddy:2 AS caddy
+
 FROM mirror.gcr.io/library/debian:stable-slim
 # dart compile exe bundles its runtime libraries under /runtime in the build
 # stage. Merge each top-level directory into the matching real directory:
@@ -41,7 +43,15 @@ COPY --from=server /runtime/lib/ /usr/lib/
 COPY --from=server /runtime/lib64/ /usr/lib64/
 COPY --from=server /cardhouse-server /app/cardhouse-server
 COPY --from=web /src/app/build/web /app/web
-ENV PORT=8080 DATA_DIR=/data WEB_ROOT=/app/web
+# Caddy fronts the game server (see deploy/Caddyfile.container): it strips
+# the `Connection: upgrade` header CapRover's nginx puts on every request,
+# which makes Dart's HTTP layer deliver empty request bodies. Caddy listens
+# on the container's HTTP port; the server binds PORT behind it.
+COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
+COPY deploy/Caddyfile.container /etc/caddy/Caddyfile
+COPY deploy/container-entrypoint /entrypoint
+RUN chmod +x /entrypoint
+ENV PORT=8081 DATA_DIR=/data WEB_ROOT=/app/web
 VOLUME /data
 EXPOSE 8080
-CMD ["/app/cardhouse-server"]
+ENTRYPOINT ["/bin/sh", "/entrypoint"]

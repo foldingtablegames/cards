@@ -45,6 +45,9 @@ class Profile extends ChangeNotifier {
         headers: {'content-type': 'application/json'},
         body: jsonEncode({'name': wanted.trim()}),
       );
+      if (res.statusCode == 500) {
+        return 'The Folding Table server had a problem (HTTP 500). Try again in a moment.';
+      }
       final body = jsonDecode(res.body) as Map<String, dynamic>;
       if (res.statusCode != 200) {
         return body['error'] as String? ?? 'Could not claim that name.';
@@ -56,6 +59,8 @@ class Profile extends ChangeNotifier {
       await p.setString(_kToken, token!);
       notifyListeners();
       return null;
+    } on http.ClientException {
+      return "Couldn't reach the Folding Table server.";
     } catch (_) {
       return "Couldn't reach the Folding Table server.";
     }
