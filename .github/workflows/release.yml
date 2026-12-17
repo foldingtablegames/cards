@@ -29,6 +29,8 @@ jobs:
       - name: Compute version
         id: version
         run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
           VER=$(tr -d ' \n\r' < VERSION)
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/v$VER" > /dev/null; then
