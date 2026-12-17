@@ -1,5 +1,10 @@
 # Folding Table Cards
 
+[![CI](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml)
+[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml)
+[![Release](https://github.com/foldingtablegames/cards/actions/workflows/release.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/release.yml)
+[![Version](https://img.shields.io/github/v/release/foldingtablegames/cards?label=version&sort=semver)](https://github.com/foldingtablegames/cards/releases)
+
 ![social-preview](assets/brand/banners/github-social-preview-1280x640.png)
 
 Classic card games in the browser, alone against the computer or online
@@ -113,10 +118,22 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
-GitHub Pages hosts the app for single-player play. For online play, host
-the server yourself with Docker Compose and Caddy (see
-[`deploy/README.md`](deploy/README.md)); then optionally set the repository
-variable `CARDHOUSE_SERVER` so the Pages site uses it too.
+GitHub Pages no longer hosts the app: it now points at the hosted server.
+For online play, host the server yourself with Docker Compose and Caddy (see
+[`deploy/README.md`](deploy/README.md)) or CapRover (see
+[`deploy/caprover/`](deploy/caprover/)).
+
+## Releases and deployment
+
+The version lives in [`VERSION`](VERSION); merges to `main` are tagged
+`vX.Y.Z`, released on GitHub, and the patch version is bumped automatically
+(the [Release](.github/workflows/release.yml) workflow). Branches deploy
+through [CapRover](https://caprover.com) continuously:
+
+| Branch | CapRover app | URL |
+| --- | --- | --- |
+| `dev-server` | `foldingtable` | https://foldingtable.dev.nativeit.net |
+| `server` | `foldingtables` | https://foldingtables.dev.nativeit.net |
 
 ## Adding a game
 

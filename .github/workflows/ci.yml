@@ -2,7 +2,7 @@ name: Test and deploy to GitHub Pages
 
 on:
   push:
-    branches: [main, dev, dev-server]
+    branches: [main, dev, dev-server, server]
   pull_request:
   workflow_dispatch:
 
@@ -49,17 +49,14 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-          # Set the repository variable CARDHOUSE_SERVER (e.g. https://cardhouse.example.com)
-          # once the room server is hosted, to turn on online play on Pages.
-          flutter build web --release \
-            --base-href /${{ github.event.repository.name }}/ \
-            --dart-define=CARDHOUSE_SERVER=${{ vars.CARDHOUSE_SERVER }}
 
-      # Upload only on main: other branches (dev) and PRs build and test only.
+      # The Pages site is a static moved notice (the game is self-hosted
+      # now), not the app itself. Upload only on main — other branches and
+      # PRs build and test only.
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
-          path: app/build/web
+          path: pages
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

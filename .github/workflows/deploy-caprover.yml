@@ -2,17 +2,22 @@
 # image to CapRover, so the (memory-hungry) Flutter web build never runs on
 # the CapRover server itself.
 #
-# Requires two repository secrets:
-#   CAPROVER_APP_TOKEN  - app deployment token from the app's Deployment tab
-#                         in the CapRover dashboard (enable "Enable App Token")
+# Branches map to CapRover apps:
+#   dev-server -> app `foldingtable`  (https://foldingtable.dev.nativeit.net)
+#   server     -> app `foldingtables` (https://foldingtables.dev.nativeit.net)
+#
+# Requires repository secrets (app deployment tokens: Deployment tab ->
+# "Enable App Token"):
+#   CAPROVER_APP_TOKEN               - token of the dev app (foldingtable)
+#   CAPROVER_APP_TOKEN_FOLDINGTABLES - token of the prod app (foldingtables)
 #
 # The GHCR package is public, so CapRover can pull it without registry
 # credentials. See deploy/caprover/README.md.
-name: Deploy to CapRover (dev)
+name: Deploy to CapRover
 
 on:
   push:
-    branches: [dev-server]
+    branches: [dev-server, server]
   workflow_dispatch:
 
 permissions:
@@ -20,12 +25,14 @@ permissions:
   packages: write
 
 concurrency:
-  group: caprover-dev
+  group: caprover-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      image: ghcr.io/foldingtablegames/cards:sha-${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,35 +57,52 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/foldingtablegames/cards:dev
+            ghcr.io/foldingtablegames/cards:${{ github.ref_name == 'server' && 'prod' || 'dev' }}
             ghcr.io/foldingtablegames/cards:sha-${{ github.sha }}
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      APP: ${{ github.ref_name == 'server' && 'foldingtables' || 'foldingtable' }}
+      HOST: ${{ github.ref_name == 'server' && 'foldingtables.dev.nativeit.net' || 'foldingtable.dev.nativeit.net' }}
+      HAS_TOKEN: ${{ github.ref_name == 'server' && secrets.CAPROVER_APP_TOKEN_FOLDINGTABLES != '' || secrets.CAPROVER_APP_TOKEN != '' }}
+      APP_TOKEN: ${{ github.ref_name == 'server' && secrets.CAPROVER_APP_TOKEN_FOLDINGTABLES || secrets.CAPROVER_APP_TOKEN }}
+      IMAGE: ${{ needs.build.outputs.image }}
     steps:
       - name: Deploy to CapRover
         # Same call caprover/deploy-from-github makes, but with curl: the
         # action is a Docker action that builds node:22-alpine on the runner,
         # which Docker Hub rate-limits (429).
+        if: env.HAS_TOKEN == 'true'
         run: |
           payload=$(jq -n \
-            --arg image "ghcr.io/foldingtablegames/cards:sha-$GITHUB_SHA" \
+            --arg image "${{ needs.build.outputs.image }}" \
             --arg hash "$GITHUB_SHA" \
             '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
           curl -fsS -X POST \
-            "https://captain.dev.nativeit.net/api/user/apps/appData/foldingtable?detached=1" \
-            -H "x-captain-app-token: ${{ secrets.CAPROVER_APP_TOKEN }}" \
+            "https://captain.dev.nativeit.net/api/user/apps/appData/$APP?detached=1" \
+            -H "x-captain-app-token: $APP_TOKEN" \
             -H "x-namespace: captain" \
             -H "content-type: application/json" \
             -d "$payload"
+          echo "Deploy of $IMAGE to app '$APP' accepted; watch the build in the CapRover dashboard"
+
+      - name: Waiting for deployment token
+        # Make the missing-secret case visible without failing the run.
+        if: env.HAS_TOKEN != 'true'
+        run: |
+          echo "::warning::No CapRover app deployment token secret for app '$APP': NOTHING WAS DEPLOYED. Set the token (see the header of this workflow) and re-run to deploy https://$HOST"
 
       - name: Health check
+        # The image is ~1 GB, so CapRover's pull and restart can take a
+        # while: poll for up to 6 minutes before failing.
+        if: env.HAS_TOKEN == 'true'
         run: |
-          for i in 1 2 3 4 5 6; do
-            sleep 10
-            if curl -fsS https://foldingtable.dev.nativeit.net/api/health | grep -q '"ok":true'; then
-              echo "Healthy at https://foldingtable.dev.nativeit.net"
+          for i in $(seq 1 24); do
+            sleep 15
+            if curl -fsS "https://$HOST/api/health" | grep -q '"ok":true'; then
+              echo "Healthy at https://$HOST"
               exit 0
             fi
           done
