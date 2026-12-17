@@ -532,7 +532,10 @@ class Accounts {
                 'sign-in links.',
           );
         } catch (e) {
-          stdout.writeln('${DateTime.now().toUtc()} sign-in email failed: $e');
+          // Only the kind of failure: the message could include the address.
+          stdout.writeln(
+            '${DateTime.now().toUtc()} sign-in email failed: ${e.runtimeType}',
+          );
         }
       }
       return _json({'ok': true});

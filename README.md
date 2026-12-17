@@ -8,8 +8,10 @@
 ![social-preview](assets/brand/banners/github-social-preview-1280x640.png)
 
 Classic card games in the browser, alone against the computer or online
-with friends. No accounts: pick a username if you want your scores and
-skill rating on the leaderboards.
+with friends. **No account or personal details needed to play.** Pick a
+username if you want your scores and skill rating on the leaderboards, and
+add an optional passkey account to keep that name on every device. Account
+details are never shared with or sold to anyone: see [PRIVACY.md](PRIVACY.md).
 
 The app is called **Folding Table**. Package names, environment variables
 and Docker service names still use `cardhouse`, so existing servers and
@@ -84,11 +86,21 @@ Reloading the page puts you back in your seat; if you're gone for more than a
 minute a computer plays for you.
 
 **Names, ratings, leaderboards.** Claiming a username gives your browser a
-secret token (shown as a recovery code to move to another device). Quick
+secret token; the server keeps only its hash. Quick
 match pairs players of similar rating, widening the search the longer you
 wait, and every quick-match game is rated. Leaderboards show a cautious
 TrueSkill estimate (μ − 3σ) scaled so new players start at 1000. Solo
 games will post to high-score tables instead.
+
+**Optional accounts.** A name becomes an account by adding a passkey: no
+email, no password. Accounts sign in on any device with the passkey, by
+scanning a QR code from a signed-in device, or with a one-time recovery
+code (an emailed link too, if the server has SMTP and the player added an
+address, stored only as a keyed hash). They add a rating history, an
+opt-in public profile, and friends who can see each other online and invite
+each other to tables. Players can download or delete everything from the
+account screen. Details: [docs/accounts.md](docs/accounts.md), privacy
+promises: [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
