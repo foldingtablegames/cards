@@ -37,13 +37,17 @@ Middleware cors() =>
       return res.change(headers: headers);
     };
 
-/// Unhandled handler exceptions become a 500 with the exception text in the
-/// body (so a misbehaving deployment is diagnosable from the outside) and
-/// the full trace on stdout, where the hosting platform's log view finds it.
+/// Unhandled handler exceptions become a 500 with the trace on stdout, where
+/// the hosting platform's log view finds it. WebSocket handlers signal
+/// upgrades by throwing [HijackException] — that one must pass through.
 Middleware errors() =>
     (inner) => (req) async {
       try {
         return await inner(req);
+      } on HijackException {
+        rethrow;
+      } on BadJson {
+        return Response(400, body: 'Could not read that request body.');
       } catch (e, stack) {
         // The trace goes to stdout, where the hosting platform's log view
         // finds it; the response stays generic.
@@ -58,11 +62,18 @@ Middleware errors() =>
       }
     };
 
+/// A request body that is not valid JSON.
+class BadJson implements Exception {}
+
 /// Reads the request body as JSON. Malformed bodies answer 400 instead of
 /// surfacing as a 500.
 Future<Map<String, Object?>> readJson(Request req) async {
   final raw = await req.readAsString();
-  return jsonDecode(raw) as Map<String, Object?>;
+  try {
+    return jsonDecode(raw) as Map<String, Object?>;
+  } on FormatException {
+    throw BadJson();
+  }
 }
 
 /// The whole server: JSON API, the WebSocket for tables, and optionally
