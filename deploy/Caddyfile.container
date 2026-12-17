@@ -5,14 +5,10 @@
 # hop-by-hop header on ordinary requests and passes real WebSocket upgrades
 # through, so plain POSTs and WebSockets both work behind CapRover's nginx.
 #
-# CapRover passes the original Host through to the container, so Caddy can
-# route on it: the old nativeit subdomain forwards to the project's own
-# domain. Everything rides the single :8080 site (a hostname site block
-# would imply TLS + ACME on 443/80, which never see traffic here).
+# Forwarding from the retired foldingtable.dev.nativeit.net address is
+# handled by CapRover's nginx (a redirect on the app's domain list), not
+# here — CapRover intercepts those requests before they reach the container.
 
 :8080 {
-	@legacyhost host foldingtable.dev.nativeit.net
-	redir @legacyhost https://foldingtable.cards{uri} 308
-
 	reverse_proxy 127.0.0.1:8081
 }
