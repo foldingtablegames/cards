@@ -166,7 +166,7 @@ These packages come in as dependencies of the packages above.
 | --- | --- | --- | --- |
 | [Caddy](https://caddyserver.com/) | Web server with automatic HTTPS, used in `deploy/` | Apache-2.0 | <https://github.com/caddyserver/caddy> |
 | [Docker official Dart image](https://hub.docker.com/_/dart) | Builds the server in the `Dockerfile` | BSD-3-Clause | <https://github.com/dart-lang/dart-docker> |
-| [Cirrus Labs Flutter images](https://github.com/cirruslabs/docker-images-flutter) | Builds the web app in the `Dockerfile` | See repository | <https://github.com/cirruslabs/docker-images-flutter> |
+| [Flutter](https://flutter.dev/) | Builds the web app in the `Dockerfile` | BSD-3-Clause | <https://github.com/flutter/flutter> |
 | [Debian](https://www.debian.org/) | Base image for the server container | Various free licenses ([DFSG](https://www.debian.org/social_contract#guidelines)) | <https://salsa.debian.org/> |
 | [subosito/flutter-action](https://github.com/subosito/flutter-action) | Installs Flutter in GitHub Actions | MIT | <https://github.com/subosito/flutter-action> |
 | [actions/checkout](https://github.com/actions/checkout), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Build and publish the site with GitHub Actions | MIT | <https://github.com/actions> |

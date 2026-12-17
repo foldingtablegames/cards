@@ -1,20 +1,44 @@
 # Folding Table server with the web app, in one image.
 #   docker build -t cardhouse .
 #   docker run -p 8080:8080 -v cardhouse-data:/data cardhouse
+#
+# Base images come from mirror.gcr.io (Google's Docker Hub mirror): Docker Hub
+# rate-limits GitHub Actions runner IPs (429 on auth.docker.io), which breaks
+# CI builds at random.
 
-FROM ghcr.io/cirruslabs/flutter:stable AS web
+FROM mirror.gcr.io/library/debian:stable-slim AS web
+# Pin Flutter by version: cirruslabs/flutter images lag behind (their newest
+# tag ships Dart 3.12, the app needs ^3.14.3). Install the official stable
+# tarball that matches the app's SDK constraint.
+ARG FLUTTER_VERSION=3.50.3
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils file \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+        -o /tmp/flutter.tar.xz \
+    && mkdir /flutter \
+    && tar -xJf /tmp/flutter.tar.xz -C /flutter --strip-components=1 --no-same-owner \
+    && rm /tmp/flutter.tar.xz
+ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
 COPY . .
 RUN cd app && flutter pub get && flutter build web --release
 
-FROM dart:stable AS server
+FROM mirror.gcr.io/library/dart:stable AS server
 WORKDIR /src
 COPY packages packages
 COPY server server
 RUN cd server && dart pub get && dart compile exe bin/server.dart -o /cardhouse-server
 
-FROM debian:stable-slim
-COPY --from=server /runtime/ /
+FROM mirror.gcr.io/library/debian:stable-slim
+# dart compile exe bundles its runtime libraries under /runtime in the build
+# stage. Merge each top-level directory into the matching real directory:
+# debian:stable-slim has /lib and /lib64 as usr-merge symlinks, so a blanket
+# COPY to / fails with "cannot copy to non-directory".
+COPY --from=server /runtime/etc/ /etc/
+COPY --from=server /runtime/usr/ /usr/
+COPY --from=server /runtime/lib/ /usr/lib/
+COPY --from=server /runtime/lib64/ /usr/lib64/
 COPY --from=server /cardhouse-server /app/cardhouse-server
 COPY --from=web /src/app/build/web /app/web
 ENV PORT=8080 DATA_DIR=/data WEB_ROOT=/app/web

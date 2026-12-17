@@ -1,6 +1,7 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:gin_rummy/ui/new_game_screen.dart' as gin;
 import 'package:material_ui/material_ui.dart' hide Card;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/profile.dart';
 import '../session/online_session.dart';
@@ -56,6 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       actions: [
+        IconButton(
+          tooltip: 'View source on GitHub',
+          icon: const GithubMarkIcon(),
+          onPressed: () => launchUrl(
+            Uri.parse('https://github.com/foldingtablegames/cards'),
+            mode: LaunchMode.externalApplication,
+          ),
+        ),
         IconButton(
           tooltip: 'About Folding Table',
           icon: const Icon(Icons.info_outline),

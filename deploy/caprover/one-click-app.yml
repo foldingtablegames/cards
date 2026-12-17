@@ -1,0 +1,50 @@
+# CapRover One-Click App template for Folding Table.
+#
+# Install via the CapRover dashboard (Apps -> One-Click apps -> "Deploy" ->
+# paste this file's URL/contents), or:
+#   caprover one-click-app-deploy ... (see CapRover docs)
+#
+# The image is built by GitHub Actions from this repo's dev-server branch and
+# published to GHCR. The package must be public (or you must add GHCR
+# credentials under CapRover -> Cluster -> Registry) for the pull to succeed.
+captainVersion: 5
+services:
+    '$$cap_appname':
+        image: 'ghcr.io/foldingtablegames/cards:$$cap_image_tag'
+        restart: always
+        environment:
+            PORT: '$$cap_port'
+            DATA_DIR: /data
+        volumes:
+            - '$$cap_appname-data:/data'
+        caproverExtra:
+            containerHttpPort: '$$cap_port'
+caproverOneClickApp:
+    variables:
+        - id: '$$cap_appname'
+          label: App name
+          defaultValue: 'foldingtable'
+          description: The app name also becomes the default subdomain (<appname>.root-domain).
+          validRegex: "/^([a-z0-9-])+$/"
+        - id: '$$cap_image_tag'
+          label: Image tag
+          defaultValue: 'dev'
+          description: 'Tag of ghcr.io/foldingtablegames/cards to deploy. "dev" tracks the dev-server branch; every build also publishes immutable sha-<commit> tags.'
+          validRegex: "/^([^\\s^\\/])+$/"
+        - id: '$$cap_port'
+          label: Container HTTP port
+          defaultValue: '8080'
+          description: Port the game server listens on inside the container. Leave at 8080 unless it collides with another app.
+          validRegex: "/^([0-9])+$/"
+    instructions:
+        start: |-
+            Folding Table is a collection of card games (Gin Rummy, Crazy Eights, Oh Hell, Cribbage, Canasta, solitaire variants and more) with a shared room server for online play. One container serves the web app and runs the room server; ratings and usernames persist in the attached volume.
+            Choose the settings above and click next. Deployment takes a few seconds because the image is prebuilt - no compiling on your server.
+        end: |-
+            Folding Table is deployed and available as $$cap_appname.root-domain.
+            After the first deploy: in the app's settings, enable **WebSocket support** (the room server uses WebSockets for live tables) and enable HTTPS (force HTTPS) so cameras-free logins and shared table links work over the address you give players.
+            Verify with https://your-domain/api/health - it should answer {"ok":true,...}.
+    displayName: Folding Table
+    isOfficial: true
+    description: Folding Table Cards - a growing collection of card games (Gin Rummy, Cribbage, Canasta, solitaire and more) with online rooms, ratings and bots.
+    documentation: 'https://foldingtablegames.github.io/'
