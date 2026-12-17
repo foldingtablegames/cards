@@ -37,6 +37,32 @@ Middleware cors() =>
       return res.change(headers: headers);
     };
 
+/// Unhandled handler exceptions become a 500 with the exception text in the
+/// body (so a misbehaving deployment is diagnosable from the outside) and
+/// the full trace on stdout, where the hosting platform's log view finds it.
+Middleware errors() =>
+    (inner) => (req) async {
+      try {
+        return await inner(req);
+      } catch (e, stack) {
+        stdout.writeln(
+          '${DateTime.now().toUtc()} 500 ${req.method} ${req.url}\n'
+          'headers: ${req.headers}\n$e\n$stack',
+        );
+        return Response.internalServerError(
+          body: jsonEncode({'error': 'Internal server error', 'detail': '$e'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+    };
+
+/// Reads the request body as JSON. Malformed bodies answer 400 instead of
+/// surfacing as a 500.
+Future<Map<String, Object?>> readJson(Request req) async {
+  final raw = await req.readAsString();
+  return jsonDecode(raw) as Map<String, Object?>;
+}
+
 /// The whole server: JSON API, the WebSocket for tables, and optionally
 /// the built web app from [webRoot].
 Handler buildHandler(Lobby lobby, {String? webRoot}) {
@@ -68,7 +94,7 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       }),
     )
     ..post('/api/names', (Request req) async {
-      final body = jsonDecode(await req.readAsString()) as Map<String, Object?>;
+      final body = await readJson(req);
       final name = (body['name'] as String? ?? '').trim();
       try {
         final token = store.claim(name);
@@ -97,7 +123,7 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       ]),
     )
     ..post('/api/highscores/<game>', (Request req, String game) async {
-      final body = jsonDecode(await req.readAsString()) as Map<String, Object?>;
+      final body = await readJson(req);
       final name = body['name'] as String? ?? '',
           token = body['token'] as String? ?? '';
       final score = body['score'];
@@ -151,5 +177,8 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
     final files = createStaticHandler(webRoot, defaultDocument: 'index.html');
     handler = Cascade().add(api.call).add(files).handler;
   }
-  return const Pipeline().addMiddleware(cors()).addHandler(handler);
+  return const Pipeline()
+      .addMiddleware(cors())
+      .addMiddleware(errors())
+      .addHandler(handler);
 }
