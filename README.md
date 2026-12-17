@@ -132,8 +132,8 @@ through [CapRover](https://caprover.com) continuously:
 
 | Branch | CapRover app | URL |
 | --- | --- | --- |
-| `dev-server` | `foldingtable` (tag `dev`) | https://foldingtable.dev.nativeit.net |
-| `server` | `foldingtable` (tag `prod`) | https://foldingtable.dev.nativeit.net |
+| `dev-server` | `foldingtable` (tag `dev`) | https://foldingtable.cards |
+| `server` | `foldingtable` (tag `prod`) | https://foldingtable.cards |
 
 ## Adding a game
 
