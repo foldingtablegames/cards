@@ -135,6 +135,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.2.0"
+  gin_rummy:
+    dependency: transitive
+    description:
+      path: "../packages/gin_rummy"
+      relative: true
+    source: path
+    version: "1.1.0"
   glob:
     dependency: transitive
     description:

@@ -1,11 +1,13 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:gin_rummy/engine/rules.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/profile.dart';
 import '../services/server.dart';
 import '../session/local_session.dart';
 import '../session/online_session.dart';
+import 'gin_house_rules.dart';
 import 'leaderboard.dart';
 import 'name_dialog.dart';
 import 'room_screen.dart';
@@ -25,7 +27,53 @@ class _GameScreenState extends State<GameScreen> {
   late int _players = widget.game.defaultPlayers;
   BotLevel _level = BotLevel.normal;
 
+  /// Gin Rummy's house rules, loaded from last time.
+  GameRules? _ginRules;
+
   GameDefinition get _def => gameRegistry[widget.game.id]!;
+
+  bool get _isGin => widget.game.id == 'gin-rummy';
+
+  /// House rules to play with, or null for standard rules.
+  Map<String, Object?>? get _options {
+    final r = _ginRules;
+    if (!_isGin || r == null || r == GameRules.standard) return null;
+    return r.toJson();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isGin) {
+      loadGinRules().then((r) {
+        if (mounted) setState(() => _ginRules = r);
+      });
+    }
+  }
+
+  void _setGinRules(GameRules r) {
+    setState(() => _ginRules = r);
+    saveGinRules(r);
+  }
+
+  Widget _houseRules(BuildContext context) {
+    final r = _ginRules ?? GameRules.standard;
+    final changed = describeHouseRules(r);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: ExpansionTile(
+        key: const Key('houseRules'),
+        tilePadding: EdgeInsets.zero,
+        title: const Text('House rules'),
+        subtitle: Text(
+          changed.isEmpty ? 'Standard rules' : changed.join(', '),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        children: [GinHouseRules(rules: r, onChanged: _setGinRules)],
+      ),
+    );
+  }
 
   void _open(Widget screen) =>
       Navigator.of(context)
@@ -91,6 +139,7 @@ class _GameScreenState extends State<GameScreen> {
                       onSelectionChanged: (s) =>
                           setState(() => _level = s.first),
                     ),
+                    if (_isGin) _houseRules(context),
                     const SizedBox(height: 20),
                     FilledButton.icon(
                       icon: const Icon(Icons.smart_toy_outlined),
@@ -103,6 +152,7 @@ class _GameScreenState extends State<GameScreen> {
                             players: _players,
                             level: _level,
                             playerName: profile.displayName,
+                            options: _options,
                           ),
                         ),
                       ),
@@ -128,7 +178,11 @@ class _GameScreenState extends State<GameScreen> {
                           : () => _open(
                               RoomScreen(
                                 game: g,
-                                session: OnlineSession.host(g.id, _players),
+                                session: OnlineSession.host(
+                                  g.id,
+                                  _players,
+                                  options: _options,
+                                ),
                               ),
                             ),
                     ),
@@ -155,7 +209,8 @@ class _GameScreenState extends State<GameScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'Hosting gives you a code and link to share. Seats nobody takes are filled with computer players. '
-                      'Quick matches pair you with players near your skill and count toward your rating.',
+                      'Quick matches pair you with players near your skill and count toward your rating.'
+                      '${_isGin ? ' Your house rules apply to games against the computer and tables you host; quick matches use standard rules.' : ''}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

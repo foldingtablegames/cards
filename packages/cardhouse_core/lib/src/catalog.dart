@@ -24,10 +24,6 @@ class GameInfo {
   final GameStatus status;
   final RatingMode rating;
 
-  /// Gin Rummy opens its own screens (packages/gin_rummy) rather than the
-  /// shared table, until its engine is moved onto [CardGame].
-  final bool external;
-
   /// Variants of one game (the Solitaire games) share a family and a single
   /// tile in the lobby; only the family's own entry is [listed].
   final String? family;
@@ -42,7 +38,6 @@ class GameInfo {
     int? defaultPlayers,
     this.status = GameStatus.planned,
     this.rating = RatingMode.individual,
-    this.external = false,
     this.family,
     this.listed = true,
   }) : defaultPlayers = defaultPlayers ?? minPlayers;
@@ -59,7 +54,6 @@ const gameCatalog = <GameInfo>[
     minPlayers: 2,
     maxPlayers: 2,
     status: GameStatus.playable,
-    external: true,
   ),
   GameInfo(
     id: 'crazy-eights',

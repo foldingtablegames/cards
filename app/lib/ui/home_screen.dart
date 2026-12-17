@@ -1,5 +1,4 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:gin_rummy/ui/new_game_screen.dart' as gin;
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/profile.dart';
@@ -268,9 +267,7 @@ class _GameTileState extends State<_GameTile> {
           ? null
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => game.external
-                    ? const gin.NewGameScreen()
-                    : game.id == 'solitaire'
+                builder: (_) => game.id == 'solitaire'
                     ? const SolitaireScreen()
                     : GameScreen(game: game),
               ),

@@ -7,6 +7,7 @@ import 'canasta.dart';
 import 'crazy_eights.dart';
 import 'cribbage.dart';
 import 'euchre.dart';
+import 'gin_rummy.dart';
 import 'go_fish.dart';
 import 'hearts.dart';
 import 'kings_corner.dart';
@@ -25,18 +26,52 @@ class GameDefinition {
   final CardGame Function(List<String> names, Random random) create;
   final Bot Function(BotLevel level, int seat) bot;
 
+  /// Builds a game with a host's house rules, for games that have any
+  /// (Gin Rummy). Options are plain JSON so they can cross the network.
+  final CardGame Function(
+    List<String> names,
+    Random random,
+    Map<String, Object?> options,
+  )?
+  configure;
+
+  /// Short names for the house rules in [configure]'s options that differ
+  /// from standard, to show players before they sit down.
+  final List<String> Function(Map<String, Object?> options)? describeOptions;
+
   const GameDefinition({
     required this.info,
     required this.create,
     required this.bot,
+    this.configure,
+    this.describeOptions,
   });
 
   String get id => info.id;
+
+  /// True if this game takes house rules.
+  bool get hasOptions => configure != null;
+
+  /// Starts a game, with [options] if given and this game takes any.
+  CardGame start(
+    List<String> names,
+    Random random, {
+    Map<String, Object?>? options,
+  }) => options != null && options.isNotEmpty && configure != null
+      ? configure!(names, random, options)
+      : create(names, random);
 }
 
 /// Games that run on the shared engine, by id.
 final Map<String, GameDefinition> gameRegistry = {
   for (final d in [
+    GameDefinition(
+      info: gameInfo('gin-rummy'),
+      create: (n, r) => GinRummy(n, random: r),
+      configure: GinRummy.fromOptions,
+      describeOptions: describeGinOptions,
+      bot: (l, _) => GinRummyBot(l),
+    ),
     GameDefinition(
       info: gameInfo('crazy-eights'),
       create: (n, r) => CrazyEights(n, random: r),

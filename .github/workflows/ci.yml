@@ -27,16 +27,9 @@ jobs:
 
       - name: Shared packages and server
         run: |
-          for d in packages/cardhouse_core packages/cardhouse_games server; do
+          for d in packages/cardhouse_core packages/gin_rummy packages/cardhouse_games server; do
             (cd $d && dart pub get && dart analyze --fatal-infos && dart test)
           done
-
-      - name: Gin Rummy
-        working-directory: packages/gin_rummy
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test
 
       - name: App
         working-directory: app

@@ -153,7 +153,7 @@ packages:
       path: "../packages/gin_rummy"
       relative: true
     source: path
-    version: "1.0.0"
+    version: "1.1.0"
   hooks:
     dependency: transitive
     description:

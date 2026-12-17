@@ -14,7 +14,7 @@ builds keep working.
 
 | Game | Status | Players | Online | Rated as |
 | --- | --- | --- | --- | --- |
-| Gin Rummy | Playable (own screens, [`packages/gin_rummy`](packages/gin_rummy)) | 2 | Planned | Individual |
+| Gin Rummy (with house rules) | Playable | 2 | Yes | Individual |
 | Crazy Eights | Playable | 2–7 | Yes | Individual |
 | Texas Hold'em | Playable | 2–9 | Yes | Individual |
 | Hearts | Playable | 4 | Yes | Individual |
@@ -38,7 +38,7 @@ builds keep working.
 ```
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
-packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
+packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 ```
@@ -93,7 +93,7 @@ git clone https://github.com/foldingtablegames/cards.git
 ```sh
 # Engines and server
 (cd packages/cardhouse_games && dart test)
-(cd packages/gin_rummy && flutter test)
+(cd packages/gin_rummy && dart test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
 
@@ -134,8 +134,9 @@ variable `CARDHOUSE_SERVER` so the Pages site uses it too.
 3. **Rummy family**: done (Rummy, Rummy 500, Canasta on a shared tap-to-select
    meld base; Kings Corner). Canasta uses two decks with 2s as the only wild
    cards, since the shared assets have no jokers.
-4. **Gin Rummy online**: move its engine (`packages/gin_rummy/lib/engine`)
-   onto `CardGame` so it uses the same rooms, quick match and ratings.
+4. **Gin Rummy online**: done. Its engine (`packages/gin_rummy`) runs on
+   `CardGame`, so it uses the same table, rooms, quick match and ratings.
+   House rules apply to games against the computer and hosted tables.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
    Seven-Card Stud.
 6. **More Solitaire variants** (Pyramid, Golf solitaire, Yukon). Cribbage is
