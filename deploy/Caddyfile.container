@@ -4,6 +4,11 @@
 # Caddy fronts the game server inside the container: it drops the bogus
 # hop-by-hop header on ordinary requests and passes real WebSocket upgrades
 # through, so plain POSTs and WebSockets both work behind CapRover's nginx.
+#
+# Forwarding from the retired foldingtable.dev.nativeit.net address is
+# handled by CapRover's nginx (a redirect on the app's domain list), not
+# here — CapRover intercepts those requests before they reach the container.
+
 :8080 {
 	reverse_proxy 127.0.0.1:8081
 }
