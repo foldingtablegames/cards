@@ -67,7 +67,7 @@ themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
 default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
-[Themes](https://foldingtablegames.github.io/website/developers/themes.html)
+[Themes](https://foldingtablegames.github.io/developers/themes.html)
 in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
