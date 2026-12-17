@@ -111,6 +111,7 @@ ThemeData brandTheme() {
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
             textStyle: const TextStyle(
               fontFamily: displayFont,
+              fontFamilyFallback: suitFallback,
               fontWeight: FontWeight.w600,
               fontSize: 16,
             ),

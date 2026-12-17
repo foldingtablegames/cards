@@ -156,9 +156,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad, 0, pad, pad * 1.5),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 320,
-                  mainAxisExtent: 132,
+                  // Taller tiles when the system text size is larger, so
+                  // the blurb keeps its three lines.
+                  mainAxisExtent: MediaQuery.textScalerOf(context).scale(144),
                   crossAxisSpacing: 28,
                   mainAxisSpacing: 20,
                 ),
@@ -290,17 +292,22 @@ class _GameTileState extends State<_GameTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              game.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: display(
-                26,
-                color: !ready
-                    ? BrandColors.graphite
-                    : _hover
-                    ? BrandColors.ink
-                    : BrandColors.tableRed,
+            // Long names (Texas Hold'em on a phone) shrink to fit the tile
+            // instead of losing their ending.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                game.name,
+                maxLines: 1,
+                style: display(
+                  26,
+                  color: !ready
+                      ? BrandColors.graphite
+                      : _hover
+                      ? BrandColors.ink
+                      : BrandColors.tableRed,
+                ),
               ),
             ),
             const SizedBox(height: 8),

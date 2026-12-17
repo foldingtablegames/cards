@@ -365,7 +365,7 @@ class _TablePreview extends StatelessWidget {
           child: Column(
             children: [
               SizedBox(
-                height: 18,
+                height: MediaQuery.textScalerOf(context).scale(20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
