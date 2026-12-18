@@ -1,11 +1,17 @@
+---
+title: Self-hosting
+summary: Run the Folding Table room server and web app on your own machine with Docker Compose and Caddy.
+order: 2
+---
+
 # Hosting Folding Table yourself
 
 One container runs the game server and serves the web app; Caddy in front
 of it handles HTTPS (Let's Encrypt) and WebSockets. Everything players need
 is on one address, e.g. `https://cards.example.com`.
 
-On a CapRover server, use [`caprover/`](caprover/) instead — a one-click app
-template and notes on CI deployment.
+On a CapRover server, use [Deploying with CapRover](caprover.html) instead —
+a one-click app template and notes on CI deployment.
 
 ## With a public IP and port forwarding
 
@@ -37,12 +43,14 @@ Then point the tunnel at `http://localhost:8080`. Both Cloudflare Tunnel and
 Tailscale Funnel pass WebSockets through. (The two setups use separate data
 volumes, so pick one.)
 
-## Also using the GitHub Pages site
+## The web app
 
-The Pages build is single-player until it knows where the server is. In the
-repository's **Settings → Secrets and variables → Actions → Variables**, add
-`CARDHOUSE_SERVER` = `https://cards.example.com` and re-run the Pages
-workflow. The server already allows requests from other origins.
+The image serves the built web app itself, so the one address is all
+players need — there is no separate static site to host. To point the app
+at a server other than its own origin (for example when developing the app
+locally), build it with
+`--dart-define=CARDHOUSE_SERVER=https://your-server.example.com`; the
+server allows requests from other origins.
 
 ## Data and backups
 

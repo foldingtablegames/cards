@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
             applicationIcon: const FoldingTableMark(width: 48),
             applicationLegalese:
                 'Free software under the GNU GPL v3 or later.\n'
-                'Rules and docs: foldingtablegames.github.io\n'
+                'Rules: foldingtable.games  Docs: docs.foldingtable.cards\n'
                 'Source code: github.com/foldingtablegames/cards\n\n'
                 'Built with Flutter, Dart and many open-source packages. '
                 'See CREDITS.md in the repository, or View licenses below. '

@@ -233,7 +233,8 @@ and a QR scanner in the app.
 ## Open questions for Steve
 
 1. Domain: passkeys, universal links and app links all need a domain we
-   control (e.g. foldingtablegames.com). Register before the mobile beta?
+   control — we have `foldingtable.games` and `foldingtable.cards` (and
+   `foldingtable.app`/`.fun`); the mobile app should use one of these.
 2. Should a name that hasn't been seen for, say, 2 years be released? (Keeps
    good names available; costs a few players their old name.)
 3. Are recovery words worth the change from today's code, or keep the code
