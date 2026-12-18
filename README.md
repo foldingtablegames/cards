@@ -15,6 +15,10 @@ The app is called **Folding Table**. Package names, environment variables
 and Docker service names still use `cardhouse`, so existing servers and
 builds keep working.
 
+Documentation lives at **[docs.foldingtable.cards](https://docs.foldingtable.cards)**
+— what the game is, self-hosting and CapRover deployment. Rules, the player
+guide and the developer docs are at [foldingtable.games](https://foldingtable.games).
+
 ## Games
 
 | Game | Status | Players | Online | Rated as |
@@ -67,7 +71,7 @@ themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
 default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
-[Themes](https://foldingtablegames.github.io/developers/themes.html)
+[Themes](https://foldingtable.games/developers/themes.html)
 in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
@@ -118,10 +122,11 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
-GitHub Pages no longer hosts the app: it now points at the hosted server.
-For online play, host the server yourself with Docker Compose and Caddy (see
-[`deploy/README.md`](deploy/README.md)) or CapRover (see
-[`deploy/caprover/`](deploy/caprover/)).
+GitHub Pages hosts only the documentation now — the game runs from its own
+server at [foldingtable.cards](https://foldingtable.cards). For online play
+on your own machine, host the server yourself with Docker Compose and Caddy
+(see [Self-hosting](https://docs.foldingtable.cards/self-hosting.html)) or
+CapRover (see [Deploying with CapRover](https://docs.foldingtable.cards/caprover.html)).
 
 ## Releases and deployment
 

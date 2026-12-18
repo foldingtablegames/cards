@@ -6,7 +6,7 @@
 #   cp .env.example .env      # set CARDHOUSE_DOMAIN
 #   docker compose up -d --build
 #
-# See deploy/README.md for DNS, ports, and running without public ports.
+# See docs/self-hosting.md for DNS, ports, and running without public ports.
 
 services:
   cardhouse:
