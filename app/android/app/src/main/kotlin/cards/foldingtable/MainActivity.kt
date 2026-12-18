@@ -1,4 +1,4 @@
-package io.github.silverxnoise.cardhouse
+package cards.foldingtable
 
 import io.flutter.embedding.android.FlutterActivity
 

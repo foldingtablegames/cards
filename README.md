@@ -130,6 +130,10 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
+Android: on Windows 11, `tool\windows\setup-android.ps1` installs Flutter,
+the Android SDK and an emulator; then `tool\windows\android.ps1 run`. See
+[docs/android-development.md](docs/android-development.md).
+
 GitHub Pages no longer hosts the app: it now points at the hosted server.
 For online play, host the server yourself with Docker Compose and Caddy (see
 [`deploy/README.md`](deploy/README.md)) or CapRover (see
