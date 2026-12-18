@@ -49,6 +49,10 @@ class Room {
   final GameDefinition def;
   final bool rated;
   final BotLevel botLevel;
+
+  /// House rules the host picked, for games that have them. Rated rooms
+  /// always play standard rules.
+  final Map<String, Object?>? options;
   final List<Seat> seats;
   final List<Session> spectators = [];
   Session? host;
@@ -64,6 +68,7 @@ class Room {
     int players, {
     required this.rated,
     required this.botLevel,
+    this.options,
   }) : seats = List.generate(players, (_) => Seat.empty());
 
   bool get started => game != null;
@@ -277,13 +282,26 @@ class Lobby {
         '${def.info.name} is for ${def.info.minPlayers} to ${def.info.maxPlayers} players',
       );
     }
+    final isRated = rated || m['rated'] == true;
+    final options = isRated || !def.hasOptions
+        ? null
+        : (m['options'] as Map?)?.cast<String, Object?>();
+    if (options != null) {
+      // Bad house rules fail here, not when the host presses Start.
+      try {
+        def.start(List.filled(players, ''), Random(), options: options);
+      } catch (_) {
+        throw _Oops('Those house rules are not valid');
+      }
+    }
     _leaveRoom(s);
     final room = Room(
       _newCode(),
       def,
       players,
-      rated: rated || m['rated'] == true,
+      rated: isRated,
       botLevel: BotLevel.values.byName((m['botLevel'] as String?) ?? 'normal'),
+      options: options,
     );
     rooms[room.code] = room;
     room.host = s;
@@ -365,9 +383,11 @@ class Lobby {
           ..name = 'Bot ${i + 1}';
       }
     }
-    room.game = room.def.create([
-      for (final x in room.seats) x.name,
-    ], room.random);
+    room.game = room.def.start(
+      [for (final x in room.seats) x.name],
+      room.random,
+      options: room.options,
+    );
     room.lastActivity = DateTime.now();
     _broadcastRoom(room);
     _broadcastViews(room);
@@ -530,6 +550,7 @@ class Lobby {
     'code': room.code,
     'game': room.def.id,
     'rated': room.rated,
+    if (room.options != null) 'options': room.options,
     'started': room.started,
     'finished': room.finished,
     'host': room.host == to,

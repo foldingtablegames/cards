@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_games/cardhouse_games.dart';
 import 'package:cardhouse_server/cardhouse_server.dart';
 import 'package:test/test.dart';
 
@@ -140,5 +141,41 @@ void main() {
       Ratings(store).record('hearts', ['A', null, null, null], [0, 1, 2, 3]),
       isEmpty,
     );
+  });
+
+  test('hosted Gin Rummy tables keep the host\'s house rules', () async {
+    final (host, hc) = connect();
+    lobby.handle(host, {
+      't': 'create',
+      'game': 'gin-rummy',
+      'options': {'straightGin': true, 'targetScore': 50},
+    });
+    final room = hc.last('room');
+    expect((room['options'] as Map)['straightGin'], isTrue);
+    lobby.handle(host, {'t': 'start'});
+    final game = host.room!.game! as GinRummy;
+    expect(game.rules.straightGin, isTrue);
+    expect(game.rules.targetScore, 50);
+    await playToEnd([(host, hc)]);
+
+    // Rated tables play standard rules whatever the host sends.
+    final (other, oc) = connect();
+    lobby.handle(other, {
+      't': 'create',
+      'game': 'gin-rummy',
+      'rated': true,
+      'options': {'straightGin': true},
+    });
+    expect(oc.last('room').containsKey('options'), isFalse);
+
+    // Options that don't parse are refused up front.
+    final (bad, bc) = connect();
+    lobby.handle(bad, {
+      't': 'create',
+      'game': 'gin-rummy',
+      'options': {'knockLimit': 'lots'},
+    });
+    expect(bc.has('error'), isTrue);
+    expect(bad.room, isNull);
   });
 }

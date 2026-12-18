@@ -19,6 +19,9 @@ class LocalSession extends GameSession {
   final int players;
   final BotLevel level;
   final String playerName;
+
+  /// House rules, for games that have them (Gin Rummy).
+  final Map<String, Object?>? options;
   final Duration botDelay;
   final Random _random = Random();
   late CardGame game;
@@ -43,6 +46,7 @@ class LocalSession extends GameSession {
     required this.players,
     required this.level,
     required this.playerName,
+    this.options,
     this.botDelay = const Duration(milliseconds: 700),
   }) {
     _newGame();
@@ -50,7 +54,7 @@ class LocalSession extends GameSession {
 
   void _newGame() {
     final names = [playerName, ...botNames.take(players - 1)];
-    game = def.create(names, _random);
+    game = def.start(names, _random, options: options);
     _refresh();
   }
 

@@ -7,6 +7,7 @@ export 'src/canasta.dart';
 export 'src/crazy_eights.dart';
 export 'src/cribbage.dart';
 export 'src/euchre.dart';
+export 'src/gin_rummy.dart';
 export 'src/go_fish.dart';
 export 'src/hearts.dart';
 export 'src/kings_corner.dart';

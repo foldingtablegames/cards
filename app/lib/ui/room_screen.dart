@@ -1,4 +1,5 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_games/cardhouse_games.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
@@ -72,6 +73,18 @@ class _RoomScreenState extends State<RoomScreen> {
       ),
     ],
   );
+
+  /// The host's house rules in a few words, or null for standard rules.
+  List<String>? _houseRules(RoomState room) {
+    final o = room.options;
+    final describe = gameRegistry[room.game]?.describeOptions;
+    if (o == null || describe == null) return null;
+    try {
+      return describe(o);
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Account holders can send the table code to online friends.
   Future<void> _inviteFriend(BuildContext context, OnlineSession s) async {
@@ -154,6 +167,11 @@ class _RoomScreenState extends State<RoomScreen> {
             subtitle: i == room.you ? const Text('You') : null,
           ),
         if (room.rated) const Text('Rated game', textAlign: TextAlign.center),
+        if (_houseRules(room) case final rules? when rules.isNotEmpty)
+          Text(
+            'House rules: ${rules.join(', ')}.',
+            textAlign: TextAlign.center,
+          ),
         if (s.notice != null && s.error == null)
           Text(s.notice!, textAlign: TextAlign.center),
         if (s.error != null)
