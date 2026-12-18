@@ -22,6 +22,36 @@ image runs Caddy on the container's HTTP port in front of the game server
 on ordinary requests and passes real WebSocket upgrades through. Leave
 WebSocket support ON and keep the container HTTP port at 8080.
 
+## Environment variables
+
+An empty **Environment Variables** list in CapRover's App Configs is
+normal: the image bakes in everything the server needs to run, and
+CapRover only lists values you add yourself. Check what the running
+container actually has with `docker exec $(docker ps -qf name=srv-captain--foldingtable) env`.
+
+Built into the image (don't add these):
+
+| Variable | Value | Note |
+| --- | --- | --- |
+| `PORT` | `8081` | Game server port behind Caddy. **Never set it to 8080**: Caddy holds 8080, and the server then fails to start. |
+| `DATA_DIR` | `/data` | Map `/data` as a persistent directory, or ratings and names are lost on every deploy. |
+| `WEB_ROOT` | `/app/web` | The built web app. |
+
+Add in App Configs → Environment Variables (Bulk Edit takes `KEY=value`
+lines), then **Save & Update**:
+
+| Variable | Example | When |
+| --- | --- | --- |
+| `CARDHOUSE_RP_ID` | `foldingtable.cards` | Before optional accounts go live. Passkeys are tied to this domain for good. |
+| `CARDHOUSE_APP_URL` | `https://foldingtable.cards` | Only with SMTP, for emailed sign-in links. |
+| `CARDHOUSE_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM` | | Optional recovery emails; off unless host and app URL are set. |
+| `CARDHOUSE_SECRET` | | Optional. Without it a key is made once in `/data/secret.key`; back that file up. |
+
+Deploys from the GitHub Actions workflow only swap the image, so they keep
+these settings. See [docs/accounts.md](../../docs/accounts.md).
+
+## Registry access
+
 The GHCR package must be public, or add GHCR credentials under
 Cluster → Registry, so CapRover can pull the image.
 
