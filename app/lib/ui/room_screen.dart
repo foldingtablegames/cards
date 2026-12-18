@@ -3,6 +3,8 @@ import 'package:cardhouse_games/cardhouse_games.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../services/account_api.dart';
+import '../services/profile.dart';
 import '../session/online_session.dart';
 import 'table_screen.dart';
 
@@ -84,6 +86,47 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
+  /// Account holders can send the table code to online friends.
+  Future<void> _inviteFriend(BuildContext context, OnlineSession s) async {
+    List<Map> online;
+    try {
+      final summary = await AccountApi.summary();
+      online = [
+        for (final f in (summary['friends'] as List? ?? const []).cast<Map>())
+          if (f['online'] == true) f,
+      ];
+    } on AccountError catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Invite a friend'),
+        children: [
+          if (online.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Text(
+                'None of your friends are online. Share the invite link '
+                'instead.',
+              ),
+            ),
+          for (final f in online)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, f['name'] as String),
+              child: Text(f['name'] as String),
+            ),
+        ],
+      ),
+    );
+    if (name != null) s.invite(name);
+  }
+
   Widget _room(BuildContext context, OnlineSession s, RoomState room) {
     final open = room.seats.where((x) => x.name == null).length;
     return Column(
@@ -106,6 +149,12 @@ class _RoomScreenState extends State<RoomScreen> {
           onPressed: () =>
               Clipboard.setData(ClipboardData(text: _link(room.code))),
         ),
+        if (profile.account && !room.started)
+          TextButton.icon(
+            icon: const Icon(Icons.people_outline),
+            label: const Text('Invite a friend'),
+            onPressed: () => _inviteFriend(context, s),
+          ),
         const SizedBox(height: 12),
         for (var i = 0; i < room.seats.length; i++)
           ListTile(
@@ -123,6 +172,8 @@ class _RoomScreenState extends State<RoomScreen> {
             'House rules: ${rules.join(', ')}.',
             textAlign: TextAlign.center,
           ),
+        if (s.notice != null && s.error == null)
+          Text(s.notice!, textAlign: TextAlign.center),
         if (s.error != null)
           Text(
             s.error!,

@@ -59,6 +59,9 @@ class OnlineSession extends GameSession {
   String? _error;
   bool connected = false;
   bool queued = false;
+
+  /// A short confirmation to show in the waiting room, such as an invite sent.
+  String? notice;
   int queueWaiting = 0;
   final List<String> _notes = [];
   bool _disposed = false;
@@ -163,6 +166,8 @@ class OnlineSession extends GameSession {
           final d = (c['after'] as int) - (c['before'] as int);
           _notes.add('${c['name']}: ${c['after']} (${d >= 0 ? '+' : ''}$d)');
         }
+      case 'invited':
+        notice = 'Invite sent to ${m['to']}.';
       case 'error':
         _error = m['message'] as String;
     }
@@ -174,6 +179,12 @@ class OnlineSession extends GameSession {
   }
 
   void start() => _send({'t': 'start'});
+
+  /// Sends a friend this table's code (account holders, mutual friends).
+  void invite(String friend) {
+    _error = null;
+    _send({'t': 'invite', 'to': friend});
+  }
 
   @override
   void play(String moveId) {

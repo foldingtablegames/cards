@@ -1,0 +1,112 @@
+# Build the Folding Table image on GitHub's runners and hand the finished
+# image to CapRover, so the (memory-hungry) Flutter web build never runs on
+# the CapRover server itself.
+#
+# Both branches deploy the same CapRover app:
+#   dev-server -> app `foldingtable` (rolling tag `dev`)
+#   server     -> app `foldingtable` (rolling tag `prod`)
+# at https://foldingtable.dev.nativeit.net.
+#
+# Requires one repository secret (app deployment token: Deployment tab ->
+# "Enable App Token"):
+#   CAPROVER_APP_TOKEN - token of the app `foldingtable`
+#
+# The GHCR package is public, so CapRover can pull it without registry
+# credentials. See deploy/caprover/README.md.
+name: Deploy to CapRover
+
+on:
+  push:
+    branches: [dev-server, server]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: caprover-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ghcr.io/foldingtablegames/cards:sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+        with:
+          # docker-container driver pulls moby/buildkit from Docker Hub, whose
+          # anonymous rate limit (429) breaks runners on shared IPs. The docker
+          # driver uses the daemon's built-in BuildKit; it can't export GHA
+          # cache, so no cache-from/cache-to here.
+          driver: docker
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/foldingtablegames/cards:${{ github.ref_name == 'server' && 'prod' || 'dev' }}
+            ghcr.io/foldingtablegames/cards:sha-${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      # Both branches deploy the same app: `server` is the release line
+      # (rolling tag `prod`), `dev-server` the test line (tag `dev`).
+      APP: foldingtable
+      HOST: foldingtable.dev.nativeit.net
+      HAS_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN != '' }}
+      APP_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN }}
+      IMAGE: ${{ needs.build.outputs.image }}
+    steps:
+      - name: Deploy to CapRover
+        # Same call caprover/deploy-from-github makes, but with curl: the
+        # action is a Docker action that builds node:22-alpine on the runner,
+        # which Docker Hub rate-limits (429).
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          payload=$(jq -n \
+            --arg image "${{ needs.build.outputs.image }}" \
+            --arg hash "$GITHUB_SHA" \
+            '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
+          curl -fsS -X POST \
+            "https://captain.dev.nativeit.net/api/user/apps/appData/$APP?detached=1" \
+            -H "x-captain-app-token: $APP_TOKEN" \
+            -H "x-namespace: captain" \
+            -H "content-type: application/json" \
+            -d "$payload"
+          echo "Deploy of $IMAGE to app '$APP' accepted; watch the build in the CapRover dashboard"
+
+      - name: Waiting for deployment token
+        # Make the missing-secret case visible without failing the run.
+        if: env.HAS_TOKEN != 'true'
+        run: |
+          echo "::warning::No CapRover app deployment token secret for app '$APP': NOTHING WAS DEPLOYED. Set the token (see the header of this workflow) and re-run to deploy https://$HOST"
+
+      - name: Health check
+        # The image is ~1 GB, so CapRover's pull and restart can take a
+        # while: poll for up to 6 minutes before failing.
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          for i in $(seq 1 24); do
+            sleep 15
+            if curl -fsS "https://$HOST/api/health" | grep -q '"ok":true'; then
+              echo "Healthy at https://$HOST"
+              exit 0
+            fi
+          done
+          echo "Health check did not pass after deploy"
+          exit 1

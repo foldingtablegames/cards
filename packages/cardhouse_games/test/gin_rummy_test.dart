@@ -131,4 +131,17 @@ void main() {
       }
     }
   });
+
+  test('giving up ends the game for the other player', () {
+    final game = GinRummy(['A', 'B'], random: Random(2));
+    final seat = game.awaiting.single;
+    expect(game.moves(seat).map((m) => m.id), contains('resign'));
+    game.play(seat, 'resign');
+    expect(game.isOver, isTrue);
+    expect(game.placements[seat], 1);
+    expect(game.placements[1 - seat], 0);
+    expect(game.awaiting, isEmpty);
+    expect(game.view(seat).status, startsWith('You gave up.'));
+    expect(game.view(1 - seat).scores, isNotEmpty);
+  });
 }

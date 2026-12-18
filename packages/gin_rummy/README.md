@@ -9,6 +9,8 @@ other game, locally against the computer or online (hosted tables, quick
 match, ratings and leaderboards). A host's house rules travel as
 `GameRules.toJson()` in the table's options; quick matches use standard
 rules. The app's house-rules panel is `app/lib/ui/gin_house_rules.dart`.
+The table has a **Give up** action in its app bar that ends the match, after
+a confirmation, like Solitaire's.
 
 ## Rules
 

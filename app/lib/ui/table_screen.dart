@@ -1,12 +1,11 @@
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
-import '../theme/game_theme.dart';
 import 'appearance_screen.dart';
-import 'cards.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
 import 'suit_picker.dart';
@@ -60,6 +59,17 @@ class _TableScreenState extends State<TableScreen> {
                   tooltip: 'Scores',
                   icon: const Icon(Icons.leaderboard_outlined),
                   onPressed: () => _showScores(context, view),
+                ),
+              // Games that let you give up (Gin Rummy) get a flag here,
+              // behind a confirmation; Solitaire's board has its own.
+              if (view != null &&
+                  view.extra['solitaire'] != true &&
+                  view.moves.any((m) => m.id == 'resign'))
+                IconButton(
+                  key: const ValueKey('resign'),
+                  tooltip: 'Give up',
+                  icon: const Icon(Icons.flag_outlined),
+                  onPressed: () => _confirmResign(context),
                 ),
               if (view != null)
                 IconButton(
@@ -164,6 +174,29 @@ class _TableScreenState extends State<TableScreen> {
       ],
     ),
   );
+
+  Future<void> _confirmResign(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Give up this game?'),
+        content: const Text('Your opponent wins the game.'),
+        actions: [
+          TextButton(
+            key: const ValueKey('resign-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep playing'),
+          ),
+          FilledButton(
+            key: const ValueKey('resign-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Give up'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) widget.session.play('resign');
+  }
 
   void _showLog(BuildContext context, TableView view) =>
       showModalBottomSheet<void>(
@@ -303,7 +336,7 @@ class _Table extends StatelessWidget {
         final me = view.you >= 0 ? view.seats[view.you] : null;
         final buttons = _MoveEntry.collect([
           for (final mv in view.moves)
-            if (mv.card == null && mv.pile == null) mv,
+            if (mv.card == null && mv.pile == null && mv.id != 'resign') mv,
         ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;

@@ -1,10 +1,17 @@
 # Folding Table Cards
 
+[![CI](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml)
+[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml)
+[![Release](https://github.com/foldingtablegames/cards/actions/workflows/release.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/release.yml)
+[![Version](https://img.shields.io/github/v/release/foldingtablegames/cards?label=version&sort=semver)](https://github.com/foldingtablegames/cards/releases)
+
 ![social-preview](assets/brand/banners/github-social-preview-1280x640.png)
 
 Classic card games in the browser, alone against the computer or online
-with friends. No accounts: pick a username if you want your scores and
-skill rating on the leaderboards.
+with friends. **No account or personal details needed to play.** Pick a
+username if you want your scores and skill rating on the leaderboards, and
+add an optional passkey account to keep that name on every device. Account
+details are never shared with or sold to anyone: see [PRIVACY.md](PRIVACY.md).
 
 The app is called **Folding Table**. Package names, environment variables
 and Docker service names still use `cardhouse`, so existing servers and
@@ -38,6 +45,7 @@ builds keep working.
 ```
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
+packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
 packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
@@ -53,13 +61,15 @@ can't peek at hidden cards.
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`app/lib/ui/cards.dart`), drawn in the player's chosen theme.
+(`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen
+theme.
 
 **Themes.** Card faces, card backs, the table and player avatars are
-themeable (`app/lib/theme/`). The default is the Folding Table theme, and
+themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
+default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
-[Themes](https://foldingtablegames.github.io/website/developers/themes.html)
+[Themes](https://foldingtablegames.github.io/developers/themes.html)
 in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
@@ -76,11 +86,21 @@ Reloading the page puts you back in your seat; if you're gone for more than a
 minute a computer plays for you.
 
 **Names, ratings, leaderboards.** Claiming a username gives your browser a
-secret token (shown as a recovery code to move to another device). Quick
+secret token; the server keeps only its hash. Quick
 match pairs players of similar rating, widening the search the longer you
 wait, and every quick-match game is rated. Leaderboards show a cautious
 TrueSkill estimate (μ − 3σ) scaled so new players start at 1000. Solo
 games will post to high-score tables instead.
+
+**Optional accounts.** A name becomes an account by adding a passkey: no
+email, no password. Accounts sign in on any device with the passkey, by
+scanning a QR code from a signed-in device, or with a one-time recovery
+code (an emailed link too, if the server has SMTP and the player added an
+address, stored only as a keyed hash). They add a rating history, an
+opt-in public profile, and friends who can see each other online and invite
+each other to tables. Players can download or delete everything from the
+account screen. Details: [docs/accounts.md](docs/accounts.md), privacy
+promises: [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
@@ -93,6 +113,7 @@ git clone https://github.com/foldingtablegames/cards.git
 ```sh
 # Engines and server
 (cd packages/cardhouse_games && dart test)
+(cd packages/cardhouse_ui && flutter test)
 (cd packages/gin_rummy && dart test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
@@ -109,10 +130,22 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
-GitHub Pages hosts the app for single-player play. For online play, host
-the server yourself with Docker Compose and Caddy (see
-[`deploy/README.md`](deploy/README.md)); then optionally set the repository
-variable `CARDHOUSE_SERVER` so the Pages site uses it too.
+GitHub Pages no longer hosts the app: it now points at the hosted server.
+For online play, host the server yourself with Docker Compose and Caddy (see
+[`deploy/README.md`](deploy/README.md)) or CapRover (see
+[`deploy/caprover/`](deploy/caprover/)).
+
+## Releases and deployment
+
+The version lives in [`VERSION`](VERSION); merges to `main` are tagged
+`vX.Y.Z`, released on GitHub, and the patch version is bumped automatically
+(the [Release](.github/workflows/release.yml) workflow). Branches deploy
+through [CapRover](https://caprover.com) continuously:
+
+| Branch | CapRover app | URL |
+| --- | --- | --- |
+| `dev-server` | `foldingtable` (tag `dev`) | https://foldingtable.dev.nativeit.net |
+| `server` | `foldingtable` (tag `prod`) | https://foldingtable.dev.nativeit.net |
 
 ## Adding a game
 

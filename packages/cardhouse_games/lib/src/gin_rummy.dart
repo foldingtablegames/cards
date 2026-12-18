@@ -22,6 +22,9 @@ class GinRummy extends CardGame {
   final List<bool> _ready = [false, false];
   final List<String?> _lastAction = [null, null];
 
+  /// The seat that gave the game up, if one did.
+  int? resignedSeat;
+
   GinRummy(super.names, {super.random, this.rules = g.GameRules.standard}) {
     if (names.length != 2) {
       throw ArgumentError('Gin Rummy is for two players');
@@ -70,7 +73,7 @@ class GinRummy extends CardGame {
   bool get _handOver => hand.isFinished;
 
   @override
-  bool get isOver => _handOver && match.isOver;
+  bool get isOver => resignedSeat != null || (_handOver && match.isOver);
 
   @override
   List<int> get awaiting {
@@ -87,9 +90,13 @@ class GinRummy extends CardGame {
   @override
   List<int> get placements {
     if (!isOver) return const [0, 0];
-    final w = match.summary().winner;
+    final w = _winner;
     return [w == 0 ? 0 : 1, w == 1 ? 0 : 1];
   }
+
+  /// Who won: the other player if someone gave up, else the match winner.
+  int get _winner =>
+      resignedSeat != null ? 1 - resignedSeat! : match.summary().winner;
 
   static Card _c(g.Card c) => Card.fromId(c.id);
   static g.Card _g(Card c) => g.Card.fromId(c.id);
@@ -114,11 +121,13 @@ class GinRummy extends CardGame {
             pile: 'discard',
           ),
           const MoveOption('pass', 'Pass'),
+          const MoveOption('resign', 'Give up'),
         ];
       case g.HandPhase.draw:
         return [
           if (h.canDrawStock)
             const MoveOption('stock', 'Draw from the stock', pile: 'stock'),
+          const MoveOption('resign', 'Give up'),
           if (h.canDrawDiscard)
             MoveOption(
               'discard',
@@ -150,7 +159,7 @@ class GinRummy extends CardGame {
             MoveOption('drop:${c.code}', 'Discard ${card.label}', card: c.code),
           );
         }
-        return out;
+        return out..add(const MoveOption('resign', 'Give up'));
       case g.HandPhase.finished:
         return const [];
     }
@@ -170,6 +179,11 @@ class GinRummy extends CardGame {
           _lastAction.fillRange(0, 2, null);
           _announceDeal();
         }
+        return;
+      case 'resign':
+        resignedSeat = seat;
+        _lastAction[seat] = 'Gave up';
+        addLog('${names[seat]} gave up. ${names[1 - seat]} wins the game.');
         return;
       case 'take':
         final c = _c(h.topDiscard!);
@@ -258,8 +272,15 @@ class GinRummy extends CardGame {
   String _status(int seat) {
     final h = hand;
     if (isOver) {
-      final w = match.summary().winner;
-      return seat == w ? 'You win the game!' : '${names[w]} wins the game.';
+      final w = _winner;
+      final quit = resignedSeat == null
+          ? ''
+          : resignedSeat == seat
+          ? 'You gave up. '
+          : '${names[resignedSeat!]} gave up. ';
+      return seat == w
+          ? '${quit}You win the game!'
+          : '$quit${names[w]} wins the game.';
     }
     if (_handOver) {
       final r = h.result!;
@@ -417,7 +438,7 @@ class GinRummy extends CardGame {
       ['Hand points', '${match.scores[0]}', '${match.scores[1]}'],
       ['Hands won', '${match.handsWon[0]}', '${match.handsWon[1]}'],
     ];
-    if (isOver) {
+    if (isOver && match.isOver) {
       final s = match.summary();
       rows.add([
         'Hands × ${rules.boxBonus}',
@@ -531,6 +552,7 @@ class GinRummyBot extends Bot {
     };
     // The engine's players only pick legal moves, but never hand the table
     // something it can't play.
-    return view.moves.any((m) => m.id == id) ? id : view.moves.first.id;
+    if (view.moves.any((m) => m.id == id)) return id;
+    return view.moves.firstWhere((m) => m.id != 'resign').id;
   }
 }
