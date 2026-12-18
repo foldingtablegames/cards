@@ -17,7 +17,7 @@ These are hard or impossible to change after the first store upload.
 | Decision | Recommendation | Why |
 | --- | --- | --- |
 | App id / bundle id | `com.foldingtablegames.cards` (both stores) | Today's `io.github.silverxnoise.cardhouse` ties the app to the old repo forever. Store ids can never change. |
-| Domain | Register `foldingtablegames.com` (or `.app`) before the beta | Needed for invite links that open the app (Universal Links / App Links), passkeys, the privacy policy URL and a stable server address. |
+| Domain | Use the owned `foldingtable.games` / `foldingtable.cards` (no purchase needed) | Needed for invite links that open the app (Universal Links / App Links), passkeys, the privacy policy URL and a stable server address. |
 | Store publisher name | "Folding Table Games" | Needs a D-U-N-S number for an Apple organisation account; an individual account shows Steve's legal name instead. |
 | Poker in the store build | Ship it, accept the higher age rating | Texas Hold'em is "simulated gambling": Apple puts that at its top age tier and Google's IARC questionnaire flags it. Alternative: leave Hold'em out of mobile builds and keep everything else at a family rating. |
 | License for store builds | Add an App Store exception to the GPL, or keep GPL and accept the risk | The FSF considers App Store terms incompatible with GPL (VLC was pulled in 2011 over this). Steve owns the code so he can ship it, but outside contributions and GPL dependencies need an explicit exception or a contributor agreement. See "License" below. |
@@ -82,7 +82,7 @@ Sharing and invites
       ([`share_plus`](https://pub.dev/packages/share_plus)).
 - [ ] Show the room code as a QR for people at the same table; scan to join.
 - [ ] Universal Links (iOS) and App Links (Android) so
-      `https://foldingtablegames.com/play?room=CODE` opens the app if
+      `https://foldingtable.cards/play?room=CODE` opens the app if
       installed and the web app if not
       ([`app_links`](https://pub.dev/packages/app_links)).
 

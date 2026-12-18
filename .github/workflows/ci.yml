@@ -1,4 +1,4 @@
-name: Test and deploy to GitHub Pages
+name: Test
 
 on:
   push:
@@ -49,25 +49,3 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-
-      # The Pages site is a static moved notice (the game is self-hosted
-      # now), not the app itself. Upload only on main — other branches and
-      # PRs build and test only.
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: pages
-
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

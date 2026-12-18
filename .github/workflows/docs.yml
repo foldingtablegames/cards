@@ -1,0 +1,64 @@
+# Builds and publishes the documentation site at docs.foldingtable.cards
+# from the markdown in docs/ (see docs/README.md).
+#
+# The theme (stylesheet, fonts, icons) and the marked dependency are taken
+# from the website repository at build time, so the docs always look like
+# the Folding Table Games site.
+#
+# This runs on EVERY push to main — not just docs/ changes — because every
+# merge to main is also a release: the Release workflow tags the version in
+# VERSION at that same commit, so the docs footer always names the current
+# release. The release workflow's automatic version bump commit is marked
+# [skip ci], which skips this workflow too.
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the website repository (theme and marked)
+        uses: actions/checkout@v4
+        with:
+          repository: foldingtablegames/website
+          path: _website
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: _website/package-lock.json
+
+      - name: Build the docs site
+        run: |
+          npm ci --prefix _website
+          node docs/build.mjs --assets _website/src/assets --marked _website/node_modules
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

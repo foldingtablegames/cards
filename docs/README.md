@@ -1,9 +1,44 @@
-# Plans and design notes
+# Folding Table documentation
 
-| Document | What it covers |
+This folder holds the **public-facing documentation** for Folding Table
+(the game), published as a website at
+[docs.foldingtable.cards](https://docs.foldingtable.cards).
+
+| Path | What it is |
 | --- | --- |
-| [mobile-app-plan.md](mobile-app-plan.md) | To-do list for shipping the Flutter app on Android and iOS (and F-Droid): early decisions, phone polish, store rules, releases. |
-| [accountless-identity.md](accountless-identity.md) | Keeping "no account necessary" across web, Android and iOS: options compared and the recommended device-key + QR linking approach. |
-| [multiplayer-and-ratings-plan.md](multiplayer-and-ratings-plan.md) | Match history, better ratings, friends, clubs, tournaments and asynchronous play, with privacy and backend footprint in mind. |
+| `index.md` | What Folding Table is, the games, how the codebase fits together |
+| `self-hosting.md` | Run the room server and web app yourself (Docker Compose + Caddy) |
+| `caprover.md` | Deploy on a CapRover server (one-click template, CI deployment) |
+| `build.mjs` | Renders the markdown into a static site in `_site/` |
 
-Start with the "Decisions to make first" table in the mobile plan.
+## What belongs here
+
+Only documentation you would hand to a player or someone hosting or
+contributing to the project. **Internal material does not belong here** —
+plans and design notes live in [`../plans/`](../plans/), and they are not
+published to the docs site.
+
+Rules pages, the player guide and the developer docs are not duplicated
+here: they live in the
+[website repository](https://github.com/foldingtablegames/website) and are
+served from [foldingtable.games](https://foldingtable.games).
+
+## How the site is built
+
+`node build.mjs` renders every markdown file in this folder (except
+`README.md`) into `_site/`, using the same stylesheet, fonts and icons as
+the Folding Table Games website — pass its checkout with `--assets`:
+
+```sh
+npm ci --prefix ../website          # the builder imports marked from there
+node build.mjs --assets ../website/src/assets
+npx serve _site
+```
+
+The [Docs site workflow](../.github/workflows/docs.yml) runs the same build
+on every push to `main` and deploys `_site/` to GitHub Pages. It reads the
+version from [`../VERSION`](../VERSION), which the release workflow tags on
+the same merge — so the published docs always show the current release.
+
+The custom domain is set once in the repository's Pages settings
+(`docs.foldingtable.cards`); DNS points the name at GitHub Pages.
