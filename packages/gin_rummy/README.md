@@ -3,6 +3,9 @@
 Two-player Gin Rummy for Folding Table. It has its own rules engine
 (`lib/engine/`, pure Dart), computer players (`lib/ai/`) and screens
 (`lib/ui/`), which the Folding Table app (`app/`) opens from the lobby.
+The table and cards follow the app's Appearance settings (deck, table and
+avatars, from `packages/cardhouse_ui`), and a **Give up** action in the
+app bar ends the match — it asks before giving up, like Solitaire's.
 
 ## Rules
 

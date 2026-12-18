@@ -103,6 +103,43 @@ void main() {
     });
   }
 
+  testWidgets('giving up asks first, then ends the match', (t) async {
+    t.view.physicalSize = const Size(1200, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    // Gin only, so the computer cannot end the hand by knocking before
+    // the human has acted and the flag is always there.
+    final rules = GameRules.standard.copyWith(knockLimit: 0);
+    final c = GameController(
+      rules: rules,
+      difficulty: Difficulty.easy,
+      random: Random(9),
+      computerDelay: Duration.zero,
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: GameScreen(rules: rules, difficulty: Difficulty.easy, controller: c),
+      ),
+    );
+    await _settle(t);
+
+    // Cancelling keeps the match going.
+    await t.tap(find.byKey(const Key('giveUp')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('resign-cancel')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('gaveUpText')), findsNothing);
+    expect(c.resigned, isFalse);
+
+    // Confirming covers the table and the computer stops playing.
+    await t.tap(find.byKey(const Key('giveUp')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('resign-confirm')));
+    await t.pumpAndSettle();
+    expect(c.resigned, isTrue);
+    expect(find.byKey(const Key('gaveUpText')), findsOneWidget);
+  });
+
   testWidgets('narrow phone layout has no overflow', (t) async {
     t.view.physicalSize = const Size(360, 740);
     t.view.devicePixelRatio = 1;

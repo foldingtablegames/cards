@@ -1,0 +1,9 @@
+# CapRover's nginx, with its WebSocket-support mode on, sends
+# `Connection: upgrade` on every request. Dart's HTTP layer treats such a
+# request as an upgrade and delivers an empty body, which broke every POST.
+# Caddy fronts the game server inside the container: it drops the bogus
+# hop-by-hop header on ordinary requests and passes real WebSocket upgrades
+# through, so plain POSTs and WebSockets both work behind CapRover's nginx.
+:8080 {
+	reverse_proxy 127.0.0.1:8081
+}

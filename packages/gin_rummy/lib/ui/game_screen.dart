@@ -1,13 +1,12 @@
 import 'dart:math';
 
+import 'package:cardhouse_ui/cardhouse_ui.dart' as ui;
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../ai/computer_player.dart';
 import '../engine/engine.dart';
 import 'game_controller.dart';
 import 'playing_card.dart';
-
-const _felt = Color(0xFF1E5E3A);
 
 /// The game table for a match against the computer.
 class GameScreen extends StatefulWidget {
@@ -46,8 +45,10 @@ class _GameScreenState extends State<GameScreen> {
       builder: (context, _) {
         final m = c.match;
         final narrow = MediaQuery.sizeOf(context).width <= 520;
+        final theme = ui.GameTheme.of(context);
+        final style = theme.style;
         return Scaffold(
-          backgroundColor: _felt,
+          backgroundColor: style.background,
           appBar: AppBar(
             title: Text(
               'You ${m.scores[humanSeat]}  ·  ${narrow ? 'CPU' : 'Computer'} ${m.scores[computerSeat]}',
@@ -69,36 +70,75 @@ class _GameScreenState extends State<GameScreen> {
                 icon: const Icon(Icons.list_alt),
                 onPressed: () => _showHistory(context),
               ),
+              if (!m.isOver && !c.hand.isFinished)
+                IconButton(
+                  key: const Key('giveUp'),
+                  tooltip: 'Give up',
+                  icon: const Icon(Icons.flag_outlined),
+                  onPressed: _confirmGiveUp,
+                ),
             ],
           ),
-          body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final cardW = (min(
-                  box.maxWidth / 6,
-                  box.maxHeight / 6.2,
-                )).clamp(44.0, 96.0);
-                return Stack(
-                  children: [
-                    Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        _opponentArea(cardW, box.maxWidth),
-                        Expanded(child: _centerArea(cardW)),
-                        _playerArea(cardW, box.maxWidth),
-                        const SizedBox(height: 8),
-                      ],
-                    ),
-                    if (c.hand.isFinished)
-                      Positioned.fill(child: _ResultPanel(controller: c)),
-                  ],
-                );
-              },
+          body: Theme(
+            data: theme.tableMaterialTheme(Theme.of(context)),
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final cardW = (min(
+                    box.maxWidth / 6,
+                    box.maxHeight / 6.2,
+                  )).clamp(44.0, 96.0);
+                  return Stack(
+                    children: [
+                      Column(
+                        children: [
+                          const SizedBox(height: 8),
+                          _opponentArea(cardW, box.maxWidth),
+                          Expanded(child: _centerArea(cardW)),
+                          _playerArea(cardW, box.maxWidth),
+                          const SizedBox(height: 8),
+                        ],
+                      ),
+                      if (c.resigned)
+                        Positioned.fill(child: _GaveUpPanel())
+                      else if (c.hand.isFinished)
+                        Positioned.fill(child: _ResultPanel(controller: c)),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         );
       },
     );
+  }
+
+  /// Giving up ends the match for good, so ask first: the flag sits next
+  /// to Score history and is easy to hit by mistake.
+  Future<void> _confirmGiveUp() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Give up this match?'),
+        content: const Text(
+          'The computer will win and the score will not be kept.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('resign-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep playing'),
+          ),
+          FilledButton(
+            key: const Key('resign-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Give up'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) c.giveUp();
   }
 
   Widget _opponentArea(double cardW, double width) {
@@ -109,7 +149,7 @@ class _GameScreenState extends State<GameScreen> {
       children: [
         Text(
           c.computerThinking ? 'Computer is thinking…' : 'Computer',
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: ui.GameTheme.of(context).style.textMuted),
         ),
         const SizedBox(height: 4),
         _Fan(
@@ -170,7 +210,10 @@ class _GameScreenState extends State<GameScreen> {
             c.status,
             key: const Key('status'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
+            style: TextStyle(
+              color: ui.GameTheme.of(context).style.text,
+              fontSize: 16,
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -192,7 +235,9 @@ class _GameScreenState extends State<GameScreen> {
         ),
         OutlinedButton(
           key: const Key('passUpcard'),
-          style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ui.GameTheme.of(context).style.text,
+          ),
           onPressed: c.passUpcard,
           child: const Text('Pass'),
         ),
@@ -213,13 +258,14 @@ class _GameScreenState extends State<GameScreen> {
       }
       if (sel == null) {
         final canKnock = h.legalDiscards().any(h.canKnockWith);
+        final style = ui.GameTheme.of(context).style;
         buttons.add(
           Text(
             canKnock
                 ? 'You can knock! Select the card to discard face down.'
                 : 'Tap a card to select it, or drag it to the discard pile.',
             style: TextStyle(
-              color: canKnock ? Colors.amberAccent : Colors.white70,
+              color: canKnock ? style.highlight : style.textMuted,
             ),
           ),
         );
@@ -273,7 +319,7 @@ class _GameScreenState extends State<GameScreen> {
               : 'Deadwood: ${a.deadwoodValue}'
                     '${h.knockLimit > 0 ? ' (knock at ${h.knockLimit})' : ' (gin only)'}',
           key: const Key('deadwood'),
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: ui.GameTheme.of(context).style.textMuted),
         ),
         const SizedBox(height: 4),
         _Fan(
@@ -443,7 +489,9 @@ class _Pile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: active ? Colors.amberAccent : Colors.transparent,
+                color: active
+                    ? ui.GameTheme.of(context).style.highlight
+                    : Colors.transparent,
                 width: 3,
               ),
             ),
@@ -455,7 +503,10 @@ class _Pile extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
+          style: TextStyle(
+            color: ui.GameTheme.of(context).style.textMuted,
+            fontSize: 12,
+          ),
         ),
       ],
     );
@@ -571,6 +622,46 @@ class _ResultPanel extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Shown over the table when the player gives the match up.
+class _GaveUpPanel extends StatelessWidget {
+  const _GaveUpPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      color: Colors.black54,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(12),
+      child: Material(
+        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).colorScheme.surface,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'You gave up the match.',
+                key: const Key('gaveUpText'),
+                style: text.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text('The computer wins.', style: text.titleMedium),
+              const SizedBox(height: 16),
+              FilledButton(
+                key: const Key('newGame'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('New game'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
