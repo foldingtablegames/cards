@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:cardhouse/session/local_session.dart';
-import 'package:cardhouse/theme/game_theme.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:cardhouse/ui/brand.dart';
 import 'package:cardhouse/ui/table_screen.dart';
 import 'package:cardhouse_core/cardhouse_core.dart';

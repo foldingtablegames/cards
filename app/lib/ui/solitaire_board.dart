@@ -2,10 +2,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
-
-import '../theme/game_theme.dart';
-import 'cards.dart';
 
 /// The Solitaire table: a top row (stock, waste, free cells, foundations)
 /// and the columns below. Tap a card to send it to the best place, or drag

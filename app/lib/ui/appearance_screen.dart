@@ -1,10 +1,8 @@
 import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../theme/game_theme.dart';
-import '../theme/theme_settings.dart';
 import 'brand.dart';
-import 'cards.dart';
 
 /// Opens the deck, table and avatar settings.
 Future<void> openAppearance(BuildContext context) => Navigator.of(context)

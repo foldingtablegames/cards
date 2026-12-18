@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Folding Table brand palette (see assets/brand/tokens).
@@ -230,4 +231,23 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MarkPainter old) => old.legs != legs;
+}
+
+/// The GitHub mark (Feather's github icon, stroke-drawn so it follows the
+/// current icon colour). Links the header back to the source repository.
+class GithubMarkIcon extends StatelessWidget {
+  final double size;
+
+  const GithubMarkIcon({super.key, this.size = 24});
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+    'assets/icons/github.svg',
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(
+      IconTheme.of(context).color ?? BrandColors.ink,
+      BlendMode.srcIn,
+    ),
+  );
 }

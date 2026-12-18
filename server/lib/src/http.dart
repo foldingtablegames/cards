@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:shelf/shelf.dart';
-import 'package:shelf_router/shelf_router.dart';
 import 'package:shelf_static/shelf_static.dart';
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'accounts.dart';
 import 'lobby.dart';
 import 'store.dart';
 
@@ -37,11 +37,55 @@ Middleware cors() =>
       return res.change(headers: headers);
     };
 
+/// Unhandled handler exceptions become a 500 with the trace on stdout, where
+/// the hosting platform's log view finds it. WebSocket handlers signal
+/// upgrades by throwing [HijackException] — that one must pass through.
+Middleware errors() =>
+    (inner) => (req) async {
+      try {
+        return await inner(req);
+      } on HijackException {
+        rethrow;
+      } on BadJson {
+        return Response(400, body: 'Could not read that request body.');
+      } catch (e, stack) {
+        // The trace goes to stdout, where the hosting platform's log view
+        // finds it; the response stays generic.
+        stdout.writeln(
+          '${DateTime.now().toUtc()} 500 ${req.method} ${req.url.path}\n'
+          '$e\n$stack',
+        );
+        return Response.internalServerError(
+          body: jsonEncode({'error': 'Internal server error'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+    };
+
+/// A request body that is not valid JSON.
+class BadJson implements Exception {}
+
+/// Reads the request body as JSON. Malformed bodies answer 400 instead of
+/// surfacing as a 500.
+Future<Map<String, Object?>> readJson(Request req) async {
+  final raw = await req.readAsString();
+  try {
+    return jsonDecode(raw) as Map<String, Object?>;
+  } on FormatException {
+    throw BadJson();
+  }
+}
+
 /// The whole server: JSON API, the WebSocket for tables, and optionally
 /// the built web app from [webRoot].
-Handler buildHandler(Lobby lobby, {String? webRoot}) {
+Handler buildHandler(
+  Lobby lobby, {
+  String? webRoot,
+  AccountConfig accounts = const AccountConfig(),
+}) {
   final store = lobby.store;
-  final api = Router()
+  // Account routes first, then the rest of the API on the same router.
+  final api = Accounts(store, lobby, config: accounts).routes()
     ..get(
       '/api/health',
       (Request _) => _json({'ok': true, 'rooms': lobby.rooms.length}),
@@ -68,10 +112,13 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       }),
     )
     ..post('/api/names', (Request req) async {
-      final body = jsonDecode(await req.readAsString()) as Map<String, Object?>;
+      final body = await readJson(req);
       final name = (body['name'] as String? ?? '').trim();
       try {
-        final token = store.claim(name);
+        final token = store.claim(
+          name,
+          label: Store.cleanLabel(body['label'] as String?, 'First device'),
+        );
         return _json({'name': name, 'token': token});
       } on BadName catch (e) {
         return _json({'error': e.reason}, status: 400);
@@ -97,7 +144,7 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       ]),
     )
     ..post('/api/highscores/<game>', (Request req, String game) async {
-      final body = jsonDecode(await req.readAsString()) as Map<String, Object?>;
+      final body = await readJson(req);
       final name = body['name'] as String? ?? '',
           token = body['token'] as String? ?? '';
       final score = body['score'];
@@ -113,19 +160,6 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
       }
       store.addHighScore(game, name, score);
       return _json({'ok': true});
-    })
-    ..get('/api/players/<name>', (Request _, String name) {
-      final p = store.players[Store.key(name)];
-      if (p == null) return _json({'error': 'No such player.'}, status: 404);
-      return _json({
-        'name': p.name,
-        'since': p.created.toIso8601String(),
-        'ratings': {
-          for (final g in store.skills.entries)
-            if (g.value[Store.key(name)] case final s?)
-              g.key: {'rating': s.display, 'games': s.games, 'wins': s.wins},
-        },
-      });
     })
     ..get(
       '/ws',
@@ -151,5 +185,8 @@ Handler buildHandler(Lobby lobby, {String? webRoot}) {
     final files = createStaticHandler(webRoot, defaultDocument: 'index.html');
     handler = Cascade().add(api.call).add(files).handler;
   }
-  return const Pipeline().addMiddleware(cors()).addHandler(handler);
+  return const Pipeline()
+      .addMiddleware(cors())
+      .addMiddleware(errors())
+      .addHandler(handler);
 }

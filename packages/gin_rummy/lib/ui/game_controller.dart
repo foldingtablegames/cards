@@ -30,6 +30,10 @@ class GameController extends ChangeNotifier {
   /// The card the human most recently drew, for highlighting.
   Card? lastDrawn;
 
+  /// True once the human gave the match up: the table is covered by the
+  /// gave-up panel and the computer stops playing.
+  bool resigned = false;
+
   bool _computerThinking = false;
   bool _disposed = false;
 
@@ -117,6 +121,15 @@ class GameController extends ChangeNotifier {
 
   bool canKnockWith(Card c) => isHumanTurn && hand.canKnockWith(c);
 
+  /// The human gives up the match: the computer wins and no hand is
+  /// scored. Only matters while a hand is still going.
+  void giveUp() {
+    if (hand.isFinished || match.isOver || resigned) return;
+    resigned = true;
+    status = 'You gave up.';
+    notifyListeners();
+  }
+
   void _human(void Function() action) {
     if (!isHumanTurn) return;
     try {
@@ -138,12 +151,13 @@ class GameController extends ChangeNotifier {
   Future<void> _maybeComputerTurn() async {
     if (_computerThinking) return;
     while (!_disposed &&
+        !resigned &&
         !hand.isFinished &&
         hand.currentPlayer == computerSeat) {
       _computerThinking = true;
       notifyListeners();
       await Future<void>.delayed(computerDelay);
-      if (_disposed) return;
+      if (_disposed || resigned) return;
       final top = hand.topDiscard;
       final move = computer.playTurn(hand, computerSeat);
       status = switch (move) {

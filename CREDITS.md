@@ -76,6 +76,9 @@ TrueSkill, Glicko-2 and Elo rating systems. Folding Table uses its TrueSkill imp
 | [shelf_static](https://pub.dev/packages/shelf_static) | Static file server support for the shelf package and ecosystem. | Server | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_static> |
 | [shelf_web_socket](https://pub.dev/packages/shelf_web_socket) | A shelf handler that wires up a listener for every connection. | Server | BSD-3-Clause | <https://github.com/dart-lang/shelf/tree/master/pkgs/shelf_web_socket> |
 | [crypto](https://pub.dev/packages/crypto) | Implementations of SHA, MD5, and HMAC cryptographic functions. | App & Server | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/crypto> |
+| [pointycastle](https://pub.dev/packages/pointycastle) | A Dart library implementing cryptographic algorithms, modeled on Bouncy Castle. Checks passkey signatures (ECDSA P-256 and RSA). | Server | MIT | <https://github.com/bcgit/pc-dart> |
+| [mailer](https://pub.dev/packages/mailer) | Compose and send emails from Dart. Sends optional account recovery links over SMTP. | Server | MIT | <https://github.com/dart-mailer/mailer> |
+| [qr_flutter](https://pub.dev/packages/qr_flutter) | QR code rendering as a Flutter widget. Shows the code for linking another device. | App | BSD-3-Clause | <https://github.com/theyakka/qr.flutter> |
 | [test](https://pub.dev/packages/test) | A full featured library for writing and running Dart tests across platforms. | Server | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test> |
 | [lints](https://pub.dev/packages/lints) | Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team. | App & Server | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/lints> |
 | [flutter_lints](https://pub.dev/packages/flutter_lints) | Recommended lints for Flutter apps, packages, and plugins to encourage good coding practices. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/flutter_lints> |
@@ -133,6 +136,7 @@ These packages come in as dependencies of the packages above.
 | [plugin_platform_interface](https://pub.dev/packages/plugin_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface> |
 | [pool](https://pub.dev/packages/pool) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/pool> |
 | [pub_semver](https://pub.dev/packages/pub_semver) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/pub_semver> |
+| [qr](https://pub.dev/packages/qr) | BSD-3-Clause | <https://github.com/kevmoo/qr.dart> |
 | [record_use](https://pub.dev/packages/record_use) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/record_use> |
 | [shared_preferences_android](https://pub.dev/packages/shared_preferences_android) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_android> |
 | [shared_preferences_foundation](https://pub.dev/packages/shared_preferences_foundation) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/shared_preferences/shared_preferences_foundation> |
@@ -166,7 +170,7 @@ These packages come in as dependencies of the packages above.
 | --- | --- | --- | --- |
 | [Caddy](https://caddyserver.com/) | Web server with automatic HTTPS, used in `deploy/` | Apache-2.0 | <https://github.com/caddyserver/caddy> |
 | [Docker official Dart image](https://hub.docker.com/_/dart) | Builds the server in the `Dockerfile` | BSD-3-Clause | <https://github.com/dart-lang/dart-docker> |
-| [Cirrus Labs Flutter images](https://github.com/cirruslabs/docker-images-flutter) | Builds the web app in the `Dockerfile` | See repository | <https://github.com/cirruslabs/docker-images-flutter> |
+| [Flutter](https://flutter.dev/) | Builds the web app in the `Dockerfile` | BSD-3-Clause | <https://github.com/flutter/flutter> |
 | [Debian](https://www.debian.org/) | Base image for the server container | Various free licenses ([DFSG](https://www.debian.org/social_contract#guidelines)) | <https://salsa.debian.org/> |
 | [subosito/flutter-action](https://github.com/subosito/flutter-action) | Installs Flutter in GitHub Actions | MIT | <https://github.com/subosito/flutter-action> |
 | [actions/checkout](https://github.com/actions/checkout), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Build and publish the site with GitHub Actions | MIT | <https://github.com/actions> |

@@ -44,7 +44,7 @@ class CardFaceStyle {
   final double radius;
 
   /// Font for ranks and court letters. Suits always fall back to the
-  /// bundled Card Suits font so they draw as text, never as emoji.
+  /// host app's Card Suits font so they draw as text, never as emoji.
   final String? rankFont;
   final FontWeight rankWeight;
 
@@ -110,14 +110,16 @@ class CardFaceStyle {
   );
 
   /// The card's rounded rectangle; [outline] and [outlineWidth] come from
-  /// the table (highlights).
+  /// the table (highlights), [tint] replaces the face colour (a game may
+  /// tint the card it just drew).
   BoxDecoration decoration(
     double width, {
     required bool dimmed,
     Color? outline,
     double outlineWidth = 1,
+    Color? tint,
   }) => BoxDecoration(
-    color: dimmed ? dimmedBackground : background,
+    color: tint ?? (dimmed ? dimmedBackground : background),
     borderRadius: BorderRadius.circular(width * radius),
     border: Border.all(color: outline ?? border, width: outlineWidth),
     boxShadow: shadow

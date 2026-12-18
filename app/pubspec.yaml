@@ -1,7 +1,7 @@
 name: cardhouse
-description: "Folding Table: classic card games in the browser, alone or with friends. No accounts."
+description: "Folding Table: classic card games in the browser, alone or with friends. No account needed."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.0.4+1
 
 environment:
   sdk: ^3.14.3
@@ -13,10 +13,16 @@ dependencies:
   shared_preferences: ^2.5.6
   http: ^1.5.0
   web_socket_channel: ^3.0.3
+  url_launcher: ^6.3.0
+  flutter_svg: ^2.0.0
+  # QR codes for linking another device (BSD-3-Clause).
+  qr_flutter: ^4.1.0
   cardhouse_core:
     path: ../packages/cardhouse_core
   cardhouse_games:
     path: ../packages/cardhouse_games
+  cardhouse_ui:
+    path: ../packages/cardhouse_ui
   gin_rummy:
     path: ../packages/gin_rummy
 
@@ -27,6 +33,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # SVG icons (Feather icon set, MIT): github.svg for the header link.
+  assets:
+    - assets/icons/
   # Brand typefaces (SIL Open Font License, see assets/fonts/OFL-*.txt).
   fonts:
     - family: Inter

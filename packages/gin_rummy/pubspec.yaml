@@ -11,6 +11,10 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
+  cardhouse_core:
+    path: ../cardhouse_core
+  cardhouse_ui:
+    path: ../cardhouse_ui
 
 dev_dependencies:
   flutter_test:
