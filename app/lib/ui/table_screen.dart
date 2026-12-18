@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:cardhouse_ui/cardhouse_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
@@ -510,30 +511,25 @@ class _Table extends StatelessWidget {
             SizedBox(
               key: const ValueKey('buttons'),
               height: m.buttonsH,
-              child: Center(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: [
-                      for (final e in buttons)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: e.moves.first.group == null
-                              ? FilledButton(
-                                  style: buttonStyle,
-                                  onPressed: () => _run(context, e),
-                                  child: Text(e.label),
-                                )
-                              : FilledButton.tonal(
-                                  style: buttonStyle,
-                                  onPressed: () => _run(context, e),
-                                  child: Text(e.label),
-                                ),
-                        ),
-                    ],
-                  ),
-                ),
+              child: _ButtonRow(
+                barColor: style.textMuted,
+                children: [
+                  for (final e in buttons)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: e.moves.first.group == null
+                          ? FilledButton(
+                              style: buttonStyle,
+                              onPressed: () => _run(context, e),
+                              child: Text(e.label),
+                            )
+                          : FilledButton.tonal(
+                              style: buttonStyle,
+                              onPressed: () => _run(context, e),
+                              child: Text(e.label),
+                            ),
+                    ),
+                ],
               ),
             ),
             SizedBox(
@@ -745,6 +741,75 @@ class _Table extends StatelessWidget {
             ),
     );
   }
+}
+
+/// The row of action buttons. When there are more than fit (a Spades bid
+/// from Nil to 13), the row scrolls sideways: a bar under the buttons shows
+/// that there are more, and the row scrolls by touch, trackpad, mouse drag
+/// or mouse wheel, so no button is out of reach on a phone or a computer.
+class _ButtonRow extends StatefulWidget {
+  final List<Widget> children;
+  final Color barColor;
+
+  const _ButtonRow({required this.children, required this.barColor});
+
+  @override
+  State<_ButtonRow> createState() => _ButtonRowState();
+}
+
+class _ButtonRowState extends State<_ButtonRow> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A mouse wheel scrolls up and down; turn that into sideways movement.
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || !_scroll.hasClients) return;
+    final pos = _scroll.position;
+    final delta = event.scrollDelta.dx != 0
+        ? event.scrollDelta.dx
+        : event.scrollDelta.dy;
+    if (delta == 0 || pos.maxScrollExtent <= 0) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      _scroll.jumpTo(
+        (pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Listener(
+      onPointerSignal: _wheel,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+          scrollbars: false,
+        ),
+        // The bar sits in the spare room under the buttons, and only shows
+        // when the row is wider than the screen.
+        child: RawScrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          thickness: 3,
+          radius: const Radius.circular(2),
+          crossAxisMargin: 1,
+          mainAxisMargin: 8,
+          thumbColor: widget.barColor.withValues(alpha: 0.6),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+            child: Row(children: widget.children),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// One opponent. Every part has a fixed height and text is clipped to fit,
