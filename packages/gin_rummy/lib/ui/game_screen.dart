@@ -88,17 +88,37 @@ class _GameScreenState extends State<GameScreen> {
                     box.maxWidth / 6,
                     box.maxHeight / 6.2,
                   )).clamp(44.0, 96.0);
+                  // On a short screen (a phone on its side) the table can't
+                  // all fit, so it scrolls instead of running off the bottom.
+                  final short = box.maxHeight < cardW / cardAspect * 3 + 260;
+                  final table = Column(
+                    children: [
+                      const SizedBox(height: 8),
+                      _opponentArea(cardW, box.maxWidth),
+                      if (short)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: _centerArea(cardW),
+                        )
+                      else
+                        Expanded(child: _centerArea(cardW)),
+                      _playerArea(cardW, box.maxWidth),
+                      const SizedBox(height: 8),
+                    ],
+                  );
                   return Stack(
                     children: [
-                      Column(
-                        children: [
-                          const SizedBox(height: 8),
-                          _opponentArea(cardW, box.maxWidth),
-                          Expanded(child: _centerArea(cardW)),
-                          _playerArea(cardW, box.maxWidth),
-                          const SizedBox(height: 8),
-                        ],
-                      ),
+                      if (short)
+                        SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: box.maxHeight,
+                            ),
+                            child: table,
+                          ),
+                        )
+                      else
+                        table,
                       if (c.resigned)
                         Positioned.fill(child: _GaveUpPanel())
                       else if (c.hand.isFinished)

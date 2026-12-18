@@ -61,9 +61,9 @@ class CardBack extends StatelessWidget {
   const CardBack({super.key, required this.width, this.label});
 
   @override
-  Widget build(BuildContext context) => ui.GameTheme.of(context)
-      .back
-      .buildBack(context, width: width, label: label);
+  Widget build(BuildContext context) =>
+      ui.GameTheme.of(context).back
+          .buildBack(context, width: width, label: label);
 }
 
 /// An empty spot on the table where a pile would go.
