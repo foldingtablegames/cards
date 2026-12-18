@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:cardhouse_core/cardhouse_core.dart';
 
+import 'blackjack.dart';
 import 'bridge.dart';
 import 'canasta.dart';
 import 'crazy_eights.dart';
@@ -146,6 +147,11 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('kings-corner'),
       create: (n, r) => KingsCorner(n, random: r),
       bot: (l, _) => KingsCornerBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('blackjack'),
+      create: (n, r) => Blackjack(n, random: r),
+      bot: (l, _) => BlackjackBot(l),
     ),
     GameDefinition(
       info: gameInfo('texas-holdem'),

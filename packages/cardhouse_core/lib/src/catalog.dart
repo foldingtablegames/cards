@@ -74,6 +74,15 @@ const gameCatalog = <GameInfo>[
     status: GameStatus.playable,
   ),
   GameInfo(
+    id: 'blackjack',
+    name: 'Blackjack',
+    blurb: 'Beat the dealer to 21. Most chips after ten hands wins.',
+    minPlayers: 1,
+    maxPlayers: 7,
+    defaultPlayers: 2,
+    status: GameStatus.playable,
+  ),
+  GameInfo(
     id: 'hearts',
     name: 'Hearts',
     blurb: 'Avoid hearts and the Queen of Spades, or shoot the moon.',
