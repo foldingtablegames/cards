@@ -112,46 +112,55 @@ class _TableScreenState extends State<TableScreen> {
   Widget _gameOver(BuildContext context, TableView view, TableStyle style) =>
       Align(
         alignment: Alignment.center,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Material(
-            elevation: 8,
-            color: style.panel,
-            textStyle: TextStyle(color: style.onPanel),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    view.status,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(color: style.onPanel),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  if (view.scores.isNotEmpty) _ScoreTable(rows: view.scores),
-                  for (final n in widget.session.resultNotes)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(n),
+        // Scrolls on short screens (a phone on its side) instead of
+        // running off the bottom.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Material(
+              elevation: 8,
+              color: style.panel,
+              textStyle: TextStyle(color: style.onPanel),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      view.status,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(color: style.onPanel),
+                      textAlign: TextAlign.center,
                     ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 12,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Leave table'),
+                    const SizedBox(height: 12),
+                    if (view.scores.isNotEmpty)
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: _ScoreTable(rows: view.scores),
                       ),
-                      if (widget.session.canRematch)
-                        FilledButton(
-                          onPressed: widget.session.rematch,
-                          child: const Text('Play again'),
+                    for (final n in widget.session.resultNotes)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(n),
+                      ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 12,
+                      children: [
+                        OutlinedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Leave table'),
                         ),
-                    ],
-                  ),
-                ],
+                        if (widget.session.canRematch)
+                          FilledButton(
+                            onPressed: widget.session.rematch,
+                            child: const Text('Play again'),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -241,27 +250,56 @@ class _ScoreTable extends StatelessWidget {
 }
 
 /// Sizes the table uses for one game on one screen. They depend only on
-/// the screen size and the number of seats, never on game state, so
-/// nothing moves around as chips, actions or piles change. Rotating the
-/// device or resizing the window recomputes them.
+/// the screen size, the system text size and the number of seats, never on
+/// game state, so nothing moves around as chips, actions or piles change.
+/// Rotating the device, resizing the window or changing the text size
+/// recomputes them.
+///
+/// Every line of text gets a box tall enough for its font at the current
+/// text size, so labels are never cut off at the top or bottom.
 class _Metrics {
   final double cardW;
   final double seatW;
   final double seatCardW;
   final int seatPileCards;
 
-  _Metrics(BoxConstraints box, int opponents, this.seatPileCards)
-    : cardW = min(90.0, max(44.0, box.maxWidth / 11)),
+  /// How much the system text size enlarges text (1 at the default size).
+  final double text;
+
+  _Metrics(BoxConstraints box, int opponents, this.seatPileCards, this.text)
+    : cardW = min(
+        min(90.0, max(44.0, box.maxWidth / 11)),
+        // Short screens (a phone on its side) get smaller cards so the
+        // hand still fits under the seats.
+        max(40.0, box.maxHeight * 0.15),
+      ),
       seatW = opponents == 0
           ? 150
           : ((box.maxWidth - 16 - 8 * (opponents - 1)) / opponents).clamp(
               104.0,
               170.0,
             ),
-      seatCardW = min(48.0, max(30.0, box.maxWidth / 22));
+      seatCardW = min(
+        min(48.0, max(30.0, box.maxWidth / 22)),
+        max(26.0, box.maxHeight * 0.1),
+      );
 
-  static const nameH = 18.0;
-  static const lineH = 15.0;
+  /// A seat's name line (14 px bold).
+  double get nameH => 20 * text;
+
+  /// One line of 12 px seat or pile text.
+  double get lineH => 16 * text;
+
+  /// The two-line status (16 px).
+  double get statusH => 46 * text;
+
+  /// Your own name and details under the buttons.
+  double get meH => 21 * text;
+
+  /// The row of action buttons, and each button in it.
+  double get buttonH => max(40.0, 24 + 18 * text);
+  double get buttonsH => buttonH + 8;
+
   double get backW => seatCardW * 0.7;
   double get backH => backW / cardAspect;
   double get pileH =>
@@ -276,7 +314,32 @@ class _Metrics {
       lineH +
       (pileH > 0 ? 4 + pileH : 0);
   double get handH => cardW / cardAspect + 14;
+
+  /// Everything but the middle of the table.
+  double get fixedH =>
+      seatH + 16 + statusH + buttonsH + meH + handH + 8 + pileH;
+
+  /// The least the middle of the table needs: one row of piles.
+  double get middleMinH => cardW / cardAspect + lineH + 8;
 }
+
+/// A line of text that shrinks to fit its box instead of being cut off.
+/// The line height is fixed, so a suit symbol (drawn from another font)
+/// doesn't make the line taller than the box.
+Widget _fitLine(String text, TextStyle style, {TextAlign? align}) => FittedBox(
+  fit: BoxFit.scaleDown,
+  child: Text(
+    text,
+    maxLines: 1,
+    textAlign: align,
+    style: style,
+    strutStyle: StrutStyle(
+      fontSize: style.fontSize,
+      height: 1.2,
+      forceStrutHeight: true,
+    ),
+  ),
+);
 
 class _Table extends StatelessWidget {
   final TableView view;
@@ -331,16 +394,55 @@ class _Table extends StatelessWidget {
           for (final s in view.seats)
             if (s.seat != view.you) s,
         ];
-        final m = _Metrics(box, others.length, view.seatPileCards);
+        final m = _Metrics(
+          box,
+          others.length,
+          view.seatPileCards,
+          MediaQuery.textScalerOf(context).scale(14) / 14,
+        );
+        // On a short screen (a phone on its side, or very large text) the
+        // table can't all fit: it scrolls instead of being cut off.
+        final scrolls = m.fixedH + m.middleMinH > box.maxHeight;
         final style = GameTheme.of(context).style;
         final me = view.you >= 0 ? view.seats[view.you] : null;
+        // Buttons sized to the row they sit in: the table theme's roomy
+        // padding would make them taller than the row and cut off labels.
+        final buttonStyle = ButtonStyle(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 16),
+          ),
+          minimumSize: WidgetStatePropertyAll(Size(56, m.buttonH)),
+          fixedSize: WidgetStatePropertyAll(Size.fromHeight(m.buttonH)),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.standard,
+        );
         final buttons = _MoveEntry.collect([
           for (final mv in view.moves)
             if (mv.card == null && mv.pile == null && mv.id != 'resign') mv,
         ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;
-        return Column(
+        final middle = Center(
+          child: SingleChildScrollView(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                // Games with a scoring board (Cribbage) show it first.
+                if (view.extra['pegBoard'] is Map)
+                  PegBoard(
+                    data: (view.extra['pegBoard'] as Map)
+                        .cast<String, Object?>(),
+                    width: min(box.maxWidth - 24, 560),
+                  ),
+                for (final p in view.piles)
+                  if (p.owner == null) _pile(context, p, m),
+              ],
+            ),
+          ),
+        );
+        final table = Column(
           children: [
             // Opponents: fixed-size seats in a stable order.
             Padding(
@@ -364,28 +466,10 @@ class _Table extends StatelessWidget {
               ),
             ),
             // Middle of the table: piles keep their reserved size.
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 16,
-                    runSpacing: 12,
-                    children: [
-                      // Games with a scoring board (Cribbage) show it first.
-                      if (view.extra['pegBoard'] is Map)
-                        PegBoard(
-                          data: (view.extra['pegBoard'] as Map)
-                              .cast<String, Object?>(),
-                          width: min(box.maxWidth - 24, 560),
-                        ),
-                      for (final p in view.piles)
-                        if (p.owner == null) _pile(context, p, m.cardW),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            if (scrolls)
+              Padding(padding: const EdgeInsets.all(8), child: middle)
+            else
+              Expanded(child: middle),
             if (me != null && m.seatPileCards > 0)
               SizedBox(
                 key: const ValueKey('ownPiles'),
@@ -396,7 +480,7 @@ class _Table extends StatelessWidget {
             // Status: always two lines tall.
             SizedBox(
               key: const ValueKey('status'),
-              height: 44,
+              height: m.statusH,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Center(
@@ -410,6 +494,13 @@ class _Table extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
+                    // Suits come from another font with taller lines; a
+                    // fixed line height keeps two lines inside the box.
+                    strutStyle: const StrutStyle(
+                      fontSize: 16,
+                      height: 1.25,
+                      forceStrutHeight: true,
+                    ),
                   ),
                 ),
               ),
@@ -418,7 +509,7 @@ class _Table extends StatelessWidget {
             // extra buttons scroll sideways instead of wrapping.
             SizedBox(
               key: const ValueKey('buttons'),
-              height: 48,
+              height: m.buttonsH,
               child: Center(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -430,10 +521,12 @@ class _Table extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: e.moves.first.group == null
                               ? FilledButton(
+                                  style: buttonStyle,
                                   onPressed: () => _run(context, e),
                                   child: Text(e.label),
                                 )
                               : FilledButton.tonal(
+                                  style: buttonStyle,
                                   onPressed: () => _run(context, e),
                                   child: Text(e.label),
                                 ),
@@ -444,7 +537,7 @@ class _Table extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: 20,
+              height: m.meH,
               child: me == null
                   ? null
                   : Text(
@@ -457,6 +550,13 @@ class _Table extends StatelessWidget {
             _hand(context, box.maxWidth, m),
             const SizedBox(height: 8),
           ],
+        );
+        if (!scrolls) return table;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: table,
+          ),
         );
       },
     );
@@ -572,7 +672,8 @@ class _Table extends StatelessWidget {
     );
   }
 
-  Widget _pile(BuildContext context, PileView p, double w) {
+  Widget _pile(BuildContext context, PileView p, _Metrics m) {
+    final w = m.cardW;
     final whole = _movesForPile(
       p.id,
       null,
@@ -589,14 +690,12 @@ class _Table extends StatelessWidget {
             _cards(context, p, w, pileWidth(p, w)),
             const SizedBox(height: 2),
             SizedBox(
-              height: 16,
-              child: Text(
+              height: m.lineH,
+              child: _fitLine(
                 p.layout == PileLayout.stack && p.count > 1
                     ? '${p.label} (${p.count})'
                     : p.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                TextStyle(
                   color: GameTheme.of(context).style.textMuted,
                   fontSize: 12,
                 ),
@@ -633,12 +732,10 @@ class _Table extends StatelessWidget {
                   ),
                 ),
                 SizedBox(
-                  height: _Metrics.lineH + 4,
-                  child: Text(
+                  height: m.lineH + 4,
+                  child: _fitLine(
                     p.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    TextStyle(
                       color: GameTheme.of(context).style.textFaint,
                       fontSize: 11,
                     ),
@@ -671,18 +768,19 @@ class _SeatBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GameTheme.of(context);
     final ts = theme.style;
-    Widget line(String text, TextStyle style, double h, {int lines = 1}) =>
-        SizedBox(
-          height: h,
-          width: double.infinity,
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            maxLines: lines,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
-        );
+    // Each line keeps its height and shrinks sideways to fit the seat, so
+    // nothing (a score, a bag count) is cut off with an ellipsis.
+    Widget line(String text, TextStyle style) => SizedBox(
+      height: m.lineH,
+      width: double.infinity,
+      child: _fitLine(text, style, align: TextAlign.center),
+    );
+    // The detail has two lines; anything past the second joins it.
+    final detail = seat.detail.split('\n');
+    final detailLines = [
+      detail.first,
+      detail.length > 1 ? detail.skip(1).join(' · ') : '',
+    ];
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: m.seatW,
@@ -698,12 +796,8 @@ class _SeatBox extends StatelessWidget {
       child: Column(
         children: [
           _nameLine(context, theme),
-          line(
-            seat.detail,
-            TextStyle(color: ts.textMuted, fontSize: 12, height: 1.2),
-            2 * _Metrics.lineH,
-            lines: 2,
-          ),
+          for (final l in detailLines)
+            line(l, TextStyle(color: ts.textMuted, fontSize: 12)),
           const SizedBox(height: 4),
           SizedBox(
             height: m.backH,
@@ -716,7 +810,6 @@ class _SeatBox extends StatelessWidget {
           line(
             seat.lastAction ?? '',
             TextStyle(color: ts.textFaint, fontSize: 12),
-            _Metrics.lineH,
           ),
           if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
         ],
@@ -727,14 +820,17 @@ class _SeatBox extends StatelessWidget {
   /// The name, with the avatar beside it. The avatar fits in the name's
   /// own line, so seats are the same size with or without avatars.
   Widget _nameLine(BuildContext context, GameThemeData theme) {
-    final text = Text(
-      partner ? '${seat.name} (partner)' : seat.name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: theme.style.text, fontWeight: FontWeight.bold),
+    // Shrinks to fit rather than losing "(partner)" or a dealer mark.
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        partner ? '${seat.name} (partner)' : seat.name,
+        maxLines: 1,
+        style: TextStyle(color: theme.style.text, fontWeight: FontWeight.bold),
+      ),
     );
     return SizedBox(
-      height: _Metrics.nameH,
+      height: m.nameH,
       width: double.infinity,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -744,7 +840,7 @@ class _SeatBox extends StatelessWidget {
               context,
               player: seat.name,
               seat: seat.seat,
-              size: _Metrics.nameH,
+              size: m.nameH - 2,
             ),
             const SizedBox(width: 6),
           ],
