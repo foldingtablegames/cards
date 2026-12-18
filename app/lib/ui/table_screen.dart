@@ -244,6 +244,14 @@ class _Metrics {
   double get handH => cardW / cardAspect + 14;
 }
 
+/// Action-row buttons (Pass, Knock, bids) sit in a 48px bar. The theme's
+/// 18px top and bottom padding leaves their label too little room there,
+/// so the bar's buttons drop it and keep only the side padding; the
+/// buttons' minimum height still centres the label.
+const _rowButton = ButtonStyle(
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 22)),
+);
+
 class _Table extends StatelessWidget {
   final TableView view;
   final void Function(String) onMove;
@@ -396,10 +404,12 @@ class _Table extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: e.moves.first.group == null
                               ? FilledButton(
+                                  style: _rowButton,
                                   onPressed: () => _run(context, e),
                                   child: Text(e.label),
                                 )
                               : FilledButton.tonal(
+                                  style: _rowButton,
                                   onPressed: () => _run(context, e),
                                   child: Text(e.label),
                                 ),
