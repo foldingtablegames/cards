@@ -157,9 +157,9 @@ through [CapRover](https://caprover.com) continuously:
 1. **Hosting** the room server on your own machine (`deploy/`), so online play works.
 2. **Trick-taking family**: done (Spades, Bridge, Euchre, Oh Hell, Whist,
    Pinochle on a shared `TrickGame` base). Hearts could move onto it too.
-3. **Rummy family**: done (Rummy, Rummy 500, Canasta on a shared tap-to-select
-   meld base; Kings Corner). Canasta uses two decks with 2s as the only wild
-   cards, since the shared assets have no jokers.
+3. **Rummy family**: done (Rummy, Rummy 500 on a shared tap-to-select
+   meld base; Canasta and Kings Corner stand alone). Canasta uses two decks
+   with 2s as the only wild cards, since the shared assets have no jokers.
 4. **Gin Rummy online**: move its engine (`packages/gin_rummy/lib/engine`)
    onto `CardGame` so it uses the same rooms, quick match and ratings.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
