@@ -24,6 +24,7 @@ builds keep working.
 | Gin Rummy (with house rules) | Playable | 2 | Yes | Individual |
 | Crazy Eights | Playable | 2–7 | Yes | Individual |
 | Texas Hold'em | Playable | 2–9 | Yes | Individual |
+| Blackjack (against the dealer, ten hands) | Playable | 1–7 | Yes | Individual (by chips) |
 | Hearts | Playable | 4 | Yes | Individual |
 | Old Maid | Playable | 2–6 | Yes | Individual |
 | Go Fish | Playable | 2–6 | Yes | Individual |
@@ -174,7 +175,7 @@ through [CapRover](https://caprover.com) continuously:
    Seven-Card Stud.
 6. **More Solitaire variants** (Pyramid, Golf solitaire, Yukon). Cribbage is
    done, with a pegging board drawn above the table.
-7. **New games, first wave**: Blackjack, Golf (6-card).
+7. **New games, first wave**: Blackjack (done), Golf (6-card).
 8. **New games, second wave**: Cheat (I Doubt It).
    Also Deuces (Big Two, a shedding game where 2s rank highest), Deuces with
    European rules, and Acey Deucey (In-Between, bet on whether the next card
