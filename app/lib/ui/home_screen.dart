@@ -8,8 +8,10 @@ import '../services/account_api.dart';
 import '../services/presence.dart';
 import '../services/profile.dart';
 import '../session/online_session.dart';
+import 'about_screen.dart';
 import 'appearance_screen.dart';
 import 'brand.dart';
+import 'form_dialog.dart';
 import 'game_screen.dart';
 import 'link_device.dart';
 import 'name_dialog.dart';
@@ -140,20 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
         IconButton(
           tooltip: 'About Folding Table',
           icon: const Icon(Icons.info_outline),
-          onPressed: () => showAboutDialog(
-            context: context,
-            applicationName: 'Folding Table',
-            applicationIcon: const FoldingTableMark(width: 48),
-            applicationLegalese:
-                'Free software under the GNU GPL v3 or later.\n\n'
-                '$privacyPromise\n'
-                'Privacy policy: foldingtable.games/privacy.html\n\n'
-                'Rules: foldingtable.games  Docs: docs.foldingtable.cards\n'
-                'Source code: github.com/foldingtablegames/cards\n\n'
-                'Built with Flutter, Dart and many open-source packages. '
-                'See CREDITS.md in the repository, or View licenses below. '
-                'Thank you to their developers!',
-          ),
+          onPressed: () => openAbout(context),
         ),
         IconButton(
           tooltip: 'Cards and table',
@@ -277,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final ctl = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => FormDialog(
         title: const Text('Join a table'),
         content: TextField(
           controller: ctl,

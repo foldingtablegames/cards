@@ -22,15 +22,26 @@ RUN apt-get update \
 ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
 COPY . .
+# The version comes from VERSION; FTG_BUILD (the release-candidate tag) and
+# FTG_COMMIT are passed in by the deploy workflow and shown on the About
+# screen and, on candidate hosts, in a corner (#83, #84).
+ARG FTG_BUILD=""
+ARG FTG_COMMIT=""
 # --no-web-resources-cdn bundles CanvasKit, so browsers never fetch it from
 # Google's CDN (see PRIVACY.md).
-RUN cd app && flutter pub get && flutter build web --release --no-web-resources-cdn
+RUN cd app && flutter pub get && flutter build web --release --no-web-resources-cdn \
+    --dart-define=FTG_VERSION="$(tr -d ' \n\r' < ../VERSION)" \
+    --dart-define=FTG_BUILD="$FTG_BUILD" \
+    --dart-define=FTG_COMMIT="$FTG_COMMIT"
 
 FROM mirror.gcr.io/library/dart:stable AS server
 WORKDIR /src
+ARG FTG_BUILD=""
+COPY VERSION VERSION
 COPY packages packages
 COPY server server
-RUN cd server && dart pub get && dart compile exe bin/server.dart -o /ftg-server
+RUN cd server && dart pub get && dart compile exe bin/server.dart -o /ftg-server \
+    -DFTG_VERSION="$(tr -d ' \n\r' < ../VERSION)" -DFTG_BUILD="$FTG_BUILD"
 
 FROM mirror.gcr.io/library/caddy:2 AS caddy
 

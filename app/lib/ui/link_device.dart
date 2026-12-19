@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../services/account_api.dart';
 import '../services/profile.dart';
 import 'brand.dart';
+import 'form_dialog.dart';
 
 /// The link a phone camera opens to start linking on that phone.
 Uri linkUrl(String code) =>
@@ -307,7 +308,7 @@ class _LinkThisDeviceDialogState extends State<_LinkThisDeviceDialog> {
         ],
       );
     }
-    return AlertDialog(
+    return FormDialog(
       title: const Text('Code from another device'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

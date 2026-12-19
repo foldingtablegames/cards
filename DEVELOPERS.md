@@ -104,6 +104,14 @@ lives in [`VERSION`](VERSION). The full rules are in
 | `vX.Y.Z-rcN` tags | `rc`, `vX.Y.Z-rcN` | rc app (`staging`) | https://rc.foldingtable.cards |
 | `vX.Y.Z` releases | `latest`, `prod`, `vX.Y.Z` | `foldingtable` (`production`) | https://foldingtable.cards |
 
+The image carries its version: the Dockerfile passes `VERSION` to the app and
+server, and the candidate's tag and commit (build args `FTG_BUILD` and
+`FTG_COMMIT`, set by the deploy workflows) to the app. The About screen shows
+them, and `/api/health` reports the server's. Development builds and copies on
+`rc.`, `beta.`, `dev.` or `staging.` hosts or localhost also show the build in
+a small label in the bottom-left corner; production, which runs the promoted
+candidate image unchanged, does not.
+
 ## Adding a game
 
 1. Write the rules in `packages/ftg_games/lib/src/<game>.dart` as a

@@ -8,6 +8,7 @@ import '../services/server.dart';
 import '../session/local_session.dart';
 import '../session/online_session.dart';
 import 'gin_house_rules.dart';
+import 'guide_links.dart';
 import 'leaderboard.dart';
 import 'name_dialog.dart';
 import 'room_screen.dart';
@@ -106,7 +107,18 @@ class _GameScreenState extends State<GameScreen> {
                       g.blurb,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
+                    // The game's rules on the website, in a new tab (#82).
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const ValueKey('howToPlay'),
+                        icon: const Icon(Icons.menu_book_outlined),
+                        label: Text('How to play ${g.name}'),
+                        onPressed: () => openGuide(g),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     if (g.minPlayers != g.maxPlayers) ...[
                       Text('Players: $_players'),
                       Slider(
@@ -147,6 +159,7 @@ class _GameScreenState extends State<GameScreen> {
                       onPressed: () => _open(
                         TableScreen(
                           title: g.name,
+                          game: g,
                           session: LocalSession(
                             _def,
                             players: _players,

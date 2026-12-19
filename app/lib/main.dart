@@ -2,6 +2,7 @@ import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'services/brightness.dart';
+import 'services/build_info.dart';
 import 'services/presence.dart';
 import 'services/profile.dart';
 import 'ui/brand.dart';
@@ -51,8 +52,10 @@ class FoldingTableApp extends StatelessWidget {
       // The deck, table and avatars the player picked, for every screen.
       builder: (context, child) => ListenableBuilder(
         listenable: themeSettings,
-        builder: (context, _) =>
-            GameTheme(data: themeSettings.data, child: child!),
+        builder: (context, _) => GameTheme(
+          data: themeSettings.data,
+          child: BuildInfo.isPreRelease ? VersionBadge(child: child!) : child!,
+        ),
       ),
       home: HomeScreen(
         inviteCode: inviteCode,
@@ -60,5 +63,47 @@ class FoldingTableApp extends StatelessWidget {
         signInTicket: signInTicket,
       ),
     ),
+  );
+}
+
+/// A small version label in the bottom-left corner of development, beta and
+/// release-candidate copies (#84). It never takes taps, so nothing under it
+/// stops working.
+class VersionBadge extends StatelessWidget {
+  final Widget child;
+  const VersionBadge({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      child,
+      Positioned(
+        left: 0,
+        bottom: 0,
+        child: IgnorePointer(
+          child: SafeArea(
+            top: false,
+            right: false,
+            child: Container(
+              key: const ValueKey('versionBadge'),
+              margin: const EdgeInsets.all(4),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+              color: BrandColors.ink.withValues(alpha: 0.55),
+              child: Text(
+                BuildInfo.buildLabel,
+                style: const TextStyle(
+                  inherit: false,
+                  fontFamily: textFont,
+                  fontSize: 10,
+                  height: 1.2,
+                  color: BrandColors.paper,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }
