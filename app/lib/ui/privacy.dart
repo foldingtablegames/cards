@@ -5,9 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'brand.dart';
 
 /// The full privacy policy, on the Folding Table Games website.
-final privacyUrl = Uri.parse(
-  'https://foldingtable.games/privacy.html',
-);
+final privacyUrl = Uri.parse('https://foldingtable.games/privacy.html');
 
 /// The promise, in one place, so every screen says the same thing.
 const privacyPromise =
@@ -29,8 +27,9 @@ class PrivacyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final b = BrandScheme.of(context);
     final style = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: BrandColors.graphite);
+        ?.copyWith(color: b.graphite);
     return Text.rich(
       TextSpan(
         style: style,
@@ -40,7 +39,7 @@ class PrivacyNote extends StatelessWidget {
             text: 'Privacy policy',
             style: style?.copyWith(
               decoration: TextDecoration.underline,
-              color: BrandColors.ink,
+              color: b.ink,
             ),
             recognizer: TapGestureRecognizer()..onTap = openPrivacyPolicy,
             semanticsLabel: 'Open the privacy policy',

@@ -2,6 +2,7 @@ import 'package:ftg_core/ftg_core.dart';
 import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../services/brightness.dart';
 import 'brand.dart';
 
 /// Opens the deck, table and avatar settings.
@@ -27,11 +28,19 @@ class AppearanceScreen extends StatelessWidget {
             return ListView(
               padding: EdgeInsets.fromLTRB(pad, pad, pad, pad * 2),
               children: [
+                _heading(
+                  context,
+                  'App theme',
+                  'Light or dark pages and menus. The table keeps its own '
+                      'look, below.',
+                ),
+                const _BrightnessPicker(),
+                const SizedBox(height: 32),
                 GameTheme(
                   data: current,
                   child: _TablePreview(key: const ValueKey('preview')),
                 ),
-                _heading('Deck', 'Card faces and backs.'),
+                _heading(context, 'Deck', 'Card faces and backs.'),
                 _choices([
                   for (final d in GameThemes.decks)
                     _Choice(
@@ -50,7 +59,11 @@ class AppearanceScreen extends StatelessWidget {
                       ),
                     ),
                 ]),
-                _heading('Table', 'The play surface, seats and buttons.'),
+                _heading(
+                  context,
+                  'Table',
+                  'The play surface, seats and buttons.',
+                ),
                 _choices([
                   for (final t in GameThemes.tables)
                     _Choice(
@@ -72,7 +85,11 @@ class AppearanceScreen extends StatelessWidget {
                       ),
                     ),
                 ]),
-                _heading('Avatars', 'Shown beside each player\'s name.'),
+                _heading(
+                  context,
+                  'Avatars',
+                  'Shown beside each player\'s name.',
+                ),
                 _choices([
                   _Choice(
                     key: const ValueKey('avatars-table'),
@@ -109,20 +126,56 @@ class AppearanceScreen extends StatelessWidget {
     },
   );
 
-  Widget _heading(String title, String note) => Padding(
+  Widget _heading(BuildContext context, String title, String note) => Padding(
     padding: const EdgeInsets.only(top: 32, bottom: 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: display(26)),
         const SizedBox(height: 4),
-        Text(note, style: const TextStyle(color: BrandColors.graphite)),
+        Text(note, style: TextStyle(color: BrandScheme.of(context).graphite)),
       ],
     ),
   );
 
   Widget _choices(List<Widget> tiles) =>
       Wrap(spacing: 20, runSpacing: 20, children: tiles);
+}
+
+/// Match the device, light or dark (#85).
+class _BrightnessPicker extends StatelessWidget {
+  const _BrightnessPicker();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: brightnessSetting,
+    builder: (context, _) => Align(
+      alignment: Alignment.centerLeft,
+      child: SegmentedButton<ThemeMode>(
+        key: const ValueKey('brightness'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(
+            value: ThemeMode.system,
+            icon: Icon(Icons.brightness_auto_outlined),
+            label: Text('Match device'),
+          ),
+          ButtonSegment(
+            value: ThemeMode.light,
+            icon: Icon(Icons.light_mode_outlined),
+            label: Text('Light'),
+          ),
+          ButtonSegment(
+            value: ThemeMode.dark,
+            icon: Icon(Icons.dark_mode_outlined),
+            label: Text('Dark'),
+          ),
+        ],
+        selected: {brightnessSetting.mode},
+        onSelectionChanged: (s) => brightnessSetting.set(s.first),
+      ),
+    ),
+  );
 }
 
 /// One option: a preview on top, its name and a note, and a rule above
@@ -145,66 +198,61 @@ class _Choice extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    selected: selected,
-    button: true,
-    label: title,
-    child: InkWell(
-      onTap: onTap,
-      hoverColor: BrandColors.stone.withValues(alpha: 0.3),
-      child: Container(
-        width: 220,
-        padding: const EdgeInsets.only(top: 10, bottom: 6),
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: selected ? BrandColors.tableRed : BrandColors.ink,
-              width: selected ? 3 : 1,
+  Widget build(BuildContext context) {
+    final b = BrandScheme.of(context);
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: title,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: b.stone.withValues(alpha: 0.3),
+        child: Container(
+          width: 220,
+          padding: const EdgeInsets.only(top: 10, bottom: 6),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: selected ? b.accent : b.ink,
+                width: selected ? 3 : 1,
+              ),
             ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 120, width: 220, child: preview),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: display(
-                      18,
-                      color: selected ? BrandColors.tableRed : BrandColors.ink,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 120, width: 220, child: preview),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: display(18, color: selected ? b.accent : b.ink),
                     ),
                   ),
-                ),
-                if (selected)
-                  const Icon(
-                    Icons.check,
-                    size: 18,
-                    color: BrandColors.tableRed,
-                  ),
-              ],
-            ),
-            if (subtitle.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.35,
-                  color: BrandColors.graphite,
-                ),
+                  if (selected) Icon(Icons.check, size: 18, color: b.accent),
+                ],
               ),
+              if (subtitle.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.35,
+                    color: b.graphite,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A face and a back on the current table.
@@ -316,7 +364,7 @@ class _AvatarSample extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    color: BrandColors.chalk,
+    color: BrandScheme.of(context).chalk,
     alignment: Alignment.center,
     child: style.visible
         ? Wrap(
@@ -333,9 +381,9 @@ class _AvatarSample extends StatelessWidget {
                 style.build(context, player: n, seat: i, size: 30),
             ],
           )
-        : const Text(
+        : Text(
             'Names only',
-            style: TextStyle(color: BrandColors.graphite),
+            style: TextStyle(color: BrandScheme.of(context).graphite),
           ),
   );
 }

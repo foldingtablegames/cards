@@ -197,6 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, box) {
         final pad = box.maxWidth < 600 ? 20.0 : 40.0;
         final big = (box.maxWidth * 0.085).clamp(44.0, 104.0);
+        final b = BrandScheme.of(context);
         return CustomScrollView(
           slivers: [
             SliverPadding(
@@ -211,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const TextSpan(text: 'Pick a '),
                           TextSpan(
                             text: 'game',
-                            style: display(big, color: BrandColors.tableRed),
+                            style: display(big, color: b.accent),
                           ),
                           const TextSpan(text: '.'),
                         ],
@@ -221,14 +222,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 16),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 560),
-                      child: const Text(
+                      child: Text(
                         'Play against the computer, or host a table and '
                         'share its code with friends. No account needed, no '
                         'downloads.',
                         style: TextStyle(
                           fontSize: 17,
                           height: 1.45,
-                          color: BrandColors.graphite,
+                          color: b.graphite,
                         ),
                       ),
                     ),
@@ -354,10 +355,11 @@ class _GameTileState extends State<_GameTile> {
         ? 'Solo'
         : '${game.minPlayers == game.maxPlayers ? game.minPlayers : '${game.minPlayers}–${game.maxPlayers}'} players';
     final rule = _hover && ready ? 3.0 : 1.0;
+    final b = BrandScheme.of(context);
     return InkWell(
       onHover: (h) => setState(() => _hover = h),
       hoverColor: Colors.transparent,
-      highlightColor: BrandColors.stone.withValues(alpha: 0.4),
+      highlightColor: b.stone.withValues(alpha: 0.4),
       onTap: !ready
           ? null
           : () => Navigator.of(context).push(
@@ -374,7 +376,7 @@ class _GameTileState extends State<_GameTile> {
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: _hover && ready ? BrandColors.tableRed : BrandColors.ink,
+              color: _hover && ready ? b.accent : b.ink,
               width: rule,
             ),
           ),
@@ -393,10 +395,10 @@ class _GameTileState extends State<_GameTile> {
                 style: display(
                   26,
                   color: !ready
-                      ? BrandColors.graphite
+                      ? b.graphite
                       : _hover
-                      ? BrandColors.ink
-                      : BrandColors.tableRed,
+                      ? b.ink
+                      : b.accent,
                 ),
               ),
             ),
@@ -406,19 +408,15 @@ class _GameTileState extends State<_GameTile> {
                 game.blurb,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.4,
-                  color: BrandColors.graphite,
-                ),
+                style: TextStyle(fontSize: 14, height: 1.4, color: b.graphite),
               ),
             ),
             Text(
               players,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: BrandColors.ink,
+                color: b.ink,
               ),
             ),
           ],
