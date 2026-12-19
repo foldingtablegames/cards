@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#F1EEE7",
     "theme_color": "#F1EEE7",
-    "description": "Classic card games in your browser. No accounts, no downloads.",
+    "description": "Classic card games in your browser. No account needed, no downloads.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

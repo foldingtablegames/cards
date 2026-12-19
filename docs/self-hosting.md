@@ -63,3 +63,19 @@ docker compose cp cardhouse:/data/cardhouse.json ./cardhouse-backup.json
 
 Games in progress are kept in memory, so restarting the server ends any
 open tables (ratings already earned are saved).
+
+## Optional accounts (passkeys)
+
+Passkeys work out of the box over HTTPS. On a public server, pin the passkey
+domain so passkeys stay valid and other origins are refused:
+
+```sh
+CARDHOUSE_RP_ID=cards.example.com
+```
+
+Recovery emails are off unless you set SMTP and the app's address
+(`CARDHOUSE_APP_URL`, `CARDHOUSE_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`,
+`_FROM`). Back up `DATA_DIR/secret.key` with the data: it keys the email
+hashes. See [accounts.md](https://github.com/foldingtablegames/cards/blob/main/plans/accounts.md) and
+[PRIVACY.md](https://github.com/foldingtablegames/cards/blob/main/PRIVACY.md); if you run a public server, publish your own
+privacy policy.

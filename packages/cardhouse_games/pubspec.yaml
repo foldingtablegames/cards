@@ -9,6 +9,9 @@ environment:
 dependencies:
   cardhouse_core:
     path: ../cardhouse_core
+  # Gin Rummy's rules engine and computer players (packages/gin_rummy).
+  gin_rummy:
+    path: ../gin_rummy
   # Open-source (MIT) Texas Hold'em rules, side pots, hand evaluator and bots.
   card_table_engine: ^0.1.3
 

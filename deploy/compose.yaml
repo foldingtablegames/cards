@@ -18,6 +18,8 @@ services:
       # server behind it on 8081.
       PORT: "8081"
       DATA_DIR: /data
+      # Passkey domain for optional accounts (see docs/accounts.md).
+      CARDHOUSE_RP_ID: ${CARDHOUSE_DOMAIN}
     volumes:
       - cardhouse-data:/data
     expose:

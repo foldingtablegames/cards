@@ -49,6 +49,10 @@ class Room {
   final GameDefinition def;
   final bool rated;
   final BotLevel botLevel;
+
+  /// House rules the host picked, for games that have them. Rated rooms
+  /// always play standard rules.
+  final Map<String, Object?>? options;
   final List<Seat> seats;
   final List<Session> spectators = [];
   Session? host;
@@ -64,6 +68,7 @@ class Room {
     int players, {
     required this.rated,
     required this.botLevel,
+    this.options,
   }) : seats = List.generate(players, (_) => Seat.empty());
 
   bool get started => game != null;
@@ -160,6 +165,8 @@ class Lobby {
         case 'unqueue':
           _unqueue(s);
           s.send({'t': 'unqueued'});
+        case 'invite':
+          _invite(s, m['to'] as String? ?? '');
         default:
           throw _Oops('Unknown message "${m['t']}"');
       }
@@ -208,6 +215,60 @@ class Lobby {
     }
   }
 
+  // ---- Accounts ----
+
+  /// True if a signed-in player called [name] is connected right now.
+  bool isOnline(String name) {
+    final k = Store.key(name);
+    return sessions.any((s) => s.named && Store.key(s.name) == k);
+  }
+
+  /// After a name is deleted, its open connections carry on as guests.
+  void forget(String name) {
+    final k = Store.key(name);
+    for (final s in sessions) {
+      if (s.named && Store.key(s.name) == k) {
+        s.named = false;
+        s.send({
+          't': 'welcome',
+          'clientId': s.clientId,
+          'name': s.name,
+          'named': false,
+        });
+      }
+    }
+  }
+
+  /// Sends a friend the code of the table [s] is at. Account holders only,
+  /// and only between players who added each other as friends.
+  void _invite(Session s, String to) {
+    final room = s.room;
+    if (room == null) throw _Oops('Sit at a table first');
+    final mine = s.named ? store.players[Store.key(s.name)]?.account : null;
+    final them = store.players[Store.key(to)];
+    final theirs = them?.account;
+    if (mine == null ||
+        theirs == null ||
+        !mine.friends.contains(Store.key(to)) ||
+        !theirs.friends.contains(Store.key(s.name))) {
+      throw _Oops('You can invite friends who added you back');
+    }
+    var sent = false;
+    for (final o in sessions) {
+      if (o.named && Store.key(o.name) == Store.key(to)) {
+        o.send({
+          't': 'invite',
+          'from': s.name,
+          'code': room.code,
+          'game': room.def.info.name,
+        });
+        sent = true;
+      }
+    }
+    if (!sent) throw _Oops('$to isn\'t online right now');
+    s.send({'t': 'invited', 'to': them!.name});
+  }
+
   // ---- Rooms ----
 
   GameDefinition _def(String id) =>
@@ -221,13 +282,26 @@ class Lobby {
         '${def.info.name} is for ${def.info.minPlayers} to ${def.info.maxPlayers} players',
       );
     }
+    final isRated = rated || m['rated'] == true;
+    final options = isRated || !def.hasOptions
+        ? null
+        : (m['options'] as Map?)?.cast<String, Object?>();
+    if (options != null) {
+      // Bad house rules fail here, not when the host presses Start.
+      try {
+        def.start(List.filled(players, ''), Random(), options: options);
+      } catch (_) {
+        throw _Oops('Those house rules are not valid');
+      }
+    }
     _leaveRoom(s);
     final room = Room(
       _newCode(),
       def,
       players,
-      rated: rated || m['rated'] == true,
+      rated: isRated,
       botLevel: BotLevel.values.byName((m['botLevel'] as String?) ?? 'normal'),
+      options: options,
     );
     rooms[room.code] = room;
     room.host = s;
@@ -309,9 +383,11 @@ class Lobby {
           ..name = 'Bot ${i + 1}';
       }
     }
-    room.game = room.def.create([
-      for (final x in room.seats) x.name,
-    ], room.random);
+    room.game = room.def.start(
+      [for (final x in room.seats) x.name],
+      room.random,
+      options: room.options,
+    );
     room.lastActivity = DateTime.now();
     _broadcastRoom(room);
     _broadcastViews(room);
@@ -474,6 +550,7 @@ class Lobby {
     'code': room.code,
     'game': room.def.id,
     'rated': room.rated,
+    if (room.options != null) 'options': room.options,
     'started': room.started,
     'finished': room.finished,
     'host': room.host == to,
