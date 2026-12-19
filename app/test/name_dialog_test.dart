@@ -47,4 +47,29 @@ void main() {
     expect(tester.widget<CheckboxListTile>(box).value, isTrue);
     expect(find.text('Claim name and create passkey'), findsOneWidget);
   });
+
+  testWidgets('the dialog stays readable above a phone keyboard (#90)', (
+    tester,
+  ) async {
+    debugPasskeysSupported = true;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app());
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final panel = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(panel.bottom, lessThanOrEqualTo(640 - 280 + 0.5));
+    final field = tester.getRect(find.byType(TextField));
+    expect(field.bottom, lessThanOrEqualTo(640 - 280 + 0.5));
+  });
 }

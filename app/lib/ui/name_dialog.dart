@@ -94,9 +94,8 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final claimed = _passkeyError != null;
-    return AlertDialog(
+    return FormDialog(
       title: Text(claimed ? 'Your name is saved' : 'Choose a username'),
-      scrollable: true,
       content: SizedBox(
         width: 360,
         child: claimed
