@@ -20,18 +20,20 @@ published to the docs site.
 
 Rules pages, the player guide and the developer docs are not duplicated
 here: they live in the
-[website repository](https://github.com/foldingtablegames/website) and are
+[site source](https://github.com/foldingtablegames/.github/tree/main/site) (the `site/` folder of foldingtablegames/.github) and are
 served from [foldingtable.games](https://foldingtable.games).
 
 ## How the site is built
 
 `node build.mjs` renders every markdown file in this folder (except
 `README.md`) into `_site/`, using the same stylesheet, fonts and icons as
-the Folding Table Games website — pass its checkout with `--assets`:
+the Folding Table Games website — pass the `site/src/assets` folder of a
+foldingtablegames/.github checkout with `--assets` (here, one next to this
+repository):
 
 ```sh
-npm ci --prefix ../website          # the builder imports marked from there
-node build.mjs --assets ../website/src/assets
+npm ci --prefix ../../.github/site          # the builder imports marked from there
+node build.mjs --assets ../../.github/site/src/assets --marked ../../.github/site/node_modules
 npx serve _site
 ```
 

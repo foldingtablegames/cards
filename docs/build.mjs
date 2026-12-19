@@ -1,12 +1,13 @@
 // Builds the Folding Table documentation site (docs.foldingtable.cards)
 // into _site/.
 //
-//   node build.mjs --assets <path to the website repo's src/assets>
+//   node build.mjs --assets <path to site/src/assets in foldingtablegames/.github>
 //
 // Pages come from the markdown files in this folder (README.md is this
 // folder's own guide, not a docs page). The theme — stylesheet, fonts,
-// icons — is copied from the Folding Table Games website repository at
-// build time, so the docs always look like the site and the app. The
+// icons — is copied from the Folding Table Games site source (site/ in
+// foldingtablegames/.github) at build time, so the docs always look like
+// the site and the app. The
 // version shown in the footer comes from ../VERSION, which the release
 // workflow tags on every merge to main, so the published docs always
 // describe the current release.
@@ -35,7 +36,7 @@ const config = {
   version: (await readFile(path.join(root, '..', 'VERSION'), 'utf8')).trim(),
 };
 
-// marked comes from the website repository's node_modules (npm ci there
+// marked comes from the site source's node_modules (npm ci there
 // first) so the cards repository carries no lockfile of its own.
 const markedDir = argValue('--marked') || process.env.DOCS_MARKED_DIR;
 const require = createRequire(import.meta.url);
