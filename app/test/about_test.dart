@@ -16,7 +16,16 @@ void main() {
     expect(find.byKey(const ValueKey('appVersion')), findsOneWidget);
     expect(find.text('Development build'), findsWidgets);
     expect(find.byKey(const ValueKey('serverStatus')), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Open-source licenses'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Open-source licenses'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('Source code'), findsOneWidget);
     expect(find.text('Credits'), findsOneWidget);
     expect(find.text('Open-source licenses'), findsOneWidget);

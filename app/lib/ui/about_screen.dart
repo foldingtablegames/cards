@@ -20,9 +20,9 @@ class AboutScreen extends StatefulWidget {
   State<AboutScreen> createState() => _AboutScreenState();
 }
 
-void openAbout(BuildContext context) => Navigator.of(
-  context,
-).push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
+void openAbout(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const AboutScreen()));
 
 class _AboutScreenState extends State<AboutScreen> {
   /// What the server's health check said, or null while it loads.
@@ -103,9 +103,8 @@ class _AboutScreenState extends State<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall?.copyWith(
-      color: BrandColors.graphite,
-    );
+    final small = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: BrandColors.graphite);
     return Scaffold(
       appBar: AppBar(title: const Text('About Folding Table')),
       body: Center(
@@ -175,7 +174,11 @@ class _AboutScreenState extends State<AboutScreen> {
                 'License (GNU GPL v3 or later)',
                 '$_site/license.html',
               ),
-              _link(Icons.lock_outline, 'Privacy policy', '$_site/privacy.html'),
+              _link(
+                Icons.lock_outline,
+                'Privacy policy',
+                '$_site/privacy.html',
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.article_outlined),
