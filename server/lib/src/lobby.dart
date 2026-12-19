@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_games/ftg_games.dart';
 
 import 'ratings.dart';
 import 'store.dart';

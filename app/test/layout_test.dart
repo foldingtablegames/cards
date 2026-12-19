@@ -1,10 +1,10 @@
 import 'dart:math';
 
-import 'package:cardhouse/session/local_session.dart';
-import 'package:cardhouse/ui/table_screen.dart';
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_games/cardhouse_games.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ftg/session/local_session.dart';
+import 'package:ftg/ui/table_screen.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_games/ftg_games.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 /// Seats, the status line, the button row and the hand must not move or

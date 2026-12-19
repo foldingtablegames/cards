@@ -1,8 +1,8 @@
-import 'package:cardhouse_ui/cardhouse_ui.dart';
-import 'package:cardhouse/ui/suit_picker.dart';
-import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ftg/ui/suit_picker.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 List<MoveOption> _moves(List<String> suits) => [

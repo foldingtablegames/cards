@@ -3,7 +3,7 @@
 Two-player Gin Rummy for Folding Table: the rules engine (`lib/engine/`)
 and computer players (`lib/ai/`), in pure Dart.
 
-`packages/cardhouse_games/lib/src/gin_rummy.dart` puts it on the shared
+`packages/ftg_games/lib/src/gin_rummy.dart` puts it on the shared
 `CardGame` interface, so Gin Rummy is played on the same table as every
 other game, locally against the computer or online (hosted tables, quick
 match, ratings and leaderboards). A host's house rules travel as

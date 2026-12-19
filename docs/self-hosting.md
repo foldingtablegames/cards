@@ -22,7 +22,7 @@ a one-click app template and notes on CI deployment.
    ```sh
    git clone https://github.com/foldingtablegames/cards.git
    cd cards/deploy
-   cp .env.example .env   # then set CARDHOUSE_DOMAIN
+   cp .env.example .env   # then set FTG_DOMAIN
    docker compose up -d --build
    ```
 
@@ -49,20 +49,35 @@ The image serves the built web app itself, so the one address is all
 players need — there is no separate static site to host. To point the app
 at a server other than its own origin (for example when developing the app
 locally), build it with
-`--dart-define=CARDHOUSE_SERVER=https://your-server.example.com`; the
+`--dart-define=FTG_SERVER=https://your-server.example.com`; the
 server allows requests from other origins.
 
 ## Data and backups
 
 Usernames, ratings and high scores live in one file,
-`/data/cardhouse.json`, in the `cardhouse-data` volume. Back it up with:
+`/data/ftg.json`, in the `ftg-data` volume. Back it up with:
 
 ```sh
-docker compose cp cardhouse:/data/cardhouse.json ./cardhouse-backup.json
+docker compose cp ftg:/data/ftg.json ./ftg-backup.json
 ```
 
 Games in progress are kept in memory, so restarting the server ends any
 open tables (ratings already earned are saved).
+
+### Upgrading from the `cardhouse` names
+
+Before v0.2.0 the data file was `cardhouse.json`, the Compose service and
+volume were `cardhouse` and `cardhouse-data`, and the settings were
+`CARDHOUSE_*`. On first start the server copies an old `cardhouse.json` to
+`ftg.json` (the old file stays as a backup), and until v0.3.0 it still reads
+`CARDHOUSE_*` settings with a warning. Rename `CARDHOUSE_DOMAIN` to
+`FTG_DOMAIN` in `deploy/.env`. Compose makes a new, empty `ftg-data`
+volume, so copy the old data across once before starting the new service:
+
+```sh
+docker run --rm -v deploy_cardhouse-data:/from -v deploy_ftg-data:/to \
+  mirror.gcr.io/library/debian:stable-slim cp -a /from/. /to/
+```
 
 ## Optional accounts (passkeys)
 
@@ -70,11 +85,11 @@ Passkeys work out of the box over HTTPS. On a public server, pin the passkey
 domain so passkeys stay valid and other origins are refused:
 
 ```sh
-CARDHOUSE_RP_ID=cards.example.com
+FTG_RP_ID=cards.example.com
 ```
 
 Recovery emails are off unless you set SMTP and the app's address
-(`CARDHOUSE_APP_URL`, `CARDHOUSE_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`,
+(`FTG_APP_URL`, `FTG_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`,
 `_FROM`). Back up `DATA_DIR/secret.key` with the data: it keys the email
 hashes. See [accounts.md](https://github.com/foldingtablegames/cards/blob/main/plans/accounts.md) and
 [PRIVACY.md](https://github.com/foldingtablegames/cards/blob/main/PRIVACY.md); if you run a public server, publish your own
