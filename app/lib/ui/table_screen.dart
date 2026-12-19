@@ -437,9 +437,10 @@ class _Metrics {
   double get buttonH => max(40.0, 24 + 18 * text);
   double get buttonsH => buttonH + 8;
 
-  double get backW => compact
-      ? min(seatCardW * 0.7, compactLines * lineH * cardAspect)
-      : seatCardW * 0.7;
+  /// The seat's card back: in a compact seat no taller than two lines of
+  /// text, so it leaves the text room across.
+  double get backW =>
+      compact ? min(seatCardW * 0.7, 2 * lineH * cardAspect) : seatCardW * 0.7;
   double get backH => backW / cardAspect;
 
   /// Cards a seat has played or shown: halfway between the seat's small
@@ -473,7 +474,9 @@ class _Metrics {
   bool get pileBeside => compact && seatPileCards > 0 && seatW >= 150;
 
   /// How wide a seat's pile may be.
-  double get pileRoomW => pileBeside ? (seatW - 16 - 6) / 2 : seatW - 16;
+  /// Beside the text it takes a little under half the seat, so chip counts
+  /// and scores stay readable.
+  double get pileRoomW => pileBeside ? (seatW - 16 - 6) * 0.42 : seatW - 16;
 
   /// A seat: its name, two lines of detail, the last action and its card
   /// back, stacked; or in a compact seat, the back beside the lines of
