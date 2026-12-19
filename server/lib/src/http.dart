@@ -114,6 +114,15 @@ Handler buildHandler(
           },
       ]),
     )
+    // The server's play styles for poker computer players (#96), so the
+    // app's games against the computer use the same ones.
+    ..get('/api/play-styles', (Request _) {
+      final book = lobby.playStyles.book;
+      return _json({
+        'rotation': book.rotation,
+        'styles': [for (final s in book.styles.values) s.toJson()],
+      });
+    })
     ..get(
       '/api/names/<name>',
       (Request _, String name) => _json({

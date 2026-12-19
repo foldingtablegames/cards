@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:card_table_engine/card_table_engine.dart' as cte;
 import 'package:ftg_core/ftg_core.dart';
 
+import 'play_style.dart';
+import 'poker_brain.dart';
+
 /// No-limit Texas Hold'em, played as a sit-and-go: everyone starts with the
 /// same stack, blinds double every [blindLevelHands] hands, and the game
 /// ends when one player has every chip (or after [maxHands]).
@@ -334,46 +337,56 @@ class TexasHoldem extends CardGame {
   }
 }
 
-/// Wraps `card_table_engine`'s Monte Carlo poker bot.
+/// A computer player for Texas Hold'em. Its hand strength comes from
+/// `card_table_engine`'s Monte Carlo evaluator; how it bets comes from its
+/// [PlayStyle] and level (see [PokerBrain]).
 class TexasHoldemBot extends Bot {
   final BotLevel level;
-  final int personality;
-  const TexasHoldemBot([this.level = BotLevel.normal, this.personality = 0]);
+
+  /// This player's style. When null it takes the built-in style for its
+  /// seat, so each computer player at a table plays differently.
+  final PlayStyle? style;
+
+  const TexasHoldemBot([this.level = BotLevel.normal, this.style]);
 
   @override
   String choose(TableView view, Random rng) {
     // Between hands: a computer player is always ready for the next one.
     if (view.moves.any((m) => m.id == 'next')) return 'next';
     final x = view.extra;
-    final brain = cte.PokerBotBrain(
-      difficulty: cte.BotDifficulty.values[level.index],
-      random: rng,
-    );
+    final brain = PokerBrain(level, rng);
+    final board = [
+      for (final c in x['board'] as List)
+        TexasHoldem.toCte(Card.parse(c as String)),
+    ];
+    final opponents = x['opponents'] as int;
     final d = brain.decide(
-      cte.BotSituation(
-        hole: [
-          for (final c in x['hole'] as List)
-            TexasHoldem.toCte(Card.parse(c as String)),
-        ],
-        board: [
-          for (final c in x['board'] as List)
-            TexasHoldem.toCte(Card.parse(c as String)),
-        ],
+      PokerSpot(
+        equity: brain.estimateEquity(
+          [
+            for (final c in x['hole'] as List)
+              TexasHoldem.toCte(Card.parse(c as String)),
+          ],
+          board,
+          opponents,
+        ),
+        boardCards: board.length,
         toCall: x['toCall'] as int,
         pot: x['pot'] as int,
         chips: x['chips'] as int,
-        opponents: x['opponents'] as int,
+        opponents: opponents,
         bigBlind: x['bigBlind'] as int,
       ),
-      cte.BotPersonality.forSeat(personality + view.you),
+      style ?? PlayStyleBook.builtIn.forSeat(view.you),
     );
     final ids = view.moves.map((m) => m.id).toSet();
-    switch (d.kind) {
-      case cte.BotActionKind.fold:
+    switch (d.action) {
+      case PokerAction.fold:
         return ids.contains('fold') ? 'fold' : 'call';
-      case cte.BotActionKind.call:
+      case PokerAction.call:
         return 'call';
-      case cte.BotActionKind.raise:
+      case PokerAction.raise:
+        if (d.allIn && ids.contains('allin')) return 'allin';
         final raises = [
           for (final m in view.moves)
             if (m.id.startsWith('raise:')) int.parse(m.id.substring(6)),
