@@ -153,6 +153,10 @@ jobs:
         with:
           context: .
           push: true
+          # Shown on the About screen and in the corner on rc hosts.
+          build-args: |
+            FTG_BUILD=${{ needs.check.outputs.tag }}
+            FTG_COMMIT=${{ needs.check.outputs.sha }}
           tags: |
             ghcr.io/foldingtablegames/cards:rc
             ghcr.io/foldingtablegames/cards:${{ needs.check.outputs.tag }}
