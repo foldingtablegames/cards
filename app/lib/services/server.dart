@@ -1,10 +1,14 @@
 /// Where the Folding Table server lives.
 ///
-/// Set at build time with `--dart-define=CARDHOUSE_SERVER=https://example.com`.
+/// Set at build time with `--dart-define=FTG_SERVER=https://example.com`.
 /// When unset, the web build talks to the server it was loaded from, and
-/// other builds use localhost for development.
+/// other builds use localhost for development. The old name,
+/// `CARDHOUSE_SERVER`, still works until v0.3.0.
 class ServerConfig {
-  static const _configured = String.fromEnvironment('CARDHOUSE_SERVER');
+  static const _configured = String.fromEnvironment(
+    'FTG_SERVER',
+    defaultValue: String.fromEnvironment('CARDHOUSE_SERVER'),
+  );
 
   static Uri get http {
     if (_configured.isNotEmpty) return Uri.parse(_configured);

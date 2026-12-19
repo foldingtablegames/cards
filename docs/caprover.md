@@ -50,10 +50,14 @@ lines), then **Save & Update**:
 
 | Variable | Example | When |
 | --- | --- | --- |
-| `CARDHOUSE_RP_ID` | `foldingtable.cards` | Before optional accounts go live. Passkeys are tied to this domain for good. |
-| `CARDHOUSE_APP_URL` | `https://foldingtable.cards` | Only with SMTP, for emailed sign-in links. |
-| `CARDHOUSE_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM` | | Optional recovery emails; off unless host and app URL are set. |
-| `CARDHOUSE_SECRET` | | Optional. Without it a key is made once in `/data/secret.key`; back that file up. |
+| `FTG_RP_ID` | `foldingtable.cards` | Before optional accounts go live. Passkeys are tied to this domain for good. |
+| `FTG_APP_URL` | `https://foldingtable.cards` | Only with SMTP, for emailed sign-in links. |
+| `FTG_SMTP_HOST`, `_PORT`, `_USER`, `_PASS`, `_FROM` | | Optional recovery emails; off unless host and app URL are set. |
+| `FTG_SECRET` | | Optional. Without it a key is made once in `/data/secret.key`; back that file up. |
+
+These were named `CARDHOUSE_*` before v0.2.0. Until v0.3.0 the server still
+reads an old name when the `FTG_*` one is unset, and logs a warning asking
+you to rename it.
 
 Deploys from the GitHub Actions workflow only swap the image, so they keep
 these settings. See [accounts.md](https://github.com/foldingtablegames/cards/blob/main/plans/accounts.md).

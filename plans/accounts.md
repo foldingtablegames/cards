@@ -99,10 +99,10 @@ address.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `CARDHOUSE_RP_ID` | domain of the page | Passkey domain. **Set it** (e.g. `foldingtable.cards`) on a public server: passkeys are tied to it for good, and a fixed value refuses other origins. |
-| `CARDHOUSE_APP_URL` | none | Web app address for emailed links. Email stays off without it, so a forged `Origin` can't redirect a link. |
-| `CARDHOUSE_SECRET` | random, in `DATA_DIR/secret.key` | Key for email hashes. Back it up with the data: lose it and saved emails stop matching. |
-| `CARDHOUSE_SMTP_HOST`, `_PORT` (587), `_USER`, `_PASS`, `_FROM` | none | SMTP for recovery emails. Port 465 uses TLS from the start. |
+| `FTG_RP_ID` | domain of the page | Passkey domain. **Set it** (e.g. `foldingtable.cards`) on a public server: passkeys are tied to it for good, and a fixed value refuses other origins. |
+| `FTG_APP_URL` | none | Web app address for emailed links. Email stays off without it, so a forged `Origin` can't redirect a link. |
+| `FTG_SECRET` | random, in `DATA_DIR/secret.key` | Key for email hashes. Back it up with the data: lose it and saved emails stop matching. |
+| `FTG_SMTP_HOST`, `_PORT` (587), `_USER`, `_PASS`, `_FROM` | none | SMTP for recovery emails. Port 465 uses TLS from the start. |
 
 Passkeys need HTTPS (or `localhost`). They are bound to the domain, so
 moving the app to a new domain means players add a new passkey there (their

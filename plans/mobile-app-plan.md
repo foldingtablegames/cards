@@ -16,7 +16,7 @@ These are hard or impossible to change after the first store upload.
 
 | Decision | Recommendation | Why |
 | --- | --- | --- |
-| App id / bundle id | `com.foldingtablegames.cards` (both stores) | Today's `io.github.silverxnoise.cardhouse` ties the app to the old repo forever. Store ids can never change. |
+| App id / bundle id | `com.foldingtablegames.cards` (both stores) | Today's `com.foldingtablegames.cards` ties the app to the old repo forever. Store ids can never change. |
 | Domain | Use the owned `foldingtable.games` / `foldingtable.cards` (no purchase needed) | Needed for invite links that open the app (Universal Links / App Links), passkeys, the privacy policy URL and a stable server address. |
 | Store publisher name | "Folding Table Games" | Needs a D-U-N-S number for an Apple organisation account; an individual account shows Steve's legal name instead. |
 | Poker in the store build | Ship it, accept the higher age rating | Texas Hold'em is "simulated gambling": Apple puts that at its top age tier and Google's IARC questionnaire flags it. Alternative: leave Hold'em out of mobile builds and keep everything else at a family rating. |
@@ -40,12 +40,12 @@ These are hard or impossible to change after the first store upload.
 
 - [ ] Register the domain; point `api.` at the room server and serve the
       website and `/.well-known/` files from it.
-- [ ] Change the application id / bundle id and Android `namespace`.
+- [x] Change the application id / bundle id and Android `namespace` (`com.foldingtablegames.cards`, v0.2.0).
 - [ ] Enroll in Apple Developer Program and Google Play Console.
 - [ ] Decide poker and the license exception (table above).
 - [ ] Build flavors: `play`, `appstore`, `fdroid` (Dart defines + Gradle
       product flavors) so store-only code stays out of the F-Droid build.
-- [ ] Production server URL baked in with `--dart-define=CARDHOUSE_SERVER`
+- [ ] Production server URL baked in with `--dart-define=FTG_SERVER`
       per flavor; a hidden "server" setting for testers.
 
 ## Phase 1: make it a good phone app (2 to 4 weeks)

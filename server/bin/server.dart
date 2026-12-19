@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'dart:math';
 
-import 'package:cardhouse_server/cardhouse_server.dart';
+import 'package:ftg_server/ftg_server.dart';
 import 'package:mailer/mailer.dart';
 import 'package:mailer/smtp_server.dart';
 import 'package:shelf/shelf_io.dart' as io;
@@ -15,31 +15,35 @@ import 'package:shelf/shelf_io.dart' as io;
 ///   WEB_ROOT  optional folder with the built web app to serve as well
 ///
 /// Optional accounts (all optional, see plans/accounts.md):
-///   CARDHOUSE_RP_ID    passkey domain, e.g. foldingtable.cards (default: the
+///   FTG_RP_ID    passkey domain, e.g. foldingtable.cards (default: the
 ///                      domain of the page that asks)
-///   CARDHOUSE_APP_URL  address of the web app, used in emailed sign-in links
-///   CARDHOUSE_SECRET   secret for hashing recovery emails (default: a random
+///   FTG_APP_URL  address of the web app, used in emailed sign-in links
+///   FTG_SECRET   secret for hashing recovery emails (default: a random
 ///                      one kept in DATA_DIR/secret.key)
-///   CARDHOUSE_SMTP_HOST, CARDHOUSE_SMTP_PORT (587), CARDHOUSE_SMTP_USER,
-///   CARDHOUSE_SMTP_PASS, CARDHOUSE_SMTP_FROM (sender address)
+///   FTG_SMTP_HOST, FTG_SMTP_PORT (587), FTG_SMTP_USER,
+///   FTG_SMTP_PASS, FTG_SMTP_FROM (sender address)
 ///                      SMTP for recovery emails; email sign-in is off
-///                      unless CARDHOUSE_SMTP_HOST and CARDHOUSE_APP_URL are set
+///                      unless FTG_SMTP_HOST and FTG_APP_URL are set
+///
+/// Until v0.3.0 the old CARDHOUSE_* names still work when the FTG_* name is
+/// unset (with a warning), and an old DATA_DIR/cardhouse.json is copied to
+/// DATA_DIR/ftg.json on first start. See [legacyEnvironment].
 Future<void> main() async {
-  final env = Platform.environment;
+  final env = legacyEnvironment(Platform.environment, warn: stderr.writeln);
   final port = int.tryParse(env['PORT'] ?? '') ?? 8080;
   final dataDir = env['DATA_DIR'] ?? 'data';
   final store = Store(
-    file: File('$dataDir/cardhouse.json'),
-    secret: _secret(dataDir, env['CARDHOUSE_SECRET']),
+    file: legacyDataFile(dataDir, log: stdout.writeln),
+    secret: _secret(dataDir, env['FTG_SECRET']),
   );
   final lobby = Lobby(store);
-  final appUrl = env['CARDHOUSE_APP_URL'];
+  final appUrl = env['FTG_APP_URL'];
   final server = await io.serve(
     buildHandler(
       lobby,
       webRoot: env['WEB_ROOT'],
       accounts: AccountConfig(
-        rpId: env['CARDHOUSE_RP_ID'],
+        rpId: env['FTG_RP_ID'],
         appUrl: appUrl == null || appUrl.isEmpty ? null : Uri.parse(appUrl),
         sendMail: _mailer(env),
       ),
@@ -76,18 +80,18 @@ List<int> _secret(String dataDir, String? fromEnv) {
 }
 
 SendMail? _mailer(Map<String, String> env) {
-  final host = env['CARDHOUSE_SMTP_HOST'];
+  final host = env['FTG_SMTP_HOST'];
   if (host == null || host.isEmpty) return null;
-  final port = int.tryParse(env['CARDHOUSE_SMTP_PORT'] ?? '') ?? 587;
+  final port = int.tryParse(env['FTG_SMTP_PORT'] ?? '') ?? 587;
   final smtp = SmtpServer(
     host,
     port: port,
     ssl: port == 465,
-    username: env['CARDHOUSE_SMTP_USER'],
-    password: env['CARDHOUSE_SMTP_PASS'],
+    username: env['FTG_SMTP_USER'],
+    password: env['FTG_SMTP_PASS'],
   );
   final from = Address(
-    env['CARDHOUSE_SMTP_FROM'] ?? 'no-reply@$host',
+    env['FTG_SMTP_FROM'] ?? 'no-reply@$host',
     'Folding Table',
   );
   return (to, subject, body) async {

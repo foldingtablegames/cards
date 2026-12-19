@@ -14,8 +14,9 @@ add an optional passkey account to keep that name on every device. Account
 details are never shared with or sold to anyone: see [PRIVACY.md](PRIVACY.md).
 
 The app is called **Folding Table**. Package names, environment variables
-and Docker service names still use `cardhouse`, so existing servers and
-builds keep working.
+and Docker service names use `ftg`. Until v0.3.0 the server still reads the
+old `CARDHOUSE_*` variables and data file, and the app moves players' saved
+`cardhouse.*` settings to `ftg.*`, so servers and players carry over.
 
 Documentation lives at **[docs.foldingtable.cards](https://docs.foldingtable.cards)**
 — what the game is, self-hosting and CapRover deployment. Rules, the player
@@ -48,16 +49,16 @@ guide and the developer docs are at [foldingtable.games](https://foldingtable.ga
 ## How it fits together
 
 ```
-packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
-packages/cardhouse_games/  Rules engines + computer players for each game
-packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
-packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
+packages/ftg_core/   Shared deck, CardGame interface, TableView, bots
+packages/ftg_games/  Rules engines + computer players for each game
+packages/ftg_ui/     Theme system (decks, tables, avatars) + card widgets
+packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by ftg_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 ```
 
 **One interface for every game.** Each game implements `CardGame`
-(`packages/cardhouse_core/lib/src/game.dart`): who is to act, the legal
+(`packages/ftg_core/lib/src/game.dart`): who is to act, the legal
 moves as string ids, `play(seat, moveId)`, and a `TableView` of what one
 seat may see. Because of that, the same engine runs on your device against
 computer players and on the server for online tables, and one table screen
@@ -66,11 +67,11 @@ can't peek at hidden cards.
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen
+(`packages/ftg_ui/lib/cards.dart`), drawn in the player's chosen
 theme.
 
 **Themes.** Card faces, card backs, the table and player avatars are
-themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
+themeable (`packages/ftg_ui/`, shared by every game's screens). The
 default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
@@ -117,8 +118,8 @@ git clone https://github.com/foldingtablegames/cards.git
 
 ```sh
 # Engines and server
-(cd packages/cardhouse_games && dart test)
-(cd packages/cardhouse_ui && flutter test)
+(cd packages/ftg_games && dart test)
+(cd packages/ftg_ui && flutter test)
 (cd packages/gin_rummy && dart test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
@@ -163,7 +164,7 @@ lives in [`VERSION`](VERSION). The full rules are in
 
 ## Adding a game
 
-1. Write the rules in `packages/cardhouse_games/lib/src/<game>.dart` as a
+1. Write the rules in `packages/ftg_games/lib/src/<game>.dart` as a
    `CardGame`, plus a `Bot`. Expose moves through `MoveOption`s tied to a
    card in hand, a pile, or a button.
 2. Register it in `registry.dart` and set its catalog entry to `playable`.

@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_ui/cardhouse_ui.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
