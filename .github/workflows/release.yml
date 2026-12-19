@@ -59,6 +59,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VER: ${{ steps.version.outputs.ver }}
         run: |
+          # An annotated tag needs a committer identity on the runner.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VER" -m "Folding Table v$VER" "$GITHUB_SHA"
           git push origin "v$VER"
           # Notes run from the previous final release, not the last rc.
@@ -94,8 +97,7 @@ jobs:
           echo "$NEXT" > VERSION
           sed -i "s/^version: .*/version: $NEXT+1/" app/pubspec.yaml
           git add VERSION app/pubspec.yaml
-          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-            commit -m "chore(release): start v$NEXT"
+          git commit -m "chore(release): start v$NEXT"
           if git push origin "HEAD:refs/heads/$BRANCH"; then
             echo "Opened $BRANCH with VERSION $NEXT"
           elif git push origin "$GITHUB_SHA:refs/heads/$BRANCH"; then
