@@ -24,6 +24,12 @@ Widget _form() => FormDialog(
   actions: [TextButton(onPressed: () {}, child: const Text('Save'))],
 );
 
+/// The dialog's visible panel (the AlertDialog widget itself spans the
+/// whole screen, padding included).
+final _panel = find
+    .descendant(of: find.byType(AlertDialog), matching: find.byType(Material))
+    .first;
+
 /// Opens the form the way the app does, with showDialog.
 Future<void> _open(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -57,7 +63,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull, reason: 'nothing overflows');
-        final dialog = tester.getRect(find.byType(AlertDialog));
+        final dialog = tester.getRect(_panel);
         expect(dialog.bottom, lessThanOrEqualTo(h - keyboard + 0.5));
         // Pinned near the top while the keyboard is up.
         expect(dialog.top, lessThan(40));
@@ -75,7 +81,7 @@ void main() {
     addTearDown(tester.view.reset);
     await _open(tester);
     await tester.pumpAndSettle();
-    final dialog = tester.getRect(find.byType(AlertDialog));
+    final dialog = tester.getRect(_panel);
     expect((dialog.center.dy - 450).abs(), lessThan(2));
   });
 }
