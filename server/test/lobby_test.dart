@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_games/cardhouse_games.dart';
-import 'package:cardhouse_server/cardhouse_server.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_games/ftg_games.dart';
+import 'package:ftg_server/ftg_server.dart';
 import 'package:test/test.dart';
 
 class FakeClient implements Client {

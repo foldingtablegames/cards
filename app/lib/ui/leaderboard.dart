@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart' hide Card;
 

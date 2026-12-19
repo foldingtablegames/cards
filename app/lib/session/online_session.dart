@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../services/profile.dart';

@@ -1,4 +1,4 @@
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -147,8 +147,8 @@ class _HomeScreenState extends State<HomeScreen> {
             applicationLegalese:
                 'Free software under the GNU GPL v3 or later.\n\n'
                 '$privacyPromise\n'
-                'Privacy policy: foldingtablegames.github.io/privacy.html\n\n'
-                'Rules and docs: foldingtablegames.github.io\n'
+                'Privacy policy: foldingtable.games/privacy.html\n\n'
+                'Rules: foldingtable.games  Docs: docs.foldingtable.cards\n'
                 'Source code: github.com/foldingtablegames/cards\n\n'
                 'Built with Flutter, Dart and many open-source packages. '
                 'See CREDITS.md in the repository, or View licenses below. '

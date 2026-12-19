@@ -18,7 +18,7 @@ services:
         # front of the game server, and both can't bind the same port.
         environment:
             DATA_DIR: /data
-            CARDHOUSE_RP_ID: '$$cap_rp_id'
+            FTG_RP_ID: '$$cap_rp_id'
         volumes:
             - '$$cap_appname-data:/data'
         caproverExtra:
@@ -51,4 +51,4 @@ caproverOneClickApp:
     displayName: Folding Table
     isOfficial: true
     description: Folding Table Cards - a growing collection of card games (Gin Rummy, Cribbage, Canasta, solitaire and more) with online rooms, ratings and bots.
-    documentation: 'https://foldingtablegames.github.io/'
+    documentation: 'https://docs.foldingtable.cards/'

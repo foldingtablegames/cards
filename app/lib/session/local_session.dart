@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 
 import 'dart:convert';
 
-import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:ftg_games/ftg_games.dart';
 import 'package:http/http.dart' as http;
 
 import '../services/profile.dart';

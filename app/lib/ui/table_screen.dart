@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_ui/cardhouse_ui.dart';
 import 'package:flutter/gestures.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
@@ -264,26 +264,40 @@ class _Metrics {
   final double seatCardW;
   final int seatPileCards;
 
+  /// Rows of opponents: seats wrap onto more rows on a narrow screen.
+  final int seatRows;
+
   /// How much the system text size enlarges text (1 at the default size).
   final double text;
 
   _Metrics(BoxConstraints box, int opponents, this.seatPileCards, this.text)
-    : cardW = min(
+    : seatRows = _rows(box.maxWidth, opponents),
+      cardW = min(
         min(90.0, max(44.0, box.maxWidth / 11)),
         // Short screens (a phone on its side) get smaller cards so the
         // hand still fits under the seats.
         max(40.0, box.maxHeight * 0.15),
       ),
-      seatW = opponents == 0
-          ? 150
-          : ((box.maxWidth - 16 - 8 * (opponents - 1)) / opponents).clamp(
-              104.0,
-              170.0,
-            ),
+      seatW = _seatW(box.maxWidth, opponents),
       seatCardW = min(
         min(48.0, max(30.0, box.maxWidth / 22)),
         max(26.0, box.maxHeight * 0.1),
       );
+
+  static double _seatW(double width, int opponents) => opponents == 0
+      ? 150
+      : ((width - 16 - 8 * (opponents - 1)) / opponents).clamp(104.0, 170.0);
+
+  /// How many rows the seats take: they sit 8 apart in the width left
+  /// after 8 px of padding on each side.
+  static int _rows(double width, int opponents) {
+    if (opponents <= 1) return 1;
+    final perRow = max(
+      1,
+      ((width - 8) / (_seatW(width, opponents) + 8) + 1e-6).floor(),
+    );
+    return (opponents / perRow).ceil();
+  }
 
   /// A seat's name line (14 px bold).
   double get nameH => 20 * text;
@@ -303,8 +317,24 @@ class _Metrics {
 
   double get backW => seatCardW * 0.7;
   double get backH => backW / cardAspect;
+
+  /// Cards a seat has played or shown: halfway between the seat's small
+  /// cards and the full-size cards in the middle of the table, so they are
+  /// easy to read, but never wider than fits across the seat. Two shown
+  /// cards sit side by side (Hold'em); more fan out (Cribbage, Go Fish).
+  double get seatPileCardW {
+    final room = seatW - 16;
+    final n = seatPileCards;
+    final fits = n <= 1
+        ? room
+        : n == 2
+        ? (room - 4) / 2
+        : room / (1 + 0.35 * (n - 1));
+    return max(seatCardW, min((seatCardW + cardW) / 2, fits));
+  }
+
   double get pileH =>
-      seatPileCards == 0 ? 0 : seatCardW / cardAspect + lineH + 4;
+      seatPileCards == 0 ? 0 : seatPileCardW / cardAspect + lineH + 4;
   double get seatH =>
       16 +
       nameH +
@@ -318,7 +348,7 @@ class _Metrics {
 
   /// Everything but the middle of the table.
   double get fixedH =>
-      seatH + 16 + statusH + buttonsH + meH + handH + 8 + pileH;
+      seatRows * (seatH + 8) + 8 + statusH + buttonsH + meH + handH + 8 + pileH;
 
   /// The least the middle of the table needs: one row of piles.
   double get middleMinH => cardW / cardAspect + lineH + 8;
@@ -706,7 +736,7 @@ class _Table extends StatelessWidget {
   /// A seat's own pile, shrunk to fit the room every seat keeps for it.
   Widget _seatPile(BuildContext context, PileView? p, _Metrics m) {
     final boxW = m.seatW - 16;
-    final cardH = m.seatCardW / cardAspect;
+    final cardH = m.seatPileCardW / cardAspect;
     return SizedBox(
       width: boxW,
       height: m.pileH,
@@ -722,8 +752,8 @@ class _Table extends StatelessWidget {
                     child: _cards(
                       context,
                       p,
-                      m.seatCardW,
-                      max(pileWidth(p, m.seatCardW), m.seatCardW),
+                      m.seatPileCardW,
+                      max(pileWidth(p, m.seatPileCardW), m.seatPileCardW),
                     ),
                   ),
                 ),

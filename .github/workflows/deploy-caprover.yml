@@ -5,7 +5,9 @@
 # Both branches deploy the same CapRover app:
 #   dev-server -> app `foldingtable` (rolling tag `dev`)
 #   server     -> app `foldingtable` (rolling tag `prod`)
-# at https://foldingtable.dev.nativeit.net.
+# at https://foldingtable.cards. The old foldingtable.dev.nativeit.net
+# address is 308-redirected to it by the container's Caddy (see
+# deploy/Caddyfile.container).
 #
 # Requires one repository secret (app deployment token: Deployment tab ->
 # "Enable App Token"):
@@ -67,7 +69,7 @@ jobs:
       # Both branches deploy the same app: `server` is the release line
       # (rolling tag `prod`), `dev-server` the test line (tag `dev`).
       APP: foldingtable
-      HOST: foldingtable.dev.nativeit.net
+      HOST: foldingtable.cards
       HAS_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN != '' }}
       APP_TOKEN: ${{ secrets.CAPROVER_APP_TOKEN }}
       IMAGE: ${{ needs.build.outputs.image }}
