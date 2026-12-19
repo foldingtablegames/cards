@@ -8,17 +8,23 @@ import 'package:material_ui/material_ui.dart' hide Card;
 /// Phones draw the app under the status bar, the gesture or button bar and,
 /// on their side, the camera cutout (Android 15 makes this the rule). The
 /// table's seats, hand and buttons must stay clear of all of them.
+///
+/// On a phone on its side the table is taller than the screen and scrolls
+/// (issue #72), so there only the sides are checked: nothing may sit under
+/// the camera cutout.
 void main() {
   const phones = {
     // Status bar on top, three-button navigation bar at the bottom.
     'phone, portrait': (
       size: Size(412, 915),
       padding: FakeViewPadding(top: 24, bottom: 48),
+      vertical: true,
     ),
     // On its side: camera cutout on the left, gesture bar at the bottom.
     'phone, landscape': (
       size: Size(915, 412),
       padding: FakeViewPadding(left: 32, top: 24, bottom: 24),
+      vertical: false,
     ),
   };
   for (final def in gameRegistry.values) {
@@ -71,10 +77,16 @@ void main() {
           if (found.evaluate().isEmpty) continue;
           final r = tester.getRect(found);
           checked++;
-          // A row wider than the screen scrolls sideways; check only that
-          // it stays between the top and bottom bars.
-          expect(r.top, greaterThanOrEqualTo(safe.top - 0.5), reason: '$k');
-          expect(r.bottom, lessThanOrEqualTo(safe.bottom + 0.5), reason: '$k');
+          if (e.value.vertical) {
+            expect(r.top, greaterThanOrEqualTo(safe.top - 0.5), reason: '$k');
+            expect(
+              r.bottom,
+              lessThanOrEqualTo(safe.bottom + 0.5),
+              reason: '$k',
+            );
+          }
+          // A row wider than the screen scrolls sideways, so only rows that
+          // fit are checked against the sides.
           if (r.width <= safe.width) {
             expect(r.left, greaterThanOrEqualTo(safe.left - 0.5), reason: '$k');
             expect(r.right, lessThanOrEqualTo(safe.right + 0.5), reason: '$k');

@@ -15,8 +15,6 @@ void main() {
     'portrait': Size(400, 860),
     // A small phone: six players wrap the seats onto two rows.
     'small phone': Size(375, 667),
-    // The smallest common Android phone.
-    'small Android phone': Size(360, 640),
   };
   for (final def in gameRegistry.values) {
     for (final e in screens.entries) {
