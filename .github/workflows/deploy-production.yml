@@ -115,6 +115,9 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            FTG_BUILD=${{ inputs.tag }}
+            FTG_COMMIT=${{ steps.rel.outputs.sha }}
           tags: |
             ${{ env.REPO_IMAGE }}:${{ inputs.tag }}
             ${{ env.REPO_IMAGE }}:prod

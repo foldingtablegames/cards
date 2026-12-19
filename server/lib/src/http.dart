@@ -11,6 +11,11 @@ import 'accounts.dart';
 import 'lobby.dart';
 import 'store.dart';
 
+/// The version this server was built from, for `/api/health` and the app's
+/// About screen (#83): `-DFTG_VERSION=0.2.1 -DFTG_BUILD=v0.2.1-rc2`.
+const serverVersion = String.fromEnvironment('FTG_VERSION');
+const serverBuild = String.fromEnvironment('FTG_BUILD');
+
 class _SocketClient implements Client {
   final WebSocketChannel ws;
   _SocketClient(this.ws);
@@ -88,7 +93,13 @@ Handler buildHandler(
   final api = Accounts(store, lobby, config: accounts).routes()
     ..get(
       '/api/health',
-      (Request _) => _json({'ok': true, 'rooms': lobby.rooms.length}),
+      (Request _) => _json({
+        'ok': true,
+        'rooms': lobby.rooms.length,
+        // Set when the release image is built (see the Dockerfile).
+        if (serverVersion.isNotEmpty) 'version': serverVersion,
+        if (serverBuild.isNotEmpty) 'build': serverBuild,
+      }),
     )
     ..get(
       '/api/games',
