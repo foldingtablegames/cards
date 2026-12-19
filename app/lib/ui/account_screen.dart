@@ -6,6 +6,7 @@ import '../services/account_api.dart';
 import '../services/passkeys.dart';
 import '../services/profile.dart';
 import 'brand.dart';
+import 'form_dialog.dart';
 import 'link_device.dart';
 import 'name_dialog.dart';
 import 'privacy.dart';
@@ -98,7 +99,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final ctl = TextEditingController();
     final email = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => FormDialog(
         title: const Text('Add a recovery email'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

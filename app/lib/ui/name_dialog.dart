@@ -5,6 +5,7 @@ import '../services/account_api.dart';
 import '../services/passkeys.dart';
 import '../services/profile.dart';
 import 'account_screen.dart';
+import 'form_dialog.dart';
 import 'link_device.dart';
 import 'privacy.dart';
 
@@ -274,7 +275,7 @@ class _RecoveryDialogState extends State<_RecoveryDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => FormDialog(
     title: const Text('Use a recovery code'),
     content: Column(
       mainAxisSize: MainAxisSize.min,
@@ -330,7 +331,7 @@ class _EmailDialogState extends State<_EmailDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => FormDialog(
     title: const Text('Email a sign-in link'),
     content: _sent
         ? const Text(
