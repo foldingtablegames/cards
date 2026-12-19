@@ -1,0 +1,196 @@
+# Deploy release candidates to https://rc.foldingtable.cards.
+#
+# A tag vX.Y.Z-rcN (N is one digit, 0-9) on a commit of the branch
+# staging/vX.Y.Z builds the image on GitHub's runners and hands it to the
+# CapRover app behind rc.foldingtable.cards. rc0 is the first staging
+# build; rc1-rc9 are beta builds. The whole flow: https://foldingtable.games/developers/releases.html
+#
+# Batching: every run shares one concurrency group with cancel-in-progress,
+# and waits SETTLE_SECONDS before it builds. A newer tag cancels an older
+# run that is still waiting or building, so tags pushed back-to-back cost
+# one build and one deploy. A run whose tag is no longer the newest
+# candidate of its version (a late re-run, say) stops without deploying.
+#
+# Pushing to a staging branch deploys nothing by itself: only rc tags do.
+#
+# Setup, in Settings -> Environments -> staging:
+#   secret   CAPROVER_DEPLOY_TOKEN  app token of the rc app
+#                                   (CapRover: the app -> Deployment ->
+#                                   Enable App Token)
+#   variable CAPROVER_APP           the rc app's name in CapRover
+#   variable CAPROVER_URL           optional; the CapRover dashboard URL,
+#                                   default https://captain.dev.nativeit.net
+# The run fails if the token or app name is missing, so the staging
+# environment never records a deployment that did not happen.
+name: Deploy release candidate
+
+on:
+  push:
+    tags: ['v*.*.*-rc[0-9]']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release candidate tag to deploy again (e.g. v0.2.0-rc1)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-rc
+  cancel-in-progress: true
+
+env:
+  RC_HOST: rc.foldingtable.cards
+  SETTLE_SECONDS: 120
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      sha: ${{ steps.tag.outputs.sha }}
+      newest: ${{ steps.tag.outputs.newest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Check the tag, its staging branch and VERSION
+        id: tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-rc([0-9])$ ]]; then
+            echo "::error::$TAG is not a release candidate tag (vX.Y.Z-rcN, N = 0-9)"
+            exit 1
+          fi
+          VER="${BASH_REMATCH[1]}"
+          SHA=$(git rev-list -n 1 "refs/tags/$TAG")
+          BRANCH="staging/v$VER"
+
+          if git rev-parse -q --verify "refs/tags/v$VER" > /dev/null; then
+            echo "::error::v$VER is already released; tag fixes as candidates of the next version"
+            exit 1
+          fi
+          if ! git rev-parse -q --verify "refs/remotes/origin/$BRANCH" > /dev/null; then
+            echo "::error::There is no branch $BRANCH for $TAG"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" "origin/$BRANCH"; then
+            echo "::error::$TAG is not on $BRANCH; tag a commit of that branch"
+            exit 1
+          fi
+          FILE_VER=$(git show "$SHA:VERSION" | tr -d ' \n\r')
+          if [ "$FILE_VER" != "$VER" ]; then
+            echo "::error::VERSION at $TAG says $FILE_VER, not $VER; bump VERSION on $BRANCH and tag again"
+            exit 1
+          fi
+
+          NEWEST=$(git tag -l "v$VER-rc[0-9]" | sort -V | tail -n 1)
+          if [ "$NEWEST" = "$TAG" ]; then newest=true; else newest=false; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          if [ "$newest" = false ]; then
+            echo "::notice::$NEWEST is newer than $TAG, so $TAG is not deployed"
+          fi
+
+      - name: Wait for back-to-back tags
+        # A newer tag pushed during this wait cancels this run.
+        if: steps.tag.outputs.newest == 'true' && github.event_name == 'push'
+        run: sleep "$SETTLE_SECONDS"
+
+  build:
+    needs: check
+    if: needs.check.outputs.newest == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ghcr.io/foldingtablegames/cards:${{ needs.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+
+      - uses: docker/setup-buildx-action@v3
+        with:
+          # Same reason as deploy-caprover.yml: the docker-container driver
+          # pulls from Docker Hub, which rate-limits runners (429).
+          driver: docker
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/foldingtablegames/cards:rc
+            ghcr.io/foldingtablegames/cards:${{ needs.check.outputs.tag }}
+            ghcr.io/foldingtablegames/cards:sha-${{ needs.check.outputs.sha }}
+
+  deploy:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://rc.foldingtable.cards
+    env:
+      APP: ${{ vars.CAPROVER_APP }}
+      CAPTAIN: ${{ vars.CAPROVER_URL || 'https://captain.dev.nativeit.net' }}
+      APP_TOKEN: ${{ secrets.CAPROVER_DEPLOY_TOKEN }}
+      IMAGE: ${{ needs.build.outputs.image }}
+      SHA: ${{ needs.check.outputs.sha }}
+      TAG: ${{ needs.check.outputs.tag }}
+    steps:
+      - name: Check the staging setup
+        run: |
+          missing=""
+          [ -n "$APP_TOKEN" ] || missing="$missing secret CAPROVER_DEPLOY_TOKEN,"
+          [ -n "$APP" ] || missing="$missing variable CAPROVER_APP,"
+          if [ -n "$missing" ]; then
+            echo "::error::The staging environment is missing:${missing%,}. Nothing was deployed; set them (see the header of this workflow) and re-run."
+            exit 1
+          fi
+
+      - name: Deploy to CapRover
+        # The same call caprover/deploy-from-github makes, with curl (see
+        # deploy-caprover.yml for why).
+        run: |
+          payload=$(jq -n \
+            --arg image "$IMAGE" \
+            --arg hash "$SHA" \
+            '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
+          curl -fsS -X POST \
+            "${CAPTAIN%/}/api/user/apps/appData/$APP?detached=1" \
+            -H "x-captain-app-token: $APP_TOKEN" \
+            -H "x-namespace: captain" \
+            -H "content-type: application/json" \
+            -d "$payload"
+          echo "Deploy of $TAG ($IMAGE) to app '$APP' accepted"
+
+      - name: Health check
+        # The image is about 1 GB, so CapRover's pull and restart take a
+        # while: poll for up to 6 minutes before failing.
+        run: |
+          for i in $(seq 1 24); do
+            sleep 15
+            if curl -fsS "https://$RC_HOST/api/health" | grep -q '"ok":true'; then
+              echo "$TAG is healthy at https://$RC_HOST"
+              exit 0
+            fi
+          done
+          echo "::error::Health check at https://$RC_HOST did not pass after deploying $TAG"
+          exit 1

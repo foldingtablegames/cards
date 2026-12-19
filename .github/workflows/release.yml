@@ -1,8 +1,11 @@
-# Semantic releases: every merge to `main` gets the version in VERSION
-# tagged as vX.Y.Z, released on GitHub, and then bumped (patch) so the next
-# merge is versioned too. The bump commit is skipped by all CI workflows.
+# Final releases: a release candidate from staging/vX.Y.Z merges into
+# `main`, and this workflow tags that merge vX.Y.Z (the version in VERSION),
+# publishes the GitHub release, and opens the next staging branch.
+# The whole flow: https://foldingtable.games/developers/releases.html
 #
-# Initial state: VERSION holds the version to release (e.g. 0.0.1).
+# Nothing is committed to `main` here: the ruleset on `main` only accepts
+# changes through pull requests, so VERSION is bumped on the staging branch
+# instead, before its first release candidate.
 name: Release
 
 on:
@@ -19,7 +22,6 @@ concurrency:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'chore(release)')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,19 +31,21 @@ jobs:
       - name: Compute version
         id: version
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
           VER=$(tr -d ' \n\r' < VERSION)
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/v$VER" > /dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "Tag v$VER already exists; nothing to release."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            NEW=$(echo "$VER" | awk -F. -v OFS=. '{$NF++; print}')
-            echo "next=$NEW" >> "$GITHUB_OUTPUT"
-            echo "Releasing v$VER; next version will be $NEW"
+            exit 0
           fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+          RC=$(git tag -l "v$VER-rc[0-9]" --merged HEAD | sort -V | tail -n 1)
+          if [ -z "$RC" ]; then
+            echo "::warning::No release candidate of v$VER is in this merge; releasing anyway"
+          else
+            echo "Releasing v$VER from $RC"
+          fi
+          echo "next=$(echo "$VER" | awk -F. -v OFS=. '{$NF++; print}')" >> "$GITHUB_OUTPUT"
 
       - name: Tag and release
         if: steps.version.outputs.exists == 'false'
@@ -52,17 +56,45 @@ jobs:
         run: |
           git tag -a "v$VER" -m "Folding Table v$VER" "$GITHUB_SHA"
           git push origin "v$VER"
+          # Notes run from the previous final release, not the last rc.
+          PREV=$(git tag -l 'v*' --merged HEAD | grep -v -- '-rc' | grep -vx "v$VER" | sort -V | tail -n 1 || true)
           gh release create "v$VER" --latest --generate-notes \
+            ${PREV:+--notes-start-tag "$PREV"} \
             --title "Folding Table v$VER"
 
-      - name: Bump version for the next merge
+      - name: Open the next staging branch
+        # The next patch version by default. For a minor or major release,
+        # rename the branch on GitHub (Branches page); that retargets its
+        # open pull requests too, then bump VERSION to match.
         if: steps.version.outputs.exists == 'false'
         env:
+          VER: ${{ steps.version.outputs.ver }}
           NEXT: ${{ steps.version.outputs.next }}
         run: |
+          BRANCH="staging/v$NEXT"
+          if git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "$BRANCH already exists"
+            exit 0
+          fi
+          # The branch just released doesn't count; it can be deleted.
+          OPEN=$(git ls-remote --heads origin 'staging/v*' | sed 's#.*refs/heads/##' | grep -vx "staging/v$VER" || true)
+          if [ -n "$OPEN" ]; then
+            echo "::notice::A staging branch is already open ($OPEN); not opening $BRANCH"
+            exit 0
+          fi
+          # Start the branch with VERSION bumped. If the staging rules refuse
+          # a branch that starts with a new commit, open it at this release
+          # instead, and the first pull request bumps VERSION.
+          git switch -c "$BRANCH"
           echo "$NEXT" > VERSION
           sed -i "s/^version: .*/version: $NEXT+1/" app/pubspec.yaml
           git add VERSION app/pubspec.yaml
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
-            commit -m "chore(release): bump version to $NEXT [skip ci]"
-          git push origin main
+            commit -m "chore(release): start v$NEXT"
+          if git push origin "HEAD:refs/heads/$BRANCH"; then
+            echo "Opened $BRANCH with VERSION $NEXT"
+          elif git push origin "$GITHUB_SHA:refs/heads/$BRANCH"; then
+            echo "::warning::Opened $BRANCH at the release; its first pull request must bump VERSION to $NEXT"
+          else
+            echo "::warning::Could not open $BRANCH; create it from main by hand"
+          fi
