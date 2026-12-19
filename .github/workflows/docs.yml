@@ -2,8 +2,8 @@
 # from the markdown in docs/ (see docs/README.md).
 #
 # The theme (stylesheet, fonts, icons) and the marked dependency are taken
-# from the website repository at build time, so the docs always look like
-# the Folding Table Games site.
+# from the site source in foldingtablegames/.github (its site/ folder) at
+# build time, so the docs always look like the Folding Table Games site.
 #
 # This runs on EVERY push to main — not just docs/ changes — because every
 # merge to main is also a release: the Release workflow tags the version in
@@ -32,22 +32,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check out the website repository (theme and marked)
+      - name: Check out the site source (theme and marked)
         uses: actions/checkout@v4
         with:
-          repository: foldingtablegames/website
-          path: _website
+          repository: foldingtablegames/.github
+          path: _ftg
+          sparse-checkout: site
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: _website/package-lock.json
+          cache-dependency-path: _ftg/site/package-lock.json
 
       - name: Build the docs site
         run: |
-          npm ci --prefix _website
-          node docs/build.mjs --assets _website/src/assets --marked _website/node_modules
+          npm ci --prefix _ftg/site
+          node docs/build.mjs --assets _ftg/site/src/assets --marked _ftg/site/node_modules
 
       - uses: actions/upload-pages-artifact@v3
         with:

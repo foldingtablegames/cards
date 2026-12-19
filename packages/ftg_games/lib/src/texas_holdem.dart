@@ -21,8 +21,6 @@ class TexasHoldem extends CardGame {
   final List<int> busted = [];
   final List<String?> lastAction;
   cte.HandOutcome? lastOutcome;
-  Map<String, List<Card>> lastShown = {};
-  List<Card> lastBoard = [];
   int handsPlayed = 0;
 
   TexasHoldem(
@@ -166,13 +164,6 @@ class TexasHoldem extends CardGame {
   void _finishHand() {
     final o = table.outcome!;
     lastOutcome = o;
-    lastBoard = [
-      for (final c in table.fullBoard.take(table.revealedCount)) fromCte(c),
-    ];
-    lastShown = {
-      for (final e in o.hands.entries)
-        e.key: [for (final c in table.seat(e.key).hole) fromCte(c)],
-    };
     for (final e in o.payouts.entries) {
       if (e.value <= 0) continue;
       final i = int.parse(e.key);
@@ -222,7 +213,6 @@ class TexasHoldem extends CardGame {
       final cur = t.currentSeat;
       status = cur == null ? '' : 'Waiting for ${names[int.parse(cur.id)]}.';
     }
-    final showLast = lastOutcome != null && !lastOutcome!.byFold;
     return TableView(
       gameId: gameId,
       you: seat,
@@ -250,16 +240,6 @@ class TexasHoldem extends CardGame {
           capacity: 5,
           cards: [for (final c in t.board) CardSlot(fromCte(c))],
         ),
-        if (showLast)
-          for (final e in lastShown.entries)
-            PileView(
-              id: 'shown${e.key}',
-              label: '${names[int.parse(e.key)]} showed',
-              owner: int.parse(e.key),
-              layout: PileLayout.row,
-              capacity: 2,
-              cards: [for (final c in e.value) CardSlot(c)],
-            ),
       ],
       moves: moves(seat),
       status: status,
@@ -270,7 +250,6 @@ class TexasHoldem extends CardGame {
           [names[i], '${t.seats[i].chips}'],
       ],
       over: isOver,
-      seatPileCards: 2,
       extra: {
         'hole': [for (final c in hole) c.code],
         'board': [for (final c in t.board) fromCte(c).code],
