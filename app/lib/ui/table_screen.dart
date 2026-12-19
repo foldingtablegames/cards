@@ -35,9 +35,9 @@ class TableScreen extends StatefulWidget {
 /// before you have bid, Cribbage when you aren't the dealer), so empty lines
 /// are dropped instead of leaving doubled or trailing separator dots (#45).
 String seatLine(SeatView me) => [
-      me.name,
-      ...me.detail.split('\n').where((l) => l.trim().isNotEmpty),
-    ].join(' · ');
+  me.name,
+  ...me.detail.split('\n').where((l) => l.trim().isNotEmpty),
+].join(' · ');
 
 class _TableScreenState extends State<TableScreen> {
   @override
@@ -57,6 +57,9 @@ class _TableScreenState extends State<TableScreen> {
         return Scaffold(
           backgroundColor: style.background,
           appBar: AppBar(
+            // A short window (a phone on its side) keeps more room for the
+            // table under a slimmer bar.
+            toolbarHeight: MediaQuery.sizeOf(context).height < 500 ? 44 : null,
             title: Text(widget.title),
             actions: [
               IconButton(
@@ -260,10 +263,16 @@ class _ScoreTable extends StatelessWidget {
 }
 
 /// Sizes the table uses for one game on one screen. They depend only on
-/// the screen size, the system text size and the number of seats, never on
-/// game state, so nothing moves around as chips, actions or piles change.
-/// Rotating the device, resizing the window or changing the text size
-/// recomputes them.
+/// the screen size, the system text size, the number of seats and the
+/// game's fixed parts (seat piles, a peg board), never on game state, so
+/// nothing moves around as chips, actions or piles change. Rotating the
+/// device, resizing the window or changing the text size recomputes them.
+///
+/// [_Metrics.fit] picks the largest cards that let the whole table fit the
+/// window, so your hand and the action buttons are always on screen without
+/// scrolling. Short windows get a compact table: seats with the card back
+/// beside the text, then a one-line status, or on a wide, short window (a
+/// phone on its side) the status and buttons beside your hand.
 ///
 /// Every line of text gets a box tall enough for its font at the current
 /// text size, so labels are never cut off at the top or bottom.
@@ -279,19 +288,118 @@ class _Metrics {
   /// How much the system text size enlarges text (1 at the default size).
   final double text;
 
-  _Metrics(BoxConstraints box, int opponents, this.seatPileCards, this.text)
-    : seatRows = _rows(box.maxWidth, opponents),
-      cardW = min(
-        min(90.0, max(44.0, box.maxWidth / 11)),
-        // Short screens (a phone on its side) get smaller cards so the
-        // hand still fits under the seats.
-        max(40.0, box.maxHeight * 0.15),
-      ),
-      seatW = _seatW(box.maxWidth, opponents),
-      seatCardW = min(
-        min(48.0, max(30.0, box.maxWidth / 22)),
-        max(26.0, box.maxHeight * 0.1),
-      );
+  /// Height of the scoring board in the middle of the table (Cribbage),
+  /// or 0.
+  final double boardH;
+
+  /// Seats put the card back beside their text (and a wide seat its pile
+  /// too), so they are shorter.
+  final bool compact;
+
+  /// The status, the buttons and your own line sit beside your hand
+  /// instead of above it.
+  final bool side;
+
+  final double width;
+
+  /// The table doesn't fit even at its smallest (very large text, or six
+  /// players with piles in their seats on the smallest phones), so it
+  /// scrolls rather than cutting anything off.
+  final bool scrolls;
+
+  /// The smallest cards the table uses: still easy to read and tap.
+  static const minCardW = 36.0;
+  static const minSeatCardW = 22.0;
+
+  _Metrics._(
+    this.width,
+    int opponents,
+    this.seatPileCards,
+    this.text,
+    this.boardH, {
+    required double scale,
+    required this.compact,
+    required this.side,
+    required this.statusLines,
+    this.ownBeside = false,
+    this.scrolls = false,
+  }) : seatRows = _rows(width, opponents),
+       cardW = max(minCardW, min(90.0, max(44.0, width / 11)) * scale),
+       seatW = _seatW(width, opponents),
+       seatCardW = max(minSeatCardW, min(48.0, max(30.0, width / 22)) * scale);
+
+  /// The roomiest table that fits [box]. Cards shrink before the table
+  /// turns compact, but not below 70% of their full size; only if the
+  /// compact table still doesn't fit do they shrink further.
+  static _Metrics fit(
+    BoxConstraints box,
+    int opponents,
+    int seatPileCards,
+    double text, {
+    double boardH = 0,
+  }) {
+    final w = box.maxWidth;
+    final h = box.maxHeight;
+    // Status and buttons beside the hand need room across for both.
+    final wide = w >= 560 && w >= h * 1.25;
+    final layouts = [
+      (compact: false, side: false, lines: 2, own: false),
+      (compact: true, side: false, lines: 2, own: false),
+      (compact: true, side: false, lines: 2, own: true),
+      if (wide)
+        (compact: true, side: true, lines: 1, own: false)
+      else
+        (compact: true, side: false, lines: 1, own: true),
+    ];
+    _Metrics make(
+      ({bool compact, bool side, int lines, bool own}) l,
+      double scale,
+    ) => _Metrics._(
+      w,
+      opponents,
+      seatPileCards,
+      text,
+      boardH,
+      scale: scale,
+      compact: l.compact,
+      side: l.side,
+      statusLines: l.lines,
+      ownBeside: l.own && seatPileCards > 0,
+    );
+    bool fits(_Metrics m) => m.fixedH + m.middleMinH <= h;
+    for (final least in [0.7, 0.0]) {
+      for (final l in layouts) {
+        if (!fits(make(l, least))) continue;
+        // Heights only grow with the cards, so halve the gap to the
+        // largest scale that still fits.
+        var lo = least, hi = 1.0;
+        if (fits(make(l, hi))) return make(l, hi);
+        for (var i = 0; i < 14; i++) {
+          final mid = (lo + hi) / 2;
+          if (fits(make(l, mid))) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        return make(l, lo);
+      }
+    }
+    final l = layouts.last;
+    return _Metrics._(
+      w,
+      opponents,
+      seatPileCards,
+      text,
+      boardH,
+      scale: 0,
+      compact: l.compact,
+      side: l.side,
+      statusLines: l.lines,
+      ownBeside: l.own && seatPileCards > 0,
+      scrolls: true,
+    );
+  }
 
   static double _seatW(double width, int opponents) => opponents == 0
       ? 150
@@ -314,8 +422,13 @@ class _Metrics {
   /// One line of 12 px seat or pile text.
   double get lineH => 16 * text;
 
-  /// The two-line status (16 px).
-  double get statusH => 46 * text;
+  /// Lines of status text (16 px).
+  final int statusLines;
+
+  /// Your own pile sits beside the status and buttons instead of above
+  /// them.
+  final bool ownBeside;
+  double get statusH => (statusLines == 1 ? 26 : 46) * text;
 
   /// Your own name and details under the buttons.
   double get meH => 21 * text;
@@ -324,7 +437,10 @@ class _Metrics {
   double get buttonH => max(40.0, 24 + 18 * text);
   double get buttonsH => buttonH + 8;
 
-  double get backW => seatCardW * 0.7;
+  /// The seat's card back: in a compact seat no taller than two lines of
+  /// text, so it leaves the text room across.
+  double get backW =>
+      compact ? min(seatCardW * 0.7, 2 * lineH * cardAspect) : seatCardW * 0.7;
   double get backH => backW / cardAspect;
 
   /// Cards a seat has played or shown: halfway between the seat's small
@@ -332,7 +448,7 @@ class _Metrics {
   /// easy to read, but never wider than fits across the seat. Two shown
   /// cards sit side by side (Hold'em); more fan out (Cribbage, Go Fish).
   double get seatPileCardW {
-    final room = seatW - 16;
+    final room = pileRoomW;
     final n = seatPileCards;
     final fits = n <= 1
         ? room
@@ -344,23 +460,67 @@ class _Metrics {
 
   double get pileH =>
       seatPileCards == 0 ? 0 : seatPileCardW / cardAspect + lineH + 4;
-  double get seatH =>
-      16 +
-      nameH +
-      2 * lineH +
-      4 +
-      backH +
-      4 +
-      lineH +
-      (pileH > 0 ? 4 + pileH : 0);
+
+  /// Lines of seat text beside the card back in a compact seat: two lines
+  /// of detail and the last action. A narrow seat (a phone held upright)
+  /// puts the last action after the name instead, to save a line.
+  int get compactLines => pileBeside ? 3 : 2;
+
+  /// The last action follows the name instead of having its own line.
+  bool get actionByName => compact && !pileBeside;
+
+  /// A compact seat wide enough for it keeps its pile beside its text
+  /// instead of under it.
+  bool get pileBeside => compact && seatPileCards > 0 && seatW >= 150;
+
+  /// How wide a seat's pile may be.
+  /// Beside the text it takes a little under half the seat, so chip counts
+  /// and scores stay readable.
+  double get pileRoomW => pileBeside ? (seatW - 16 - 6) * 0.42 : seatW - 16;
+
+  /// A seat: its name, two lines of detail, the last action and its card
+  /// back, stacked; or in a compact seat, the back beside the lines of
+  /// text under the name. Its pile goes under all that, or beside it.
+  double get seatH {
+    final text =
+        nameH +
+        (compact
+            ? max(compactLines * lineH, backH)
+            : 2 * lineH + 4 + backH + 4 + lineH);
+    if (pileBeside) return 16 + max(text, pileH);
+    return 16 + text + (pileH > 0 ? 4 + pileH : 0);
+  }
+
   double get handH => cardW / cardAspect + 14;
+
+  /// The status, the buttons and your own line.
+  double get controlsH => statusH + buttonsH + meH;
+
+  /// How wide the status and buttons are when they sit beside the hand.
+  double get sideW => min(520.0, width * 0.5);
 
   /// Everything but the middle of the table.
   double get fixedH =>
-      seatRows * (seatH + 8) + 8 + statusH + buttonsH + meH + handH + 8 + pileH;
+      seatRows * (seatH + 8) +
+      8 +
+      (side
+          ? max(max(controlsH, handH), pileH)
+          : ownBeside
+          ? max(pileH, statusH + buttonsH) + meH + handH
+          : pileH + controlsH + handH) +
+      8;
 
-  /// The least the middle of the table needs: one row of piles.
-  double get middleMinH => cardW / cardAspect + lineH + 8;
+  /// The least the middle of the table needs: one row of piles, under the
+  /// scoring board if there is one.
+  double get middleMinH {
+    final piles = cardW / cardAspect + lineH + 8;
+    if (boardH == 0) return piles;
+    // Beside the hand there is room across for the piles beside the board.
+    return side ? max(piles, boardH + 8) : piles + boardH + 12;
+  }
+
+  /// How wide the scoring board is: narrower beside the piles.
+  double get boardW => side ? min(420.0, width * 0.45) : min(width - 24, 560.0);
 }
 
 /// A line of text that shrinks to fit its box instead of being cut off.
@@ -434,15 +594,19 @@ class _Table extends StatelessWidget {
           for (final s in view.seats)
             if (s.seat != view.you) s,
         ];
-        final m = _Metrics(
+        final board = view.extra['pegBoard'] is Map
+            ? (view.extra['pegBoard'] as Map).cast<String, Object?>()
+            : null;
+        final m = _Metrics.fit(
           box,
           others.length,
           view.seatPileCards,
           MediaQuery.textScalerOf(context).scale(14) / 14,
+          boardH: board == null ? 0 : PegBoard.heightFor(board),
         );
-        // On a short screen (a phone on its side, or very large text) the
-        // table can't all fit: it scrolls instead of being cut off.
-        final scrolls = m.fixedH + m.middleMinH > box.maxHeight;
+        // Only if the table can't fit even at its smallest does it scroll,
+        // instead of being cut off (see _Metrics.scrolls).
+        final scrolls = m.scrolls;
         final style = GameTheme.of(context).style;
         final me = view.you >= 0 ? view.seats[view.you] : null;
         // Buttons sized to the row they sit in: the table theme's roomy
@@ -466,22 +630,97 @@ class _Table extends StatelessWidget {
           child: SingleChildScrollView(
             child: Wrap(
               alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 16,
               runSpacing: 12,
               children: [
                 // Games with a scoring board (Cribbage) show it first.
-                if (view.extra['pegBoard'] is Map)
-                  PegBoard(
-                    data: (view.extra['pegBoard'] as Map)
-                        .cast<String, Object?>(),
-                    width: min(box.maxWidth - 24, 560),
-                  ),
+                if (board != null) PegBoard(data: board, width: m.boardW),
                 for (final p in view.piles)
                   if (p.owner == null) _pile(context, p, m),
               ],
             ),
           ),
         );
+        // Your own pile (the card you played): above the status, or beside
+        // your hand when the status and buttons sit there too.
+        final ownPiles = me != null && m.seatPileCards > 0
+            ? SizedBox(
+                key: const ValueKey('ownPiles'),
+                width: m.ownBeside || m.side ? m.pileRoomW + 16 : m.seatW,
+                height: m.pileH,
+                child: Center(child: _seatPile(context, ownPile(view.you), m)),
+              )
+            : null;
+        final controls = <Widget>[
+          // Status: always one or two lines tall (see _Metrics).
+          SizedBox(
+            key: const ValueKey('status'),
+            height: m.statusH,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Center(
+                child: Text(
+                  view.status,
+                  textAlign: TextAlign.center,
+                  maxLines: m.statusLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: style.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  // Suits come from another font with taller lines; a
+                  // fixed line height keeps two lines inside the box.
+                  strutStyle: const StrutStyle(
+                    fontSize: 16,
+                    height: 1.25,
+                    forceStrutHeight: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Action buttons: room is kept even when there are none, and
+          // extra buttons scroll sideways instead of wrapping.
+          SizedBox(
+            key: const ValueKey('buttons'),
+            height: m.buttonsH,
+            child: _ButtonRow(
+              barColor: style.textMuted,
+              children: [
+                for (final e in buttons)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: e.moves.first.group == null
+                        ? FilledButton(
+                            style: buttonStyle,
+                            onPressed: () => _run(context, e),
+                            child: Text(e.label),
+                          )
+                        : FilledButton.tonal(
+                            style: buttonStyle,
+                            onPressed: () => _run(context, e),
+                            child: Text(e.label),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        ];
+        final meLine = <Widget>[
+          SizedBox(
+            height: m.meH,
+            child: me == null
+                ? null
+                : Text(
+                    seatLine(me),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: style.textMuted),
+                  ),
+          ),
+        ];
         final table = Column(
           children: [
             // Opponents: fixed-size seats in a stable order.
@@ -510,79 +749,55 @@ class _Table extends StatelessWidget {
               Padding(padding: const EdgeInsets.all(8), child: middle)
             else
               Expanded(child: middle),
-            if (me != null && m.seatPileCards > 0)
+            if (!m.side && !m.ownBeside) ?ownPiles,
+            if (m.side)
               SizedBox(
-                key: const ValueKey('ownPiles'),
-                width: m.seatW,
-                height: m.pileH,
-                child: _seatPile(context, ownPile(view.you), m),
-              ),
-            // Status: always two lines tall.
-            SizedBox(
-              key: const ValueKey('status'),
-              height: m.statusH,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Center(
-                  child: Text(
-                    view.status,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: style.text,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                height: max(max(m.handH, m.controlsH), m.pileH),
+                child: Row(
+                  children: [
+                    ?ownPiles,
+                    Expanded(
+                      child: Center(
+                        child: _hand(
+                          context,
+                          box.maxWidth -
+                              m.sideW -
+                              (ownPiles == null ? 0 : m.pileRoomW + 16),
+                          m,
+                        ),
+                      ),
                     ),
-                    // Suits come from another font with taller lines; a
-                    // fixed line height keeps two lines inside the box.
-                    strutStyle: const StrutStyle(
-                      fontSize: 16,
-                      height: 1.25,
-                      forceStrutHeight: true,
+                    SizedBox(
+                      width: m.sideW,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [...controls, ...meLine],
+                      ),
                     ),
-                  ),
+                  ],
+                ),
+              )
+            else if (m.ownBeside && ownPiles != null)
+              // A short window: your pile sits beside the status and buttons.
+              SizedBox(
+                height: max(m.pileH, m.statusH + m.buttonsH),
+                child: Row(
+                  children: [
+                    ownPiles,
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: controls,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            // Action buttons: room is kept even when there are none, and
-            // extra buttons scroll sideways instead of wrapping.
-            SizedBox(
-              key: const ValueKey('buttons'),
-              height: m.buttonsH,
-              child: _ButtonRow(
-                barColor: style.textMuted,
-                children: [
-                  for (final e in buttons)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: e.moves.first.group == null
-                          ? FilledButton(
-                              style: buttonStyle,
-                              onPressed: () => _run(context, e),
-                              child: Text(e.label),
-                            )
-                          : FilledButton.tonal(
-                              style: buttonStyle,
-                              onPressed: () => _run(context, e),
-                              child: Text(e.label),
-                            ),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(
-              height: m.meH,
-              child: me == null
-                  ? null
-                  : Text(
-                      seatLine(me),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: style.textMuted),
-                    ),
-            ),
-            _hand(context, box.maxWidth, m),
+            if (!m.side) ...[
+              if (!(m.ownBeside && ownPiles != null)) ...controls,
+              ...meLine,
+              _hand(context, box.maxWidth, m),
+            ],
             const SizedBox(height: 8),
           ],
         );
@@ -744,7 +959,7 @@ class _Table extends StatelessWidget {
 
   /// A seat's own pile, shrunk to fit the room every seat keeps for it.
   Widget _seatPile(BuildContext context, PileView? p, _Metrics m) {
-    final boxW = m.seatW - 16;
+    final boxW = m.pileRoomW;
     final cardH = m.seatPileCardW / cardAspect;
     return SizedBox(
       width: boxW,
@@ -885,6 +1100,34 @@ class _SeatBox extends StatelessWidget {
       detail.first,
       detail.length > 1 ? detail.skip(1).join(' · ') : '',
     ];
+    final lines = [
+      for (final l in detailLines)
+        line(l, TextStyle(color: ts.textMuted, fontSize: 12)),
+      line(seat.lastAction ?? '', TextStyle(color: ts.textFaint, fontSize: 12)),
+    ];
+    final back = SizedBox(
+      height: m.backH,
+      child: seat.handCount > 0
+          ? CardBackView(width: m.backW, label: '${seat.handCount}')
+          // No cards: a blank outline holds the same space.
+          : EmptySlot(width: m.backW),
+    );
+    // A short window: the card back sits beside the lines of text.
+    final compactLines = SizedBox(
+      height: max(m.compactLines * m.lineH, m.backH),
+      child: Row(
+        children: [
+          back,
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: lines.take(m.compactLines).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: m.seatW,
@@ -897,38 +1140,65 @@ class _SeatBox extends StatelessWidget {
           width: 2,
         ),
       ),
-      child: Column(
-        children: [
-          _nameLine(context, theme),
-          for (final l in detailLines)
-            line(l, TextStyle(color: ts.textMuted, fontSize: 12)),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: m.backH,
-            child: seat.handCount > 0
-                ? CardBackView(width: m.backW, label: '${seat.handCount}')
-                // No cards: a blank outline holds the same space.
-                : EmptySlot(width: m.backW),
-          ),
-          const SizedBox(height: 4),
-          line(
-            seat.lastAction ?? '',
-            TextStyle(color: ts.textFaint, fontSize: 12),
-          ),
-          if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
-        ],
-      ),
+      child: m.pileBeside
+          // A wide, short window: the pile sits beside the seat's text.
+          ? Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [_nameLine(context, theme), compactLines],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                ?pile,
+              ],
+            )
+          : Column(
+              children: [
+                _nameLine(context, theme),
+                if (m.compact)
+                  compactLines
+                else ...[
+                  lines[0],
+                  lines[1],
+                  const SizedBox(height: 4),
+                  back,
+                  const SizedBox(height: 4),
+                  lines[2],
+                ],
+                if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
+              ],
+            ),
     );
   }
 
   /// The name, with the avatar beside it. The avatar fits in the name's
   /// own line, so seats are the same size with or without avatars.
   Widget _nameLine(BuildContext context, GameThemeData theme) {
-    // Shrinks to fit rather than losing "(partner)" or a dealer mark.
+    // Shrinks to fit rather than losing "(partner)" or a dealer mark. A
+    // narrow compact seat has no line of its own for the last action: it
+    // follows the name, in the faint seat colour, and shrinks with it.
+    final action = m.actionByName && (seat.lastAction ?? '').isNotEmpty
+        ? seat.lastAction
+        : null;
     final text = FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(
-        partner ? '${seat.name} (partner)' : seat.name,
+      child: Text.rich(
+        TextSpan(
+          text: partner ? '${seat.name} (partner)' : seat.name,
+          children: [
+            if (action != null)
+              TextSpan(
+                text: ' · $action',
+                style: TextStyle(
+                  color: theme.style.textFaint,
+                  fontSize: 12,
+                  fontWeight: FontWeight.normal,
+                ),
+              ),
+          ],
+        ),
         maxLines: 1,
         style: TextStyle(color: theme.style.text, fontWeight: FontWeight.bold),
       ),

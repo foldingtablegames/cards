@@ -14,6 +14,10 @@ class PegBoard extends StatelessWidget {
   const PegBoard({super.key, required this.data, required this.width});
 
   static const trackH = 22.0;
+
+  /// How tall the board is for [data]: it depends only on the tracks.
+  static double heightFor(Map<String, Object?> data) =>
+      (data['tracks'] as List).length * trackH + 20;
   static const colours = [
     BrandColors.redLight,
     BrandColors.chalk,
@@ -31,7 +35,7 @@ class PegBoard extends StatelessWidget {
     return Container(
       key: const ValueKey('pegBoard'),
       width: width,
-      height: tracks.length * trackH + 20,
+      height: heightFor(data),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: BrandColors.ink,
