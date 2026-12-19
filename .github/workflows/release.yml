@@ -1,6 +1,8 @@
 # Final releases: a release candidate from staging/vX.Y.Z merges into
 # `main`, and this workflow tags that merge vX.Y.Z (the version in VERSION),
-# publishes the GitHub release, and opens the next staging branch.
+# publishes the GitHub release, deploys it to foldingtable.cards (the
+# Deploy production workflow, through the `production` environment), and
+# opens the next staging branch.
 # The whole flow: https://foldingtable.games/developers/releases.html
 #
 # Nothing is committed to `main` here: the ruleset on `main` only accepts
@@ -23,6 +25,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: v${{ steps.version.outputs.ver }}
+      released: ${{ steps.version.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -98,3 +103,16 @@ jobs:
           else
             echo "::warning::Could not open $BRANCH; create it from main by hand"
           fi
+
+  deploy:
+    # A tag pushed with the workflow token starts no other workflow, so the
+    # production deploy is called from here.
+    needs: release
+    if: needs.release.outputs.released == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-production.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit

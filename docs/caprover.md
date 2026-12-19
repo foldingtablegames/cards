@@ -73,8 +73,11 @@ The repo root
 [`captain-definition`](https://github.com/foldingtablegames/cards/blob/main/captain-definition)
 tells CapRover to build the Dockerfile from source. Point the app at this
 repository and branch, and the build runs on the CapRover server — needs
-enough RAM for the Flutter web build. The GitHub Actions workflow
-([`deploy-caprover.yml`](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/deploy-caprover.yml))
-is preferred: it builds the image
-on GitHub's runners and deploys it with an app deployment token, so the
-`dev-server` branch deploys on every push without a server-side build.
+enough RAM for the Flutter web build. The GitHub Actions workflows are
+preferred: they build the image on GitHub's runners and deploy it with an
+app deployment token, so nothing is compiled on the server.
+[`deploy-rc.yml`](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/deploy-rc.yml)
+deploys release candidates to the rc app, and
+[`deploy-production.yml`](https://github.com/foldingtablegames/cards/blob/main/.github/workflows/deploy-production.yml)
+deploys each release to production (see
+[Branches and releases](https://foldingtable.games/developers/releases.html)).
