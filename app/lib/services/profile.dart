@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:ftg_ui/legacy_prefs.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,10 +14,10 @@ import 'server.dart';
 /// it, and optionally an account (passkeys) that carries the name to other
 /// devices. See `account_api.dart`.
 class Profile extends ChangeNotifier {
-  static const _kId = 'cardhouse.clientId';
-  static const _kName = 'cardhouse.name';
-  static const _kToken = 'cardhouse.token';
-  static const _kAccount = 'cardhouse.account';
+  static const _kId = 'ftg.clientId';
+  static const _kName = 'ftg.name';
+  static const _kToken = 'ftg.token';
+  static const _kAccount = 'ftg.account';
 
   String clientId = '';
   String? name;
@@ -30,6 +31,7 @@ class Profile extends ChangeNotifier {
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
+    await migrateLegacyPrefs(p);
     clientId = p.getString(_kId) ?? '';
     if (clientId.isEmpty) {
       final r = Random.secure();

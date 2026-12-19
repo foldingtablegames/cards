@@ -18,8 +18,8 @@ if (hasReleaseKey) {
 
 android {
     // Store ids can never change after the first upload to Google Play.
-    // Reverse of the project domain, foldingtable.cards.
-    namespace = "cards.foldingtable"
+    // Matches the iOS bundle id (see plans/mobile-app-plan.md).
+    namespace = "com.foldingtablegames.cards"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "cards.foldingtable"
+        applicationId = "com.foldingtablegames.cards"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // From `version:` in pubspec.yaml (name+code).

@@ -6,7 +6,7 @@
 # Then point the tunnel at http://localhost:8080.
 
 services:
-  cardhouse:
+  ftg:
     build:
       context: ..
     restart: unless-stopped
@@ -14,9 +14,9 @@ services:
       PORT: "8081"
       DATA_DIR: /data
     volumes:
-      - cardhouse-data:/data
+      - ftg-data:/data
     ports:
       - "127.0.0.1:8080:8080"
 
 volumes:
-  cardhouse-data:
+  ftg-data:

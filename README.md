@@ -1,7 +1,7 @@
 # Folding Table Cards
 
 [![CI](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml)
-[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml)
+[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-production.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-production.yml)
 [![Release](https://github.com/foldingtablegames/cards/actions/workflows/release.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/release.yml)
 [![Version](https://img.shields.io/github/v/release/foldingtablegames/cards?label=version&sort=semver)](https://github.com/foldingtablegames/cards/releases)
 
@@ -14,16 +14,22 @@ add an optional passkey account to keep that name on every device. Account
 details are never shared with or sold to anyone: see [PRIVACY.md](PRIVACY.md).
 
 The app is called **Folding Table**. Package names, environment variables
-and Docker service names still use `cardhouse`, so existing servers and
-builds keep working.
+and Docker service names use `ftg`. Until v0.3.0 the server still reads the
+old `CARDHOUSE_*` variables and data file, and the app moves players' saved
+`cardhouse.*` settings to `ftg.*`, so servers and players carry over.
+
+Documentation lives at **[docs.foldingtable.cards](https://docs.foldingtable.cards)**
+— what the game is, self-hosting and CapRover deployment. Rules, the player
+guide and the developer docs are at [foldingtable.games](https://foldingtable.games).
 
 ## Games
 
 | Game | Status | Players | Online | Rated as |
 | --- | --- | --- | --- | --- |
-| Gin Rummy | Playable (own screens, [`packages/gin_rummy`](packages/gin_rummy)) | 2 | Planned | Individual |
+| Gin Rummy (with house rules) | Playable | 2 | Yes | Individual |
 | Crazy Eights | Playable | 2–7 | Yes | Individual |
 | Texas Hold'em | Playable | 2–9 | Yes | Individual |
+| Blackjack (against the dealer, ten hands) | Playable | 1–7 | Yes | Individual (by chips) |
 | Hearts | Playable | 4 | Yes | Individual |
 | Old Maid | Playable | 2–6 | Yes | Individual |
 | Go Fish | Playable | 2–6 | Yes | Individual |
@@ -43,16 +49,16 @@ builds keep working.
 ## How it fits together
 
 ```
-packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
-packages/cardhouse_games/  Rules engines + computer players for each game
-packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
-packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
+packages/ftg_core/   Shared deck, CardGame interface, TableView, bots
+packages/ftg_games/  Rules engines + computer players for each game
+packages/ftg_ui/     Theme system (decks, tables, avatars) + card widgets
+packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by ftg_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 ```
 
 **One interface for every game.** Each game implements `CardGame`
-(`packages/cardhouse_core/lib/src/game.dart`): who is to act, the legal
+(`packages/ftg_core/lib/src/game.dart`): who is to act, the legal
 moves as string ids, `play(seat, moveId)`, and a `TableView` of what one
 seat may see. Because of that, the same engine runs on your device against
 computer players and on the server for online tables, and one table screen
@@ -61,15 +67,15 @@ can't peek at hidden cards.
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen
+(`packages/ftg_ui/lib/cards.dart`), drawn in the player's chosen
 theme.
 
 **Themes.** Card faces, card backs, the table and player avatars are
-themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
+themeable (`packages/ftg_ui/`, shared by every game's screens). The
 default is the Folding Table theme, and
 players can switch decks (including one with the Folding Table logo on the
 back), tables and avatars under **Cards and table**. See
-[Themes](https://foldingtablegames.github.io/developers/themes.html)
+[Themes](https://foldingtable.games/developers/themes.html)
 in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
@@ -99,7 +105,7 @@ code (an emailed link too, if the server has SMTP and the player added an
 address, stored only as a keyed hash). They add a rating history, an
 opt-in public profile, and friends who can see each other online and invite
 each other to tables. Players can download or delete everything from the
-account screen. Details: [docs/accounts.md](docs/accounts.md), privacy
+account screen. Details: [plans/accounts.md](plans/accounts.md), privacy
 promises: [PRIVACY.md](PRIVACY.md).
 
 ## Development
@@ -112,9 +118,9 @@ git clone https://github.com/foldingtablegames/cards.git
 
 ```sh
 # Engines and server
-(cd packages/cardhouse_games && dart test)
-(cd packages/cardhouse_ui && flutter test)
-(cd packages/gin_rummy && flutter test)
+(cd packages/ftg_games && dart test)
+(cd packages/ftg_ui && flutter test)
+(cd packages/gin_rummy && dart test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
 
@@ -130,30 +136,42 @@ cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
 
+GitHub Pages hosts only the documentation now — the game runs from its own
+server at [foldingtable.cards](https://foldingtable.cards). For online play
+on your own machine, host the server yourself with Docker Compose and Caddy
+(see [Self-hosting](https://docs.foldingtable.cards/self-hosting.html)) or
+CapRover (see [Deploying with CapRover](https://docs.foldingtable.cards/caprover.html)).
+
 Android: on Windows 11, `tool\windows\setup-android.ps1` installs Flutter,
 the Android SDK and an emulator; then `tool\windows\android.ps1 run`. See
 [docs/android-development.md](docs/android-development.md).
 
-GitHub Pages no longer hosts the app: it now points at the hosted server.
-For online play, host the server yourself with Docker Compose and Caddy (see
-[`deploy/README.md`](deploy/README.md)) or CapRover (see
-[`deploy/caprover/`](deploy/caprover/)).
-
 ## Releases and deployment
 
-The version lives in [`VERSION`](VERSION); merges to `main` are tagged
-`vX.Y.Z`, released on GitHub, and the patch version is bumped automatically
-(the [Release](.github/workflows/release.yml) workflow). Branches deploy
-through [CapRover](https://caprover.com) continuously:
+Development happens on one staging branch per version, `staging/vX.Y.Z`.
+**Open pull requests against the open staging branch, not `main`.**
+Release candidates are tags on that branch: `vX.Y.Z-rc0` for the first
+staging build, then `-rc1` to `-rc9` for beta builds. Each candidate tag
+deploys to [rc.foldingtable.cards](https://rc.foldingtable.cards) (the
+[Deploy release candidate](.github/workflows/deploy-rc.yml) workflow;
+back-to-back tags are batched into one deploy). Only an approved candidate
+merges into `main`, where the [Release](.github/workflows/release.yml)
+workflow tags it `vX.Y.Z`, deploys it to
+[foldingtable.cards](https://foldingtable.cards) (the
+[Deploy production](.github/workflows/deploy-production.yml) workflow, which
+promotes the tested candidate's image), and opens the next staging branch.
+The version
+lives in [`VERSION`](VERSION). The full rules are in
+[Branches and releases](https://foldingtable.games/developers/releases.html).
 
-| Branch | CapRover app | URL |
-| --- | --- | --- |
-| `dev-server` | `foldingtable` (tag `dev`) | https://foldingtable.dev.nativeit.net |
-| `server` | `foldingtable` (tag `prod`) | https://foldingtable.dev.nativeit.net |
+| Ref | Image tags | CapRover app (environment) | URL |
+| --- | --- | --- | --- |
+| `vX.Y.Z-rcN` tags | `rc`, `vX.Y.Z-rcN` | rc app (`staging`) | https://rc.foldingtable.cards |
+| `vX.Y.Z` releases | `latest`, `prod`, `vX.Y.Z` | `foldingtable` (`production`) | https://foldingtable.cards |
 
 ## Adding a game
 
-1. Write the rules in `packages/cardhouse_games/lib/src/<game>.dart` as a
+1. Write the rules in `packages/ftg_games/lib/src/<game>.dart` as a
    `CardGame`, plus a `Bot`. Expose moves through `MoveOption`s tied to a
    card in hand, a pile, or a button.
 2. Register it in `registry.dart` and set its catalog entry to `playable`.
@@ -168,16 +186,17 @@ through [CapRover](https://caprover.com) continuously:
 1. **Hosting** the room server on your own machine (`deploy/`), so online play works.
 2. **Trick-taking family**: done (Spades, Bridge, Euchre, Oh Hell, Whist,
    Pinochle on a shared `TrickGame` base). Hearts could move onto it too.
-3. **Rummy family**: done (Rummy, Rummy 500, Canasta on a shared tap-to-select
-   meld base; Kings Corner). Canasta uses two decks with 2s as the only wild
-   cards, since the shared assets have no jokers.
-4. **Gin Rummy online**: move its engine (`packages/gin_rummy/lib/engine`)
-   onto `CardGame` so it uses the same rooms, quick match and ratings.
+3. **Rummy family**: done (Rummy, Rummy 500 on a shared tap-to-select
+   meld base; Canasta and Kings Corner stand alone). Canasta uses two decks
+   with 2s as the only wild cards, since the shared assets have no jokers.
+4. **Gin Rummy online**: done. Its engine (`packages/gin_rummy`) runs on
+   `CardGame`, so it uses the same table, rooms, quick match and ratings.
+   House rules apply to games against the computer and hosted tables.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
    Seven-Card Stud.
 6. **More Solitaire variants** (Pyramid, Golf solitaire, Yukon). Cribbage is
    done, with a pegging board drawn above the table.
-7. **New games, first wave**: Blackjack, Golf (6-card).
+7. **New games, first wave**: Blackjack (done), Golf (6-card).
 8. **New games, second wave**: Cheat (I Doubt It).
    Also Deuces (Big Two, a shedding game where 2s rank highest), Deuces with
    European rules, and Acey Deucey (In-Between, bet on whether the next card

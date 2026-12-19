@@ -1,5 +1,5 @@
-import 'package:cardhouse_core/cardhouse_core.dart' hide Card;
-import 'package:cardhouse_games/cardhouse_games.dart';
+import 'package:ftg_core/ftg_core.dart' hide Card;
+import 'package:ftg_games/ftg_games.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/profile.dart';

@@ -4,8 +4,8 @@
 # paste this file's URL/contents), or:
 #   caprover one-click-app-deploy ... (see CapRover docs)
 #
-# The image is built by GitHub Actions from this repo's dev-server branch and
-# published to GHCR. The package must be public (or you must add GHCR
+# The image is built by GitHub Actions for every release and release
+# candidate and published to GHCR. The package must be public (or you must add GHCR
 # credentials under CapRover -> Cluster -> Registry) for the pull to succeed.
 captainVersion: 5
 services:
@@ -18,7 +18,7 @@ services:
         # front of the game server, and both can't bind the same port.
         environment:
             DATA_DIR: /data
-            CARDHOUSE_RP_ID: '$$cap_rp_id'
+            FTG_RP_ID: '$$cap_rp_id'
         volumes:
             - '$$cap_appname-data:/data'
         caproverExtra:
@@ -32,8 +32,8 @@ caproverOneClickApp:
           validRegex: "/^([a-z0-9-])+$/"
         - id: '$$cap_image_tag'
           label: Image tag
-          defaultValue: 'dev'
-          description: 'Tag of ghcr.io/foldingtablegames/cards to deploy. "dev" tracks the dev-server branch; every build also publishes immutable sha-<commit> tags.'
+          defaultValue: 'latest'
+          description: 'Tag of ghcr.io/foldingtablegames/cards to deploy. "latest" tracks the newest release and "rc" the newest release candidate; each release is also published as vX.Y.Z.'
           validRegex: "/^([^\\s^\\/])+$/"
         - id: '$$cap_rp_id'
           label: Public domain (passkeys)
@@ -51,4 +51,4 @@ caproverOneClickApp:
     displayName: Folding Table
     isOfficial: true
     description: Folding Table Cards - a growing collection of card games (Gin Rummy, Cribbage, Canasta, solitaire and more) with online rooms, ratings and bots.
-    documentation: 'https://foldingtablegames.github.io/'
+    documentation: 'https://docs.foldingtable.cards/'

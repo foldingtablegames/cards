@@ -30,7 +30,8 @@ class PlayerView {
 
   final int turnsTaken;
 
-  PlayerView._({
+  /// Builds a view from its parts, e.g. from the shared table's view data.
+  const PlayerView({
     required this.seat,
     required this.rules,
     required this.phase,
@@ -50,7 +51,7 @@ class PlayerView {
 
   factory PlayerView.of(GinHand h, int seat) {
     final mine = h.currentPlayer == seat;
-    return PlayerView._(
+    return PlayerView(
       seat: seat,
       rules: h.rules,
       phase: h.phase,

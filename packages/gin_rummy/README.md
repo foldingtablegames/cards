@@ -1,11 +1,16 @@
 # Gin Rummy
 
-Two-player Gin Rummy for Folding Table. It has its own rules engine
-(`lib/engine/`, pure Dart), computer players (`lib/ai/`) and screens
-(`lib/ui/`), which the Folding Table app (`app/`) opens from the lobby.
-The table and cards follow the app's Appearance settings (deck, table and
-avatars, from `packages/cardhouse_ui`), and a **Give up** action in the
-app bar ends the match — it asks before giving up, like Solitaire's.
+Two-player Gin Rummy for Folding Table: the rules engine (`lib/engine/`)
+and computer players (`lib/ai/`), in pure Dart.
+
+`packages/ftg_games/lib/src/gin_rummy.dart` puts it on the shared
+`CardGame` interface, so Gin Rummy is played on the same table as every
+other game, locally against the computer or online (hosted tables, quick
+match, ratings and leaderboards). A host's house rules travel as
+`GameRules.toJson()` in the table's options; quick matches use standard
+rules. The app's house-rules panel is `app/lib/ui/gin_house_rules.dart`.
+The table has a **Give up** action in its app bar that ends the match, after
+a confirmation, like Solitaire's.
 
 ## Rules
 
@@ -33,7 +38,10 @@ House rules (see `GameRules` in `lib/engine/rules.dart`):
 
 ## Computer opponents
 
-Both opponents see only what a player at the table could see (`PlayerView`).
+Both opponents see only what a player at the table could see (`PlayerView`,
+rebuilt from the table view by `GinRummy.playerView`). On the table, Easy is
+the easy player, Normal is the easy player without its careless discards,
+and Hard is the hard player.
 
 - **Easy** takes the discard only when it completes a meld, throws its worst
   card, knocks at the first chance, and makes a careless discard about a
@@ -47,8 +55,8 @@ Both opponents see only what a player at the table could see (`PlayerView`).
 
 ```sh
 cd packages/gin_rummy
-flutter pub get
-flutter test
+dart pub get
+dart test
 dart run tool/ai_benchmark.dart
 ```
 

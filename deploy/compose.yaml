@@ -3,13 +3,13 @@
 # WebSockets through.
 #
 #   cd deploy
-#   cp .env.example .env      # set CARDHOUSE_DOMAIN
+#   cp .env.example .env      # set FTG_DOMAIN
 #   docker compose up -d --build
 #
-# See deploy/README.md for DNS, ports, and running without public ports.
+# See docs/self-hosting.md for DNS, ports, and running without public ports.
 
 services:
-  cardhouse:
+  ftg:
     build:
       context: ..
     restart: unless-stopped
@@ -19,9 +19,9 @@ services:
       PORT: "8081"
       DATA_DIR: /data
       # Passkey domain for optional accounts (see docs/accounts.md).
-      CARDHOUSE_RP_ID: ${CARDHOUSE_DOMAIN}
+      FTG_RP_ID: ${FTG_DOMAIN}
     volumes:
-      - cardhouse-data:/data
+      - ftg-data:/data
     expose:
       - "8080"
     healthcheck:
@@ -34,19 +34,19 @@ services:
     image: caddy:2
     restart: unless-stopped
     depends_on:
-      - cardhouse
+      - ftg
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     environment:
-      CARDHOUSE_DOMAIN: ${CARDHOUSE_DOMAIN:?Set CARDHOUSE_DOMAIN in deploy/.env}
+      FTG_DOMAIN: ${FTG_DOMAIN:?Set FTG_DOMAIN in deploy/.env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
 
 volumes:
-  cardhouse-data:
+  ftg-data:
   caddy-data:
   caddy-config:

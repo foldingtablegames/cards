@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:gin_rummy/ai/computer_player.dart';
 import 'package:gin_rummy/ai/easy_player.dart';
 import 'package:gin_rummy/ai/hard_player.dart';
