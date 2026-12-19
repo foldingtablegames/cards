@@ -151,23 +151,58 @@ void main() {
       expect(total, 2000);
       final s = g.awaiting.single;
       g.play(s, 'fold');
-      expect(g.table.seats.fold(0, (n, s) => n + s.chips) + g.table.pot, 2000);
+      // Between hands the pot has been paid out.
+      expect(g.betweenHands, isTrue);
+      expect(g.table.seats.fold(0, (n, s) => n + s.chips), 2000);
       expect(g.handsPlayed, 1);
     });
 
-    test('a new hand starts with no cards left over from the last', () {
+    test('the showdown stays up until everyone presses Next hand', () {
       final g = TexasHoldem(['A', 'B', 'C'], random: Random(4));
-      // Everyone calls or checks, so hands go to a showdown.
-      for (var i = 0; i < 400 && g.handsPlayed < 3 && !g.isOver; i++) {
-        final s = g.awaiting.single;
-        g.play(s, 'call');
+      // Everyone calls or checks, so the hand goes to a showdown.
+      while (!g.betweenHands) {
+        g.play(g.awaiting.single, 'call');
       }
-      expect(g.handsPlayed, greaterThanOrEqualTo(3));
+      expect(g.handsPlayed, 1);
+      expect(g.awaiting, unorderedEquals([0, 1, 2]));
+      final v = g.view(0);
+      expect(v.moves.map((m) => m.id), ['next']);
+      expect(v.piles.where((p) => p.id.startsWith('shown')), hasLength(3));
+      expect(v.piles.first.cards, hasLength(5));
+      expect(v.status, contains('wins'));
+      expect(v.seatPileCards, 2);
+
+      // Pressing Next hand waits for the others.
+      g.play(0, 'next');
+      expect(g.betweenHands, isTrue);
+      expect(g.awaiting, unorderedEquals([1, 2]));
+      expect(g.view(0).moves, isEmpty);
+      expect(g.view(0).status, contains('Waiting for'));
+      g.play(1, 'next');
+      g.play(2, 'next');
+
+      // The next hand starts with no cards left over from the last.
+      expect(g.betweenHands, isFalse);
       for (var seat = 0; seat < 3; seat++) {
         final v = g.view(seat);
         expect(v.piles.map((p) => p.id), ['board']);
-        expect(v.seatPileCards, 0);
+        expect(v.piles.first.cards, isEmpty);
       }
+    });
+
+    test('players out of chips are not waited on, and bots press Next', () {
+      final g = TexasHoldem(['A', 'B', 'C'], random: Random(2));
+      const bot = TexasHoldemBot();
+      final rng = Random(1);
+      // Bots play every seat; the game still runs to the end.
+      for (var i = 0; i < 20000 && !g.isOver; i++) {
+        final s = g.awaiting.first;
+        g.play(s, bot.choose(g.view(s), rng));
+        if (g.betweenHands) {
+          expect(g.awaiting.every((s) => g.table.seats[s].chips > 0), isTrue);
+        }
+      }
+      expect(g.isOver, isTrue);
     });
 
     test('card conversion round-trips', () {

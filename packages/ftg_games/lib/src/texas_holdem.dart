@@ -23,6 +23,17 @@ class TexasHoldem extends CardGame {
   cte.HandOutcome? lastOutcome;
   int handsPlayed = 0;
 
+  /// Between hands: the last hand's showdown stays on the table until
+  /// every player still in the game presses "Next hand".
+  bool betweenHands = false;
+  final List<bool> _ready;
+
+  /// The last hand's final board, the cards each player showed (none when
+  /// everyone else folded), and who won, shown between hands.
+  List<Card> lastBoard = [];
+  Map<int, List<Card>> lastShown = {};
+  List<({int seat, int chips, String how})> lastWins = [];
+
   TexasHoldem(
     super.names, {
     super.random,
@@ -30,7 +41,8 @@ class TexasHoldem extends CardGame {
     this.smallBlind = 10,
     this.blindLevelHands = 10,
     this.maxHands = 200,
-  }) : lastAction = List.filled(names.length, null) {
+  }) : lastAction = List.filled(names.length, null),
+       _ready = List.filled(names.length, false) {
     if (names.length < 2 || names.length > 9) {
       throw ArgumentError("Texas Hold'em needs 2 to 9 players");
     }
@@ -88,6 +100,9 @@ class TexasHoldem extends CardGame {
       table = _newTable(old.seats)..dealerIndex = old.dealerIndex;
       addLog('Blinds are now $smallBlind/$bigBlind.');
     }
+    betweenHands = false;
+    lastShown = {};
+    lastBoard = [];
     table.deck = cte.Deck.shuffled(random: random);
     table.startHand(deck: table.deck);
     lastAction.fillRange(0, names.length, null);
@@ -100,7 +115,14 @@ class TexasHoldem extends CardGame {
 
   @override
   List<int> get awaiting {
-    if (isOver || table.outcome != null) return const [];
+    if (isOver) return const [];
+    if (betweenHands) {
+      return [
+        for (final s in withChips)
+          if (!_ready[s]) s,
+      ];
+    }
+    if (table.outcome != null) return const [];
     final s = table.currentSeat;
     return s == null ? const [] : [int.parse(s.id)];
   }
@@ -108,6 +130,7 @@ class TexasHoldem extends CardGame {
   @override
   List<MoveOption> moves(int seat) {
     if (!awaiting.contains(seat)) return const [];
+    if (betweenHands) return const [MoveOption('next', 'Next hand')];
     final id = '$seat';
     final s = table.seat(id);
     final owe = table.toCall(id);
@@ -140,6 +163,11 @@ class TexasHoldem extends CardGame {
   @override
   void play(int seat, String moveId) {
     requireMove(seat, moveId);
+    if (moveId == 'next') {
+      _ready[seat] = true;
+      if (awaiting.isEmpty) _startHand();
+      return;
+    }
     final id = '$seat';
     final name = names[seat];
     final owe = table.toCall(id);
@@ -164,6 +192,16 @@ class TexasHoldem extends CardGame {
   void _finishHand() {
     final o = table.outcome!;
     lastOutcome = o;
+    lastBoard = [
+      for (final c in table.fullBoard.take(table.revealedCount)) fromCte(c),
+    ];
+    lastShown = o.byFold
+        ? {}
+        : {
+            for (final id in o.hands.keys)
+              int.parse(id): [for (final c in table.seat(id).hole) fromCte(c)],
+          };
+    lastWins = [];
     for (final e in o.payouts.entries) {
       if (e.value <= 0) continue;
       final i = int.parse(e.key);
@@ -171,6 +209,7 @@ class TexasHoldem extends CardGame {
           ? ''
           : ' with ${o.hands[e.key]?.rank.label ?? 'the best hand'}';
       addLog('${names[i]} wins ${e.value}$how.');
+      lastWins.add((seat: i, chips: e.value, how: how));
     }
     handsPlayed++;
     for (var i = 0; i < names.length; i++) {
@@ -179,7 +218,10 @@ class TexasHoldem extends CardGame {
         addLog('${names[i]} is out of chips.');
       }
     }
-    if (!isOver) _startHand();
+    if (isOver) return;
+    // Hold the showdown on the table until everyone still playing is ready.
+    betweenHands = true;
+    _ready.fillRange(0, names.length, false);
   }
 
   @override
@@ -202,6 +244,17 @@ class TexasHoldem extends CardGame {
     if (isOver) {
       final w = placements.indexOf(0);
       status = w == seat ? 'You win the table!' : '${names[w]} wins the table.';
+    } else if (betweenHands) {
+      final lastResult = [
+        for (final w in lastWins)
+          w.seat == seat
+              ? 'You win ${w.chips}${w.how}.'
+              : '${names[w.seat]} wins ${w.chips}${w.how}.',
+      ].join(' ');
+      final waiting = awaiting;
+      status = waiting.contains(seat) || waiting.isEmpty
+          ? lastResult
+          : '$lastResult Waiting for ${names[waiting.first]}.';
     } else if (awaiting.contains(seat)) {
       final owe = t.toCall('$seat');
       status = owe == 0 ? 'Check or bet.' : '$owe to call.';
@@ -228,18 +281,34 @@ class TexasHoldem extends CardGame {
                 '${t.seats[i].chips} chips\n${[if (t.seats[i].streetBet > 0) 'bet ${t.seats[i].streetBet}', if (t.seats[i].folded) 'folded', if (t.seats[i].isAllIn) 'all-in'].join(' · ')}'
                     .trimRight(),
             toAct: awaiting.contains(i),
-            lastAction: lastAction[i],
+            lastAction: betweenHands && _ready[i] ? 'Ready' : lastAction[i],
           ),
       ],
       hand: hole,
       piles: [
         PileView(
           id: 'board',
-          label: 'Board · pot ${t.pot}',
+          label: betweenHands || isOver
+              ? 'Board · pot ${lastOutcome?.payouts.values.fold(0, (a, b) => a + b) ?? 0}'
+              : 'Board · pot ${t.pot}',
           layout: PileLayout.row,
           capacity: 5,
-          cards: [for (final c in t.board) CardSlot(fromCte(c))],
+          cards: [
+            for (final c
+                in betweenHands || isOver ? lastBoard : t.board.map(fromCte))
+              CardSlot(c),
+          ],
         ),
+        // The showdown, until the next hand is dealt.
+        for (final e in lastShown.entries)
+          PileView(
+            id: 'shown${e.key}',
+            label: '${e.key == seat ? 'You' : names[e.key]} showed',
+            owner: e.key,
+            layout: PileLayout.row,
+            capacity: 2,
+            cards: [for (final c in e.value) CardSlot(c)],
+          ),
       ],
       moves: moves(seat),
       status: status,
@@ -250,6 +319,8 @@ class TexasHoldem extends CardGame {
           [names[i], '${t.seats[i].chips}'],
       ],
       over: isOver,
+      // Room in every seat for the cards shown at a showdown.
+      seatPileCards: 2,
       extra: {
         'hole': [for (final c in hole) c.code],
         'board': [for (final c in t.board) fromCte(c).code],
@@ -271,6 +342,8 @@ class TexasHoldemBot extends Bot {
 
   @override
   String choose(TableView view, Random rng) {
+    // Between hands: a computer player is always ready for the next one.
+    if (view.moves.any((m) => m.id == 'next')) return 'next';
     final x = view.extra;
     final brain = cte.PokerBotBrain(
       difficulty: cte.BotDifficulty.values[level.index],
