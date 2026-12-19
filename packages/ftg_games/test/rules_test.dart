@@ -155,6 +155,21 @@ void main() {
       expect(g.handsPlayed, 1);
     });
 
+    test('a new hand starts with no cards left over from the last', () {
+      final g = TexasHoldem(['A', 'B', 'C'], random: Random(4));
+      // Everyone calls or checks, so hands go to a showdown.
+      for (var i = 0; i < 400 && g.handsPlayed < 3 && !g.isOver; i++) {
+        final s = g.awaiting.single;
+        g.play(s, 'call');
+      }
+      expect(g.handsPlayed, greaterThanOrEqualTo(3));
+      for (var seat = 0; seat < 3; seat++) {
+        final v = g.view(seat);
+        expect(v.piles.map((p) => p.id), ['board']);
+        expect(v.seatPileCards, 0);
+      }
+    });
+
     test('card conversion round-trips', () {
       for (final card in fullDeck()) {
         expect(TexasHoldem.fromCte(TexasHoldem.toCte(card)), card);
