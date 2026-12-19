@@ -13,8 +13,8 @@ Two ways to run Folding Table on [CapRover](https://caprover.com):
 [`one-click-app.yml`](https://github.com/foldingtablegames/cards/blob/main/deploy/caprover/one-click-app.yml)
 is a CapRover v5 one-click template.
 Deploy it from the dashboard (Apps → One-Click Apps → Deploy) or with the CLI.
-It pulls the prebuilt image `ghcr.io/foldingtablegames/cards` (published by
-the `Deploy to CapRover` GitHub Actions workflow, so nothing is
+It pulls the prebuilt image `ghcr.io/foldingtablegames/cards` (`latest` is
+the newest release, published by the release workflows), so nothing is
 compiled on the CapRover server. CapRover variables set sensible defaults
 (app name, image tag, container port) that can be changed at deploy time.
 
