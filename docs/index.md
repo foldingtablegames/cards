@@ -104,7 +104,7 @@ post to high-score tables instead.
 | [Deploying with CapRover](caprover.html) | One-click template and CI deployment on a CapRover server |
 | [Player guide](https://foldingtable.games/guide/) | Getting started, playing online, names and ratings |
 | [Developer docs](https://foldingtable.games/developers/) | Architecture, the `CardGame` interface, the server API, adding a game |
-| [Roadmap](https://github.com/foldingtablegames/cards#roadmap) | What's done and what's coming next |
+| [Roadmap](https://github.com/foldingtablegames/cards/blob/main/DEVELOPERS.md#roadmap) | What's done and what's coming next |
 
 ## License
 
