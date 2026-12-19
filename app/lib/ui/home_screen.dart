@@ -193,78 +193,81 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
     ),
-    body: LayoutBuilder(
-      builder: (context, box) {
-        final pad = box.maxWidth < 600 ? 20.0 : 40.0;
-        final big = (box.maxWidth * 0.085).clamp(44.0, 104.0);
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, pad * 1.2, pad, pad),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          const TextSpan(text: 'Pick a '),
-                          TextSpan(
-                            text: 'game',
-                            style: display(big, color: BrandColors.tableRed),
-                          ),
-                          const TextSpan(text: '.'),
-                        ],
+    body: SafeArea(
+      top: false,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final pad = box.maxWidth < 600 ? 20.0 : 40.0;
+          final big = (box.maxWidth * 0.085).clamp(44.0, 104.0);
+          return CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad, pad * 1.2, pad, pad),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(text: 'Pick a '),
+                            TextSpan(
+                              text: 'game',
+                              style: display(big, color: BrandColors.tableRed),
+                            ),
+                            const TextSpan(text: '.'),
+                          ],
+                        ),
+                        style: display(big).copyWith(height: 0.95),
                       ),
-                      style: display(big).copyWith(height: 0.95),
-                    ),
-                    const SizedBox(height: 16),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: const Text(
-                        'Play against the computer, or host a table and '
-                        'share its code with friends. No account needed, no '
-                        'downloads.',
-                        style: TextStyle(
-                          fontSize: 17,
-                          height: 1.45,
-                          color: BrandColors.graphite,
+                      const SizedBox(height: 16),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: const Text(
+                          'Play against the computer, or host a table and '
+                          'share its code with friends. No account needed, no '
+                          'downloads.',
+                          style: TextStyle(
+                            fontSize: 17,
+                            height: 1.45,
+                            color: BrandColors.graphite,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, 0, pad, pad * 1.5),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 320,
-                  // Taller tiles when the system text size is larger, so
-                  // the blurb keeps its three lines.
-                  mainAxisExtent: MediaQuery.textScalerOf(context).scale(144),
-                  crossAxisSpacing: 28,
-                  mainAxisSpacing: 20,
-                ),
-                delegate: SliverChildListDelegate([
-                  for (final g in gameCatalog)
-                    if (g.listed) _GameTile(game: g),
-                ]),
-              ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
-              sliver: SliverToBoxAdapter(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: const PrivacyNote(),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, pad * 1.5),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 320,
+                    // Taller tiles when the system text size is larger, so
+                    // the blurb keeps its three lines.
+                    mainAxisExtent: MediaQuery.textScalerOf(context).scale(144),
+                    crossAxisSpacing: 28,
+                    mainAxisSpacing: 20,
+                  ),
+                  delegate: SliverChildListDelegate([
+                    for (final g in gameCatalog)
+                      if (g.listed) _GameTile(game: g),
+                  ]),
                 ),
               ),
-            ),
-          ],
-        );
-      },
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
+                sliver: SliverToBoxAdapter(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: const PrivacyNote(),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     ),
   );
 

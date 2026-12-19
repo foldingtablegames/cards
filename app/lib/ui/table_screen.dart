@@ -82,27 +82,30 @@ class _TableScreenState extends State<TableScreen> {
           ),
           body: DecoratedBox(
             decoration: style.decoration,
-            child: Theme(
-              data: theme.tableMaterialTheme(Theme.of(context)),
-              child: view == null
-                  ? Center(
-                      child: Text(
-                        widget.session.error ?? 'Dealing…',
-                        style: TextStyle(color: style.text),
+            child: SafeArea(
+              top: false,
+              child: Theme(
+                data: theme.tableMaterialTheme(Theme.of(context)),
+                child: view == null
+                    ? Center(
+                        child: Text(
+                          widget.session.error ?? 'Dealing…',
+                          style: TextStyle(color: style.text),
+                        ),
+                      )
+                    : Stack(
+                        children: [
+                          if (view.extra['solitaire'] == true)
+                            SolitaireBoard(
+                              view: view,
+                              onMove: widget.session.play,
+                            )
+                          else
+                            _Table(view: view, onMove: widget.session.play),
+                          if (view.over) _gameOver(context, view, style),
+                        ],
                       ),
-                    )
-                  : Stack(
-                      children: [
-                        if (view.extra['solitaire'] == true)
-                          SolitaireBoard(
-                            view: view,
-                            onMove: widget.session.play,
-                          )
-                        else
-                          _Table(view: view, onMove: widget.session.play),
-                        if (view.over) _gameOver(context, view, style),
-                      ],
-                    ),
+              ),
             ),
           ),
         );
@@ -211,16 +214,19 @@ class _TableScreenState extends State<TableScreen> {
   void _showLog(BuildContext context, TableView view) =>
       showModalBottomSheet<void>(
         context: context,
-        builder: (_) => ListView(
-          padding: const EdgeInsets.all(16),
-          reverse: true,
-          children: [
-            for (final l in view.log.reversed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text(l),
-              ),
-          ],
+        builder: (_) => SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            reverse: true,
+            children: [
+              for (final l in view.log.reversed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(l),
+                ),
+            ],
+          ),
         ),
       );
 }

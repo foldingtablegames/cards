@@ -21,89 +21,92 @@ class AppearanceScreen extends StatelessWidget {
       final current = themeSettings.data;
       return Scaffold(
         appBar: AppBar(title: const Text('Cards and table')),
-        body: LayoutBuilder(
-          builder: (context, box) {
-            final pad = box.maxWidth < 600 ? 16.0 : 32.0;
-            return ListView(
-              padding: EdgeInsets.fromLTRB(pad, pad, pad, pad * 2),
-              children: [
-                GameTheme(
-                  data: current,
-                  child: _TablePreview(key: const ValueKey('preview')),
-                ),
-                _heading('Deck', 'Card faces and backs.'),
-                _choices([
-                  for (final d in GameThemes.decks)
-                    _Choice(
-                      key: ValueKey('deck-${d.id}'),
-                      selected: d.id == current.deck.id,
-                      title: d.name,
-                      subtitle: d.description,
-                      onTap: () => themeSettings.setDeck(d.id),
-                      preview: GameTheme(
-                        data: GameThemeData(
-                          deck: d,
-                          table: current.table,
-                          avatars: current.avatars,
-                        ),
-                        child: const _DeckSample(),
-                      ),
-                    ),
-                ]),
-                _heading('Table', 'The play surface, seats and buttons.'),
-                _choices([
-                  for (final t in GameThemes.tables)
-                    _Choice(
-                      key: ValueKey('table-${t.id}'),
-                      selected: t.id == current.table.id,
-                      title: t.name,
-                      subtitle: t.description,
-                      onTap: () => themeSettings.setTable(t.id),
-                      preview: GameTheme(
-                        data: GameThemeData(
-                          deck: current.deck,
-                          table: t,
-                          avatars: GameThemes.avatarsFor(
-                            themeSettings.avatarsId,
-                            t,
+        body: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final pad = box.maxWidth < 600 ? 16.0 : 32.0;
+              return ListView(
+                padding: EdgeInsets.fromLTRB(pad, pad, pad, pad * 2),
+                children: [
+                  GameTheme(
+                    data: current,
+                    child: _TablePreview(key: const ValueKey('preview')),
+                  ),
+                  _heading('Deck', 'Card faces and backs.'),
+                  _choices([
+                    for (final d in GameThemes.decks)
+                      _Choice(
+                        key: ValueKey('deck-${d.id}'),
+                        selected: d.id == current.deck.id,
+                        title: d.name,
+                        subtitle: d.description,
+                        onTap: () => themeSettings.setDeck(d.id),
+                        preview: GameTheme(
+                          data: GameThemeData(
+                            deck: d,
+                            table: current.table,
+                            avatars: current.avatars,
                           ),
+                          child: const _DeckSample(),
                         ),
-                        child: const _TableSample(),
                       ),
-                    ),
-                ]),
-                _heading('Avatars', 'Shown beside each player\'s name.'),
-                _choices([
-                  _Choice(
-                    key: const ValueKey('avatars-table'),
-                    selected: themeSettings.avatarsId == null,
-                    title: 'Match table',
-                    subtitle: 'Whatever the table suggests.',
-                    onTap: () => themeSettings.setAvatars(null),
-                    preview: _AvatarSample(style: current.table.avatars),
-                  ),
-                  for (final e in GameThemes.avatars.entries)
+                  ]),
+                  _heading('Table', 'The play surface, seats and buttons.'),
+                  _choices([
+                    for (final t in GameThemes.tables)
+                      _Choice(
+                        key: ValueKey('table-${t.id}'),
+                        selected: t.id == current.table.id,
+                        title: t.name,
+                        subtitle: t.description,
+                        onTap: () => themeSettings.setTable(t.id),
+                        preview: GameTheme(
+                          data: GameThemeData(
+                            deck: current.deck,
+                            table: t,
+                            avatars: GameThemes.avatarsFor(
+                              themeSettings.avatarsId,
+                              t,
+                            ),
+                          ),
+                          child: const _TableSample(),
+                        ),
+                      ),
+                  ]),
+                  _heading('Avatars', 'Shown beside each player\'s name.'),
+                  _choices([
                     _Choice(
-                      key: ValueKey('avatars-${e.key}'),
-                      selected: themeSettings.avatarsId == e.key,
-                      title: e.value.name,
-                      onTap: () => themeSettings.setAvatars(e.key),
-                      preview: _AvatarSample(style: e.value),
+                      key: const ValueKey('avatars-table'),
+                      selected: themeSettings.avatarsId == null,
+                      title: 'Match table',
+                      subtitle: 'Whatever the table suggests.',
+                      onTap: () => themeSettings.setAvatars(null),
+                      preview: _AvatarSample(style: current.table.avatars),
                     ),
-                ]),
-                const SizedBox(height: 32),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton(
-                    onPressed: themeSettings.isDefault
-                        ? null
-                        : themeSettings.reset,
-                    child: const Text('Use the Folding Table default'),
+                    for (final e in GameThemes.avatars.entries)
+                      _Choice(
+                        key: ValueKey('avatars-${e.key}'),
+                        selected: themeSettings.avatarsId == e.key,
+                        title: e.value.name,
+                        onTap: () => themeSettings.setAvatars(e.key),
+                        preview: _AvatarSample(style: e.value),
+                      ),
+                  ]),
+                  const SizedBox(height: 32),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton(
+                      onPressed: themeSettings.isDefault
+                          ? null
+                          : themeSettings.reset,
+                      child: const Text('Use the Folding Table default'),
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       );
     },
