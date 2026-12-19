@@ -1,0 +1,76 @@
+# Pull request checks for the release flow (https://foldingtable.games/developers/releases.html).
+#
+# Into `main`: the job `release-candidate` passes only for a pull request
+# from staging/vX.Y.Z whose head commit is tagged vX.Y.Z-rcN, whose VERSION
+# says X.Y.Z, and which already contains everything on `main`. Make it a
+# required status check on `main` so nothing else can merge there.
+#
+# Into staging/vX.Y.Z: the job `staging-version` only warns when VERSION
+# does not match the branch yet, as a reminder to bump it before rc0.
+name: Release checks
+
+on:
+  pull_request:
+    branches: [main, 'staging/**']
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  release-candidate:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check the release candidate
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! [[ "$HEAD_REF" =~ ^staging/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Only a staging/vX.Y.Z branch can merge into main; target the open staging branch instead"
+            exit 1
+          fi
+          VER="${BASH_REMATCH[1]}"
+          FILE_VER=$(tr -d ' \n\r' < VERSION)
+          if [ "$FILE_VER" != "$VER" ]; then
+            echo "::error::VERSION says $FILE_VER but the branch is $HEAD_REF"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VER" > /dev/null; then
+            echo "::error::v$VER is already released"
+            exit 1
+          fi
+          RC=$(git tag --points-at "$HEAD_SHA" | grep -E "^v$VER-rc[0-9]$" | sort -V | tail -n 1 || true)
+          if [ -z "$RC" ]; then
+            echo "::error::The head of $HEAD_REF is not a release candidate; tag it v$VER-rcN, let it deploy to rc.foldingtable.cards, then re-run this check"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor origin/main "$HEAD_SHA"; then
+            echo "::error::$HEAD_REF is missing commits from main; merge main into it and tag a new candidate"
+            exit 1
+          fi
+          echo "$HEAD_REF at $RC can be released as v$VER"
+
+  staging-version:
+    if: startsWith(github.base_ref, 'staging/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Compare VERSION with the staging branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          VER="${BASE_REF#staging/v}"
+          FILE_VER=$(tr -d ' \n\r' < VERSION)
+          if [ "$FILE_VER" != "$VER" ]; then
+            echo "::warning::VERSION says $FILE_VER but this targets $BASE_REF; bump VERSION (and app/pubspec.yaml) to $VER before tagging $BASE_REF-rc0"
+          fi

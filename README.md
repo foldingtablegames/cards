@@ -143,15 +143,23 @@ CapRover (see [Deploying with CapRover](https://docs.foldingtable.cards/caprover
 
 ## Releases and deployment
 
-The version lives in [`VERSION`](VERSION); merges to `main` are tagged
-`vX.Y.Z`, released on GitHub, and the patch version is bumped automatically
-(the [Release](.github/workflows/release.yml) workflow). Branches deploy
-through [CapRover](https://caprover.com) continuously:
+Development happens on one staging branch per version, `staging/vX.Y.Z`.
+**Open pull requests against the open staging branch, not `main`.**
+Release candidates are tags on that branch: `vX.Y.Z-rc0` for the first
+staging build, then `-rc1` to `-rc9` for beta builds. Each candidate tag
+deploys to [rc.foldingtable.cards](https://rc.foldingtable.cards) (the
+[Deploy release candidate](.github/workflows/deploy-rc.yml) workflow;
+back-to-back tags are batched into one deploy). Only an approved candidate
+merges into `main`, where the [Release](.github/workflows/release.yml)
+workflow tags it `vX.Y.Z` and opens the next staging branch. The version
+lives in [`VERSION`](VERSION). The full rules are in
+[Branches and releases](https://foldingtable.games/developers/releases.html).
 
-| Branch | CapRover app | URL |
+| Ref | CapRover app | URL |
 | --- | --- | --- |
-| `dev-server` | `foldingtable` (tag `dev`) | https://foldingtable.cards |
-| `server` | `foldingtable` (tag `prod`) | https://foldingtable.cards |
+| `vX.Y.Z-rcN` tags | rc app (`staging` environment) | https://rc.foldingtable.cards |
+| `dev-server` branch | `foldingtable` (tag `dev`) | https://foldingtable.cards |
+| `server` branch | `foldingtable` (tag `prod`) | https://foldingtable.cards |
 
 ## Adding a game
 
