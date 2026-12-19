@@ -1,4 +1,4 @@
-import 'package:cardhouse_ui/cardhouse_ui.dart';
+import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import 'services/presence.dart';

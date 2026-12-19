@@ -6,7 +6,7 @@ import 'brand.dart';
 
 /// The full privacy policy, on the Folding Table Games website.
 final privacyUrl = Uri.parse(
-  'https://foldingtablegames.github.io/privacy.html',
+  'https://foldingtable.games/privacy.html',
 );
 
 /// The promise, in one place, so every screen says the same thing.

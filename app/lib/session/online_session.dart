@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../services/profile.dart';
@@ -26,6 +26,9 @@ class RoomState {
   final int? you;
   final List<RoomSeat> seats;
 
+  /// House rules the host picked, if any.
+  final Map<String, Object?>? options;
+
   RoomState.fromJson(Map<String, dynamic> j)
     : code = j['code'] as String,
       game = j['game'] as String,
@@ -34,6 +37,7 @@ class RoomState {
       finished = j['finished'] as bool,
       host = j['host'] as bool,
       you = j['you'] as int?,
+      options = (j['options'] as Map?)?.cast<String, Object?>(),
       seats = [
         for (final s in j['seats'] as List)
           RoomSeat(
@@ -69,13 +73,18 @@ class OnlineSession extends GameSession {
     _connect();
   }
 
-  factory OnlineSession.host(String game, int players, {bool rated = false}) =>
-      OnlineSession._({
-        't': 'create',
-        'game': game,
-        'players': players,
-        'rated': rated,
-      });
+  factory OnlineSession.host(
+    String game,
+    int players, {
+    bool rated = false,
+    Map<String, Object?>? options,
+  }) => OnlineSession._({
+    't': 'create',
+    'game': game,
+    'players': players,
+    'rated': rated,
+    'options': ?options,
+  });
 
   factory OnlineSession.join(String code) =>
       OnlineSession._({'t': 'join', 'code': code.trim().toUpperCase()});

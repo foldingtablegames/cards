@@ -1,7 +1,8 @@
 import 'dart:math';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_ui/cardhouse_ui.dart';
+import 'package:flutter/gestures.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
@@ -59,6 +60,17 @@ class _TableScreenState extends State<TableScreen> {
                   tooltip: 'Scores',
                   icon: const Icon(Icons.leaderboard_outlined),
                   onPressed: () => _showScores(context, view),
+                ),
+              // Games that let you give up (Gin Rummy) get a flag here,
+              // behind a confirmation; Solitaire's board has its own.
+              if (view != null &&
+                  view.extra['solitaire'] != true &&
+                  view.moves.any((m) => m.id == 'resign'))
+                IconButton(
+                  key: const ValueKey('resign'),
+                  tooltip: 'Give up',
+                  icon: const Icon(Icons.flag_outlined),
+                  onPressed: () => _confirmResign(context),
                 ),
               if (view != null)
                 IconButton(
@@ -173,6 +185,29 @@ class _TableScreenState extends State<TableScreen> {
     ),
   );
 
+  Future<void> _confirmResign(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Give up this game?'),
+        content: const Text('Your opponent wins the game.'),
+        actions: [
+          TextButton(
+            key: const ValueKey('resign-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep playing'),
+          ),
+          FilledButton(
+            key: const ValueKey('resign-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Give up'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) widget.session.play('resign');
+  }
+
   void _showLog(BuildContext context, TableView view) =>
       showModalBottomSheet<void>(
         context: context,
@@ -229,26 +264,40 @@ class _Metrics {
   final double seatCardW;
   final int seatPileCards;
 
+  /// Rows of opponents: seats wrap onto more rows on a narrow screen.
+  final int seatRows;
+
   /// How much the system text size enlarges text (1 at the default size).
   final double text;
 
   _Metrics(BoxConstraints box, int opponents, this.seatPileCards, this.text)
-    : cardW = min(
+    : seatRows = _rows(box.maxWidth, opponents),
+      cardW = min(
         min(90.0, max(44.0, box.maxWidth / 11)),
         // Short screens (a phone on its side) get smaller cards so the
         // hand still fits under the seats.
         max(40.0, box.maxHeight * 0.15),
       ),
-      seatW = opponents == 0
-          ? 150
-          : ((box.maxWidth - 16 - 8 * (opponents - 1)) / opponents).clamp(
-              104.0,
-              170.0,
-            ),
+      seatW = _seatW(box.maxWidth, opponents),
       seatCardW = min(
         min(48.0, max(30.0, box.maxWidth / 22)),
         max(26.0, box.maxHeight * 0.1),
       );
+
+  static double _seatW(double width, int opponents) => opponents == 0
+      ? 150
+      : ((width - 16 - 8 * (opponents - 1)) / opponents).clamp(104.0, 170.0);
+
+  /// How many rows the seats take: they sit 8 apart in the width left
+  /// after 8 px of padding on each side.
+  static int _rows(double width, int opponents) {
+    if (opponents <= 1) return 1;
+    final perRow = max(
+      1,
+      ((width - 8) / (_seatW(width, opponents) + 8) + 1e-6).floor(),
+    );
+    return (opponents / perRow).ceil();
+  }
 
   /// A seat's name line (14 px bold).
   double get nameH => 20 * text;
@@ -268,8 +317,24 @@ class _Metrics {
 
   double get backW => seatCardW * 0.7;
   double get backH => backW / cardAspect;
+
+  /// Cards a seat has played or shown: halfway between the seat's small
+  /// cards and the full-size cards in the middle of the table, so they are
+  /// easy to read, but never wider than fits across the seat. Two shown
+  /// cards sit side by side (Hold'em); more fan out (Cribbage, Go Fish).
+  double get seatPileCardW {
+    final room = seatW - 16;
+    final n = seatPileCards;
+    final fits = n <= 1
+        ? room
+        : n == 2
+        ? (room - 4) / 2
+        : room / (1 + 0.35 * (n - 1));
+    return max(seatCardW, min((seatCardW + cardW) / 2, fits));
+  }
+
   double get pileH =>
-      seatPileCards == 0 ? 0 : seatCardW / cardAspect + lineH + 4;
+      seatPileCards == 0 ? 0 : seatPileCardW / cardAspect + lineH + 4;
   double get seatH =>
       16 +
       nameH +
@@ -283,7 +348,7 @@ class _Metrics {
 
   /// Everything but the middle of the table.
   double get fixedH =>
-      seatH + 16 + statusH + buttonsH + meH + handH + 8 + pileH;
+      seatRows * (seatH + 8) + 8 + statusH + buttonsH + meH + handH + 8 + pileH;
 
   /// The least the middle of the table needs: one row of piles.
   double get middleMinH => cardW / cardAspect + lineH + 8;
@@ -384,7 +449,7 @@ class _Table extends StatelessWidget {
         );
         final buttons = _MoveEntry.collect([
           for (final mv in view.moves)
-            if (mv.card == null && mv.pile == null) mv,
+            if (mv.card == null && mv.pile == null && mv.id != 'resign') mv,
         ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;
@@ -476,30 +541,25 @@ class _Table extends StatelessWidget {
             SizedBox(
               key: const ValueKey('buttons'),
               height: m.buttonsH,
-              child: Center(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: [
-                      for (final e in buttons)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: e.moves.first.group == null
-                              ? FilledButton(
-                                  style: buttonStyle,
-                                  onPressed: () => _run(context, e),
-                                  child: Text(e.label),
-                                )
-                              : FilledButton.tonal(
-                                  style: buttonStyle,
-                                  onPressed: () => _run(context, e),
-                                  child: Text(e.label),
-                                ),
-                        ),
-                    ],
-                  ),
-                ),
+              child: _ButtonRow(
+                barColor: style.textMuted,
+                children: [
+                  for (final e in buttons)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: e.moves.first.group == null
+                          ? FilledButton(
+                              style: buttonStyle,
+                              onPressed: () => _run(context, e),
+                              child: Text(e.label),
+                            )
+                          : FilledButton.tonal(
+                              style: buttonStyle,
+                              onPressed: () => _run(context, e),
+                              child: Text(e.label),
+                            ),
+                    ),
+                ],
               ),
             ),
             SizedBox(
@@ -676,7 +736,7 @@ class _Table extends StatelessWidget {
   /// A seat's own pile, shrunk to fit the room every seat keeps for it.
   Widget _seatPile(BuildContext context, PileView? p, _Metrics m) {
     final boxW = m.seatW - 16;
-    final cardH = m.seatCardW / cardAspect;
+    final cardH = m.seatPileCardW / cardAspect;
     return SizedBox(
       width: boxW,
       height: m.pileH,
@@ -692,8 +752,8 @@ class _Table extends StatelessWidget {
                     child: _cards(
                       context,
                       p,
-                      m.seatCardW,
-                      max(pileWidth(p, m.seatCardW), m.seatCardW),
+                      m.seatPileCardW,
+                      max(pileWidth(p, m.seatPileCardW), m.seatPileCardW),
                     ),
                   ),
                 ),
@@ -711,6 +771,75 @@ class _Table extends StatelessWidget {
             ),
     );
   }
+}
+
+/// The row of action buttons. When there are more than fit (a Spades bid
+/// from Nil to 13), the row scrolls sideways: a bar under the buttons shows
+/// that there are more, and the row scrolls by touch, trackpad, mouse drag
+/// or mouse wheel, so no button is out of reach on a phone or a computer.
+class _ButtonRow extends StatefulWidget {
+  final List<Widget> children;
+  final Color barColor;
+
+  const _ButtonRow({required this.children, required this.barColor});
+
+  @override
+  State<_ButtonRow> createState() => _ButtonRowState();
+}
+
+class _ButtonRowState extends State<_ButtonRow> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A mouse wheel scrolls up and down; turn that into sideways movement.
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || !_scroll.hasClients) return;
+    final pos = _scroll.position;
+    final delta = event.scrollDelta.dx != 0
+        ? event.scrollDelta.dx
+        : event.scrollDelta.dy;
+    if (delta == 0 || pos.maxScrollExtent <= 0) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      _scroll.jumpTo(
+        (pos.pixels + delta).clamp(pos.minScrollExtent, pos.maxScrollExtent),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Listener(
+      onPointerSignal: _wheel,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+          scrollbars: false,
+        ),
+        // The bar sits in the spare room under the buttons, and only shows
+        // when the row is wider than the screen.
+        child: RawScrollbar(
+          controller: _scroll,
+          thumbVisibility: true,
+          thickness: 3,
+          radius: const Radius.circular(2),
+          crossAxisMargin: 1,
+          mainAxisMargin: 8,
+          thumbColor: widget.barColor.withValues(alpha: 0.6),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 6),
+            child: Row(children: widget.children),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// One opponent. Every part has a fixed height and text is clipped to fit,

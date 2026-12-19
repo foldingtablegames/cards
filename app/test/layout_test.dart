@@ -1,16 +1,21 @@
 import 'dart:math';
 
-import 'package:cardhouse/session/local_session.dart';
-import 'package:cardhouse/ui/table_screen.dart';
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:cardhouse_games/cardhouse_games.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ftg/session/local_session.dart';
+import 'package:ftg/ui/table_screen.dart';
+import 'package:ftg_core/ftg_core.dart';
+import 'package:ftg_games/ftg_games.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 /// Seats, the status line, the button row and the hand must not move or
 /// change size while a game is played. Only rotating or resizing may.
 void main() {
-  const screens = {'landscape': Size(1280, 800), 'portrait': Size(400, 860)};
+  const screens = {
+    'landscape': Size(1280, 800),
+    'portrait': Size(400, 860),
+    // A small phone: six players wrap the seats onto two rows.
+    'small phone': Size(375, 667),
+  };
   for (final def in gameRegistry.values) {
     for (final e in screens.entries) {
       testWidgets('${def.info.name} (${e.key}): layout stays put', (

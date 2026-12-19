@@ -1,5 +1,5 @@
-import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:ftg_core/ftg_core.dart';
 
 /// A game the table screen is showing, local or online.
 abstract class GameSession extends ChangeNotifier {

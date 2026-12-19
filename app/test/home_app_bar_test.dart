@@ -1,6 +1,6 @@
-import 'package:cardhouse/main.dart';
-import 'package:cardhouse/ui/brand.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ftg/main.dart';
+import 'package:ftg/ui/brand.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:shared_preferences/shared_preferences.dart';
 

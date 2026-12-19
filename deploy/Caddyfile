@@ -1,5 +1,5 @@
-{$CARDHOUSE_DOMAIN} {
+{$FTG_DOMAIN} {
 	encode zstd gzip
 	# Caddy proxies WebSocket upgrades (/ws) with no extra settings.
-	reverse_proxy cardhouse:8080
+	reverse_proxy ftg:8080
 }

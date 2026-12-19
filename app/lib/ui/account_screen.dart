@@ -1,5 +1,5 @@
-import 'package:cardhouse_core/cardhouse_core.dart';
 import 'package:flutter/services.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../services/account_api.dart';

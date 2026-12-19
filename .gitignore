@@ -5,3 +5,4 @@ data/
 .idea/
 .vscode/
 packages/*/pubspec.lock
+docs/_site/

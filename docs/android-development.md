@@ -2,8 +2,9 @@
 
 The Android app is the same Flutter app as the web build (`app/`), packaged
 for Android. Work on it happens on the **`dev-android`** branch, which
-merges into `dev` like any other feature work. The roadmap (store rules,
-phone polish, releases) is in [mobile-app-plan.md](mobile-app-plan.md).
+goes into a `staging/v{VERSION}` branch for release like any other feature
+work. The roadmap (store rules, phone polish, releases) is in
+[plans/mobile-app-plan.md](../plans/mobile-app-plan.md).
 
 ## Set up a Windows 11 PC
 
@@ -74,11 +75,12 @@ at build time from `app/config/` (see [its README](../app/config/README.md)):
 - `-Server none`: no server; solo and bot games still work.
 
 On a real phone over USB, use `prod`, or run `adb reverse tcp:8080 tcp:8080`
-and build with `--dart-define=CARDHOUSE_SERVER=http://localhost:8080`.
+and build with `--dart-define=FTG_SERVER=http://localhost:8080`.
 
 ## What's set up in `app/android`
 
-- **Application id `cards.foldingtable`** (the domain reversed). Debug
+- **Application id `com.foldingtablegames.cards`**, the same as the iOS
+  bundle id. Debug
   builds add `.debug` and show as "Folding Table (dev)", so they can sit
   next to a store install. The id can't change after the first Play upload.
 - `INTERNET` permission in the main manifest (release builds need it for

@@ -5,7 +5,7 @@
 # saves its store on SIGTERM — so the trap forwards it and waits for the
 # save before Caddy goes down.
 
-/app/cardhouse-server &
+/app/ftg-server &
 server_pid=$!
 
 term() {

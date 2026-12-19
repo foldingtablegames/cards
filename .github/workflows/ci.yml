@@ -1,8 +1,8 @@
-name: Test and deploy to GitHub Pages
+name: Test
 
 on:
   push:
-    branches: [main, dev, dev-server, dev-android, server]
+    branches: [main, 'staging/**', dev-android]
   pull_request:
   workflow_dispatch:
 
@@ -25,19 +25,12 @@ jobs:
 
       - name: Shared packages and server
         run: |
-          for d in packages/cardhouse_core packages/cardhouse_games server; do
+          for d in packages/ftg_core packages/gin_rummy packages/ftg_games server; do
             (cd $d && dart pub get && dart analyze --fatal-infos && dart test)
           done
 
-      - name: Cardhouse UI
-        working-directory: packages/cardhouse_ui
-        run: |
-          flutter pub get
-          flutter analyze
-          flutter test
-
-      - name: Gin Rummy
-        working-directory: packages/gin_rummy
+      - name: FTG UI
+        working-directory: packages/ftg_ui
         run: |
           flutter pub get
           flutter analyze
@@ -49,14 +42,6 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-
-      # The Pages site is a static moved notice (the game is self-hosted
-      # now), not the app itself. Upload only on main — other branches and
-      # PRs build and test only.
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: pages
 
   # Builds a debug APK so Android-side breakage (Gradle, manifest,
   # plugins) shows up in every PR, and keeps it for 14 days to sideload.
@@ -82,17 +67,3 @@ jobs:
           name: folding-table-debug-apk
           path: app/build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
-
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
