@@ -122,13 +122,19 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
       builder: (context, box) {
         final cols = _topRow.length;
         const gap = 6.0;
-        final w = min(96.0, (box.maxWidth - 16 - gap * (cols - 1)) / cols);
+        const barH = 56.0;
+        // Cards fit the width, and on a short screen (a phone on its side)
+        // also the height: the top row and a fanned column must both fit
+        // above the bar.
+        final w = min(
+          min(96.0, (box.maxWidth - 16 - gap * (cols - 1)) / cols),
+          max(24.0, (box.maxHeight - 8 - 16 - barH - 8) / 3.4 * cardAspect),
+        );
         final h = w / cardAspect;
         final left = (box.maxWidth - (w * cols + gap * (cols - 1))) / 2;
         double x(int col) => left + col * (w + gap);
         const top = 8.0;
         final tableTop = top + h + 16;
-        const barH = 56.0;
         final columnH = box.maxHeight - tableTop - barH - 8;
         final tableau = _tableau;
         return Stack(
@@ -344,18 +350,31 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
+          // Shrinks on a narrow screen rather than cutting off the clock.
           Expanded(
-            child: Text(
-              'Score ${view.extra['score']} · Moves ${view.extra['moves']} · ${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: style.text, fontWeight: FontWeight.w600),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Score ${view.extra['score']} · Moves ${view.extra['moves']} · ${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
+                maxLines: 1,
+                style: TextStyle(
+                  color: style.text,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           if (has.contains('finish'))
             Padding(
               padding: const EdgeInsets.only(left: 8),
               child: FilledButton(
+                // Fits the bar: the theme's padding is taller than it.
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  minimumSize: const Size(56, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: () => widget.onMove('finish'),
                 child: const Text('Finish'),
               ),

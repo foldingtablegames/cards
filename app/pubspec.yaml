@@ -1,5 +1,5 @@
 name: cardhouse
-description: "Folding Table: classic card games in the browser, alone or with friends. No accounts."
+description: "Folding Table: classic card games in the browser, alone or with friends. No account needed."
 publish_to: 'none'
 version: 0.1.1+1
 
@@ -15,6 +15,8 @@ dependencies:
   web_socket_channel: ^3.0.3
   url_launcher: ^6.3.0
   flutter_svg: ^2.0.0
+  # QR codes for linking another device (BSD-3-Clause).
+  qr_flutter: ^4.1.0
   cardhouse_core:
     path: ../packages/cardhouse_core
   cardhouse_games:

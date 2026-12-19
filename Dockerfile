@@ -22,7 +22,9 @@ RUN apt-get update \
 ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
 COPY . .
-RUN cd app && flutter pub get && flutter build web --release
+# --no-web-resources-cdn bundles CanvasKit, so browsers never fetch it from
+# Google's CDN (see PRIVACY.md).
+RUN cd app && flutter pub get && flutter build web --release --no-web-resources-cdn
 
 FROM mirror.gcr.io/library/dart:stable AS server
 WORKDIR /src

@@ -10,7 +10,12 @@ import 'package:material_ui/material_ui.dart' hide Card;
 /// Seats, the status line, the button row and the hand must not move or
 /// change size while a game is played. Only rotating or resizing may.
 void main() {
-  const screens = {'landscape': Size(1280, 800), 'portrait': Size(400, 860)};
+  const screens = {
+    'landscape': Size(1280, 800),
+    'portrait': Size(400, 860),
+    // A small phone: six players wrap the seats onto two rows.
+    'small phone': Size(375, 667),
+  };
   for (final def in gameRegistry.values) {
     for (final e in screens.entries) {
       testWidgets('${def.info.name} (${e.key}): layout stays put', (

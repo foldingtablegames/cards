@@ -2,11 +2,13 @@
 /// one to its catalog entry and computer players.
 library;
 
+export 'src/blackjack.dart';
 export 'src/bridge.dart';
 export 'src/canasta.dart';
 export 'src/crazy_eights.dart';
 export 'src/cribbage.dart';
 export 'src/euchre.dart';
+export 'src/gin_rummy.dart';
 export 'src/go_fish.dart';
 export 'src/hearts.dart';
 export 'src/kings_corner.dart';

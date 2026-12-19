@@ -8,8 +8,10 @@
 ![social-preview](assets/brand/banners/github-social-preview-1280x640.png)
 
 Classic card games in the browser, alone against the computer or online
-with friends. No accounts: pick a username if you want your scores and
-skill rating on the leaderboards.
+with friends. **No account or personal details needed to play.** Pick a
+username if you want your scores and skill rating on the leaderboards, and
+add an optional passkey account to keep that name on every device. Account
+details are never shared with or sold to anyone: see [PRIVACY.md](PRIVACY.md).
 
 The app is called **Folding Table**. Package names, environment variables
 and Docker service names still use `cardhouse`, so existing servers and
@@ -23,9 +25,10 @@ guide and the developer docs are at [foldingtable.games](https://foldingtable.ga
 
 | Game | Status | Players | Online | Rated as |
 | --- | --- | --- | --- | --- |
-| Gin Rummy | Playable (own screens, [`packages/gin_rummy`](packages/gin_rummy)) | 2 | Planned | Individual |
+| Gin Rummy (with house rules) | Playable | 2 | Yes | Individual |
 | Crazy Eights | Playable | 2–7 | Yes | Individual |
 | Texas Hold'em | Playable | 2–9 | Yes | Individual |
+| Blackjack (against the dealer, ten hands) | Playable | 1–7 | Yes | Individual (by chips) |
 | Hearts | Playable | 4 | Yes | Individual |
 | Old Maid | Playable | 2–6 | Yes | Individual |
 | Go Fish | Playable | 2–6 | Yes | Individual |
@@ -48,7 +51,7 @@ guide and the developer docs are at [foldingtable.games](https://foldingtable.ga
 packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
 packages/cardhouse_games/  Rules engines + computer players for each game
 packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
-packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
+packages/gin_rummy/        Gin Rummy's rules engine and computer players (used by cardhouse_games)
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 ```
@@ -88,11 +91,21 @@ Reloading the page puts you back in your seat; if you're gone for more than a
 minute a computer plays for you.
 
 **Names, ratings, leaderboards.** Claiming a username gives your browser a
-secret token (shown as a recovery code to move to another device). Quick
+secret token; the server keeps only its hash. Quick
 match pairs players of similar rating, widening the search the longer you
 wait, and every quick-match game is rated. Leaderboards show a cautious
 TrueSkill estimate (μ − 3σ) scaled so new players start at 1000. Solo
 games will post to high-score tables instead.
+
+**Optional accounts.** A name becomes an account by adding a passkey: no
+email, no password. Accounts sign in on any device with the passkey, by
+scanning a QR code from a signed-in device, or with a one-time recovery
+code (an emailed link too, if the server has SMTP and the player added an
+address, stored only as a keyed hash). They add a rating history, an
+opt-in public profile, and friends who can see each other online and invite
+each other to tables. Players can download or delete everything from the
+account screen. Details: [plans/accounts.md](plans/accounts.md), privacy
+promises: [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
@@ -106,7 +119,7 @@ git clone https://github.com/foldingtablegames/cards.git
 # Engines and server
 (cd packages/cardhouse_games && dart test)
 (cd packages/cardhouse_ui && flutter test)
-(cd packages/gin_rummy && flutter test)
+(cd packages/gin_rummy && dart test)
 (cd server && dart test)
 (cd server && dart run bin/server.dart)        # http://localhost:8080
 
@@ -160,13 +173,14 @@ through [CapRover](https://caprover.com) continuously:
 3. **Rummy family**: done (Rummy, Rummy 500 on a shared tap-to-select
    meld base; Canasta and Kings Corner stand alone). Canasta uses two decks
    with 2s as the only wild cards, since the shared assets have no jokers.
-4. **Gin Rummy online**: move its engine (`packages/gin_rummy/lib/engine`)
-   onto `CardGame` so it uses the same rooms, quick match and ratings.
+4. **Gin Rummy online**: done. Its engine (`packages/gin_rummy`) runs on
+   `CardGame`, so it uses the same table, rooms, quick match and ratings.
+   House rules apply to games against the computer and hosted tables.
 5. **Poker variants** on `card_table_engine`: Five-Card Draw, Omaha,
    Seven-Card Stud.
 6. **More Solitaire variants** (Pyramid, Golf solitaire, Yukon). Cribbage is
    done, with a pegging board drawn above the table.
-7. **New games, first wave**: Blackjack, Golf (6-card).
+7. **New games, first wave**: Blackjack (done), Golf (6-card).
 8. **New games, second wave**: Cheat (I Doubt It).
    Also Deuces (Big Two, a shedding game where 2s rank highest), Deuces with
    European rules, and Acey Deucey (In-Between, bet on whether the next card
