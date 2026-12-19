@@ -30,6 +30,15 @@ class TableScreen extends StatefulWidget {
   State<TableScreen> createState() => _TableScreenState();
 }
 
+/// Your line under the buttons: name followed by each of the seat's detail
+/// lines. Games leave individual detail lines empty (Bridge and Pinochle
+/// before you have bid, Cribbage when you aren't the dealer), so empty lines
+/// are dropped instead of leaving doubled or trailing separator dots (#45).
+String seatLine(SeatView me) => [
+      me.name,
+      ...me.detail.split('\n').where((l) => l.trim().isNotEmpty),
+    ].join(' · ');
+
 class _TableScreenState extends State<TableScreen> {
   @override
   void dispose() {
@@ -567,7 +576,7 @@ class _Table extends StatelessWidget {
               child: me == null
                   ? null
                   : Text(
-                      '${me.name} · ${me.detail.replaceAll('\n', ' · ')}',
+                      seatLine(me),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: style.textMuted),
