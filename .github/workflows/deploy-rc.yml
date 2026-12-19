@@ -159,19 +159,29 @@ jobs:
 
       - name: Deploy to CapRover
         # The same call caprover/deploy-from-github makes, with curl (see
-        # deploy-caprover.yml for why).
+        # deploy-caprover.yml for why), on CapRover's v2 API: newer CapRover
+        # servers refuse the old /api/ path. CapRover answers HTTP 200 even
+        # when it refuses a deploy, so check its own status code too.
         run: |
           payload=$(jq -n \
             --arg image "$IMAGE" \
             --arg hash "$SHA" \
             '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
-          curl -fsS -X POST \
-            "${CAPTAIN%/}/api/user/apps/appData/$APP?detached=1" \
+          response=$(curl -fsS -X POST \
+            "${CAPTAIN%/}/api/v2/user/apps/appData/$APP?detached=1" \
             -H "x-captain-app-token: $APP_TOKEN" \
             -H "x-namespace: captain" \
             -H "content-type: application/json" \
-            -d "$payload"
-          echo "Deploy of $TAG ($IMAGE) to app '$APP' accepted"
+            -d "$payload")
+          echo "CapRover: $response"
+          status=$(echo "$response" | jq -r '.status // empty')
+          case "$status" in
+            100|101) echo "Deploy of $TAG ($IMAGE) to app '$APP' accepted" ;;
+            *)
+              echo "::error::CapRover refused the deploy of $TAG to app '$APP': $(echo "$response" | jq -r '.description // .')"
+              exit 1
+              ;;
+          esac
 
       - name: Health check
         # The image is about 1 GB, so CapRover's pull and restart take a
