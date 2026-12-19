@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../session/game_session.dart';
 import 'appearance_screen.dart';
+import 'guide_links.dart';
 import 'peg_board.dart';
 import 'solitaire_board.dart';
 import 'suit_picker.dart';
@@ -19,11 +20,15 @@ class TableScreen extends StatefulWidget {
   final String title;
   final bool ownsSession;
 
+  /// The game being played, for the `?` button that opens its rules (#81).
+  final GameInfo? game;
+
   const TableScreen({
     super.key,
     required this.session,
     required this.title,
     this.ownsSession = true,
+    this.game,
   });
 
   @override
@@ -62,6 +67,7 @@ class _TableScreenState extends State<TableScreen> {
             toolbarHeight: MediaQuery.sizeOf(context).height < 500 ? 44 : null,
             title: Text(widget.title),
             actions: [
+              if (widget.game != null) GuideButton(game: widget.game!),
               IconButton(
                 tooltip: 'Cards and table',
                 icon: const Icon(Icons.palette_outlined),

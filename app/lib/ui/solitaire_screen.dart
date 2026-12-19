@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/profile.dart';
 import '../session/local_session.dart';
+import 'guide_links.dart';
 import 'leaderboard.dart';
 import 'table_screen.dart';
 
@@ -22,6 +23,7 @@ class _SolitaireScreenState extends State<SolitaireScreen> {
     MaterialPageRoute<void>(
       builder: (_) => TableScreen(
         title: g.name,
+        game: g,
         session: LocalSession(
           gameRegistry[g.id]!,
           players: 1,
@@ -67,6 +69,17 @@ class _SolitaireScreenState extends State<SolitaireScreen> {
                     'Tap a card to send it to the best spot, or drag it where you want it. '
                     'Winning scores go on the high-score table if you have a username.',
                     style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 8),
+                  // The Solitaire rules on the website, in a new tab (#82).
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('howToPlay'),
+                      icon: const Icon(Icons.menu_book_outlined),
+                      label: const Text('How to play Solitaire'),
+                      onPressed: () => openGuide(gameInfo('solitaire')),
+                    ),
                   ),
                 ],
               ),

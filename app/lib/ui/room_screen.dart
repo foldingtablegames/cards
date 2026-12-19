@@ -42,6 +42,7 @@ class _RoomScreenState extends State<RoomScreen> {
           session: s,
           title: '${widget.game.name} · ${room.code}',
           ownsSession: false,
+          game: widget.game,
         );
       }
       return Scaffold(
