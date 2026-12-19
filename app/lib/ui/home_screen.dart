@@ -11,6 +11,7 @@ import '../session/online_session.dart';
 import 'about_screen.dart';
 import 'appearance_screen.dart';
 import 'brand.dart';
+import 'form_dialog.dart';
 import 'game_screen.dart';
 import 'link_device.dart';
 import 'name_dialog.dart';
@@ -264,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final ctl = TextEditingController();
     final code = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => FormDialog(
         title: const Text('Join a table'),
         content: TextField(
           controller: ctl,
