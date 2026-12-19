@@ -1,7 +1,7 @@
 # Folding Table Cards
 
 [![CI](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/ci.yml)
-[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-caprover.yml)
+[![Deploy](https://github.com/foldingtablegames/cards/actions/workflows/deploy-production.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/deploy-production.yml)
 [![Release](https://github.com/foldingtablegames/cards/actions/workflows/release.yml/badge.svg)](https://github.com/foldingtablegames/cards/actions/workflows/release.yml)
 [![Version](https://img.shields.io/github/v/release/foldingtablegames/cards?label=version&sort=semver)](https://github.com/foldingtablegames/cards/releases)
 
@@ -152,15 +152,18 @@ deploys to [rc.foldingtable.cards](https://rc.foldingtable.cards) (the
 [Deploy release candidate](.github/workflows/deploy-rc.yml) workflow;
 back-to-back tags are batched into one deploy). Only an approved candidate
 merges into `main`, where the [Release](.github/workflows/release.yml)
-workflow tags it `vX.Y.Z` and opens the next staging branch. The version
+workflow tags it `vX.Y.Z`, deploys it to
+[foldingtable.cards](https://foldingtable.cards) (the
+[Deploy production](.github/workflows/deploy-production.yml) workflow, which
+promotes the tested candidate's image), and opens the next staging branch.
+The version
 lives in [`VERSION`](VERSION). The full rules are in
 [Branches and releases](https://foldingtable.games/developers/releases.html).
 
-| Ref | CapRover app | URL |
-| --- | --- | --- |
-| `vX.Y.Z-rcN` tags | rc app (`staging` environment) | https://rc.foldingtable.cards |
-| `dev-server` branch | `foldingtable` (tag `dev`) | https://foldingtable.cards |
-| `server` branch | `foldingtable` (tag `prod`) | https://foldingtable.cards |
+| Ref | Image tags | CapRover app (environment) | URL |
+| --- | --- | --- | --- |
+| `vX.Y.Z-rcN` tags | `rc`, `vX.Y.Z-rcN` | rc app (`staging`) | https://rc.foldingtable.cards |
+| `vX.Y.Z` releases | `latest`, `prod`, `vX.Y.Z` | `foldingtable` (`production`) | https://foldingtable.cards |
 
 ## Adding a game
 

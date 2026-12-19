@@ -1,0 +1,165 @@
+# Deploy a final release to https://foldingtable.cards.
+#
+# The Release workflow calls this right after it tags a merge into `main`
+# as vX.Y.Z (a tag pushed with the workflow token starts no workflow by
+# itself, so it can't be a tag trigger). To deploy a release again, run it
+# by hand from the Actions tab with the release tag.
+#
+# It promotes the image that was tested on rc.foldingtable.cards: the
+# newest vX.Y.Z-rcN image in the release's history is tagged vX.Y.Z, prod
+# and latest in GHCR without rebuilding, so production runs exactly the
+# build that was tested. Only when no candidate image exists does it build
+# the release commit instead.
+#
+# The deploy job runs in the `production` environment, so required
+# reviewers and wait timers set there hold every release until approved.
+#
+# Setup, in Settings -> Environments -> production (all optional):
+#   secret   CAPROVER_DEPLOY_TOKEN  app token of the production app; if unset,
+#                                   the repository secret CAPROVER_APP_TOKEN
+#   variable CAPROVER_APP           the production app's name, default foldingtable
+#   variable CAPROVER_URL           the CapRover dashboard URL,
+#                                   default https://captain.dev.nativeit.net
+# The whole flow: https://foldingtable.games/developers/releases.html
+name: Deploy production
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy again (e.g. v0.2.0)
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  HOST: foldingtable.cards
+  REPO_IMAGE: ghcr.io/foldingtablegames/cards
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://foldingtable.cards
+    env:
+      TAG: ${{ inputs.tag }}
+      APP: ${{ vars.CAPROVER_APP || 'foldingtable' }}
+      CAPTAIN: ${{ vars.CAPROVER_URL || 'https://captain.dev.nativeit.net' }}
+      APP_TOKEN: ${{ secrets.CAPROVER_DEPLOY_TOKEN || secrets.CAPROVER_APP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Check the release tag and setup
+        id: rel
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not a final release tag (vX.Y.Z)"
+            exit 1
+          fi
+          if [ -z "$APP_TOKEN" ]; then
+            echo "::error::No CapRover token: set CAPROVER_DEPLOY_TOKEN in the production environment (or keep the repository secret CAPROVER_APP_TOKEN). Nothing was deployed."
+            exit 1
+          fi
+          echo "sha=$(git rev-list -n 1 "refs/tags/$TAG")" >> "$GITHUB_OUTPUT"
+          echo "rc=$(git tag -l "$TAG-rc[0-9]" --merged "refs/tags/$TAG" | sort -V | tail -n 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Promote the tested release candidate image
+        id: promote
+        env:
+          RC: ${{ steps.rel.outputs.rc }}
+        run: |
+          if [ -n "$RC" ] && docker buildx imagetools inspect "$REPO_IMAGE:$RC" > /dev/null 2>&1; then
+            docker buildx imagetools create \
+              -t "$REPO_IMAGE:$TAG" -t "$REPO_IMAGE:prod" -t "$REPO_IMAGE:latest" \
+              "$REPO_IMAGE:$RC"
+            echo "Promoted $RC to $TAG"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No release candidate image for $TAG; building the release commit instead"
+            echo "done=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.promote.outputs.done != 'true'
+        with:
+          # See deploy-rc.yml: the docker-container driver pulls from Docker
+          # Hub, which rate-limits runners (429).
+          driver: docker
+
+      - name: Build and push image
+        if: steps.promote.outputs.done != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.REPO_IMAGE }}:${{ inputs.tag }}
+            ${{ env.REPO_IMAGE }}:prod
+            ${{ env.REPO_IMAGE }}:latest
+            ${{ env.REPO_IMAGE }}:sha-${{ steps.rel.outputs.sha }}
+
+      - name: Deploy to CapRover
+        # CapRover's v2 API, as the CapRover CLI uses. CapRover answers HTTP
+        # 200 even when it refuses a deploy, so check its own status code
+        # too (100 OK, 101 build started).
+        env:
+          IMAGE: ${{ env.REPO_IMAGE }}:${{ inputs.tag }}
+          SHA: ${{ steps.rel.outputs.sha }}
+        run: |
+          payload=$(jq -n \
+            --arg image "$IMAGE" \
+            --arg hash "$SHA" \
+            '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
+          response=$(curl -fsS -X POST \
+            "${CAPTAIN%/}/api/v2/user/apps/appData/$APP?detached=1" \
+            -H "x-captain-app-token: $APP_TOKEN" \
+            -H "x-namespace: captain" \
+            -H "content-type: application/json" \
+            -d "$payload")
+          echo "CapRover: $response"
+          status=$(echo "$response" | jq -r '.status // empty')
+          case "$status" in
+            100|101) echo "Deploy of $TAG ($IMAGE) to app '$APP' accepted" ;;
+            *)
+              echo "::error::CapRover refused the deploy of $TAG to app '$APP': $(echo "$response" | jq -r '.description // .')"
+              exit 1
+              ;;
+          esac
+
+      - name: Health check
+        # Wait a minute first so the check doesn't answer from the old
+        # container, then poll for up to 6 more minutes.
+        run: |
+          sleep 60
+          for i in $(seq 1 24); do
+            if curl -fsS "https://$HOST/api/health" | grep -q '"ok":true'; then
+              echo "$TAG is healthy at https://$HOST"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Health check at https://$HOST did not pass after deploying $TAG"
+          exit 1
