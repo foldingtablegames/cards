@@ -77,20 +77,31 @@ jobs:
       - name: Deploy to CapRover
         # Same call caprover/deploy-from-github makes, but with curl: the
         # action is a Docker action that builds node:22-alpine on the runner,
-        # which Docker Hub rate-limits (429).
+        # which Docker Hub rate-limits (429). It uses CapRover's v2 API, as
+        # the CapRover CLI does: the server refuses the old /api/ path.
+        # CapRover answers HTTP 200 even when it refuses a deploy, so check
+        # its own status code too (100 OK, 101 build started).
         if: env.HAS_TOKEN == 'true'
         run: |
           payload=$(jq -n \
             --arg image "${{ needs.build.outputs.image }}" \
             --arg hash "$GITHUB_SHA" \
             '{captainDefinitionContent: ({schemaVersion: 2, imageName: $image} | tostring), gitHash: $hash}')
-          curl -fsS -X POST \
-            "https://captain.dev.nativeit.net/api/user/apps/appData/$APP?detached=1" \
+          response=$(curl -fsS -X POST \
+            "https://captain.dev.nativeit.net/api/v2/user/apps/appData/$APP?detached=1" \
             -H "x-captain-app-token: $APP_TOKEN" \
             -H "x-namespace: captain" \
             -H "content-type: application/json" \
-            -d "$payload"
-          echo "Deploy of $IMAGE to app '$APP' accepted; watch the build in the CapRover dashboard"
+            -d "$payload")
+          echo "CapRover: $response"
+          status=$(echo "$response" | jq -r '.status // empty')
+          case "$status" in
+            100|101) echo "Deploy of $IMAGE to app '$APP' accepted; watch the build in the CapRover dashboard" ;;
+            *)
+              echo "::error::CapRover refused the deploy of $IMAGE to app '$APP': $(echo "$response" | jq -r '.description // .')"
+              exit 1
+              ;;
+          esac
 
       - name: Waiting for deployment token
         # Make the missing-secret case visible without failing the run.
