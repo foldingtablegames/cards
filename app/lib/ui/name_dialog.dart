@@ -8,6 +8,12 @@ import 'account_screen.dart';
 import 'link_device.dart';
 import 'privacy.dart';
 
+/// Lets tests show the passkey option where passkeys aren't available.
+@visibleForTesting
+bool? debugPasskeysSupported;
+
+bool get _passkeysSupported => debugPasskeysSupported ?? Passkeys.supported;
+
 /// The username button: pick a name (no account, no email), sign in on this
 /// device, or, once named, open the account screen.
 Future<void> showNameDialog(BuildContext context) {
@@ -29,6 +35,20 @@ class _NameDialogState extends State<_NameDialog> {
   String? _error;
   bool _busy = false;
 
+  /// Make a passkey for the new name in the same step (#89). Off unless
+  /// the player ticks it; they can always add one later from Your account.
+  bool _withPasskey = false;
+
+  /// Set once the name is claimed but its passkey failed, so the dialog
+  /// offers to try the passkey again instead of claiming the name twice.
+  String? _passkeyError;
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit() async {
     setState(() {
       _busy = true;
@@ -36,61 +56,146 @@ class _NameDialogState extends State<_NameDialog> {
     });
     final err = await profile.claim(_ctl.text);
     if (!mounted) return;
-    if (err == null) return Navigator.pop(context);
+    if (err != null) {
+      setState(() {
+        _busy = false;
+        _error = err;
+      });
+      return;
+    }
+    if (_withPasskey && _passkeysSupported) return _passkey();
+    Navigator.pop(context);
+  }
+
+  /// Turns the just-claimed name into an account with a passkey.
+  Future<void> _passkey() async {
     setState(() {
-      _busy = false;
-      _error = err;
+      _busy = true;
+      _passkeyError = null;
     });
+    try {
+      final code = await AccountApi.addPasskey();
+      if (!mounted) return;
+      final nav = Navigator.of(context);
+      final outer = nav.context;
+      nav.pop();
+      if (code != null && outer.mounted) await showRecoveryCode(outer, code);
+    } on AccountError catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _passkeyError = e.message;
+        });
+      }
+    }
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Choose a username'),
-    content: SizedBox(
-      width: 360,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Optional. A name puts your high scores and skill rating on the '
-            'leaderboards. It is saved in this browser: no account, email or '
-            'password.',
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _ctl,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Username',
-              errorText: _error,
-            ),
-            onSubmitted: (_) => _submit(),
-          ),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              showSignIn(context);
-            },
-            child: const Text('I already have a name'),
-          ),
-          const SizedBox(height: 8),
-          const PrivacyNote(),
-        ],
+  Widget build(BuildContext context) {
+    final claimed = _passkeyError != null;
+    return AlertDialog(
+      title: Text(claimed ? 'Your name is saved' : 'Choose a username'),
+      scrollable: true,
+      content: SizedBox(
+        width: 360,
+        child: claimed
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${profile.name} is yours on this browser, but the '
+                    'passkey wasn\'t made: $_passkeyError',
+                    key: const ValueKey('passkeyError'),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'You can try again now, or add a passkey any time from '
+                    'Your account.',
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Optional. A name puts your high scores and skill rating '
+                    'on the leaderboards. It is saved in this browser: no '
+                    'email or password.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _ctl,
+                    autofocus: true,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: 'Username',
+                      errorText: _error,
+                    ),
+                    onSubmitted: (_) {
+                      if (!_busy) _submit();
+                    },
+                  ),
+                  if (_passkeysSupported) ...[
+                    const SizedBox(height: 8),
+                    CheckboxListTile(
+                      key: const ValueKey('withPasskey'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _withPasskey,
+                      onChanged: _busy
+                          ? null
+                          : (v) => setState(() => _withPasskey = v ?? false),
+                      title: const Text('Also create a passkey'),
+                      subtitle: const Text(
+                        'Keeps your name on every device, even if this '
+                        'browser is cleared. Your phone or password manager '
+                        'asks for your fingerprint, face or PIN.',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      showSignIn(context);
+                    },
+                    child: const Text('I already have a name'),
+                  ),
+                  const SizedBox(height: 8),
+                  const PrivacyNote(),
+                ],
+              ),
       ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: _busy ? null : _submit,
-        child: const Text('Claim name'),
-      ),
-    ],
-  );
+      actions: claimed
+          ? [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Skip for now'),
+              ),
+              FilledButton(
+                onPressed: _busy ? null : _passkey,
+                child: const Text('Try the passkey again'),
+              ),
+            ]
+          : [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                key: const ValueKey('claimName'),
+                onPressed: _busy ? null : _submit,
+                child: Text(
+                  _withPasskey && _passkeysSupported
+                      ? 'Claim name and create passkey'
+                      : 'Claim name',
+                ),
+              ),
+            ],
+    );
+  }
 }
 
 /// Every way to bring an existing name to this device.
