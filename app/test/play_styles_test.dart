@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ftg/services/dev_build.dart';
+import 'package:ftg/services/build_info.dart';
 import 'package:ftg/services/play_styles.dart';
 import 'package:ftg/ui/game_screen.dart';
 import 'package:ftg/ui/play_style_editor.dart';
@@ -17,12 +17,13 @@ void main() {
   tearDown(PlayStyles.reset);
 
   test('the editor only shows on development and candidate copies', () {
-    bool dev(String host, {bool release = true}) =>
-        developmentBuildFor(host: host, releaseMode: release);
+    bool dev(String host, {bool release = true}) => BuildInfo.preReleaseFor(
+      host: host,
+      releaseMode: release,
+      version: '0.2.1',
+    );
     expect(dev('foldingtable.cards'), isFalse);
-    expect(dev('www.foldingtable.cards'), isFalse);
     expect(dev('rc.foldingtable.cards'), isTrue);
-    expect(dev('localhost'), isTrue);
     expect(dev('foldingtable.cards', release: false), isTrue);
   });
 

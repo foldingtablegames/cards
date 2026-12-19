@@ -3,7 +3,7 @@ import 'package:ftg_games/ftg_games.dart';
 import 'package:gin_rummy/engine/rules.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
-import '../services/dev_build.dart';
+import '../services/build_info.dart';
 import '../services/play_styles.dart';
 import '../services/profile.dart';
 import '../services/server.dart';
@@ -198,7 +198,7 @@ class _GameScreenState extends State<GameScreen> {
                           setState(() => _level = s.first),
                     ),
                     if (_isGin) _houseRules(context),
-                    if (_def.usesPlayStyles && isDevelopmentBuild)
+                    if (_def.usesPlayStyles && BuildInfo.isPreRelease)
                       _playStyles(context),
                     const SizedBox(height: 20),
                     FilledButton.icon(
