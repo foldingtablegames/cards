@@ -45,6 +45,16 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SolitaireScreen()));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('How to play Solitaire'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('How to play Solitaire'), findsOneWidget);
   });
 
