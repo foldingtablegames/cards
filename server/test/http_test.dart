@@ -1,4 +1,4 @@
-import 'package:cardhouse_server/cardhouse_server.dart';
+import 'package:ftg_server/ftg_server.dart';
 import 'package:shelf/shelf.dart' as shelf;
 
 import 'package:test/test.dart';

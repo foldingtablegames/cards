@@ -46,14 +46,18 @@ class PegBoard extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 84,
-                    child: Text(
-                      '${tracks[i]['name']} ${tracks[i]['front']}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: BrandColors.paper,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                    // Shrinks rather than cutting off the score.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${tracks[i]['name']} ${tracks[i]['front']}',
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: BrandColors.paper,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

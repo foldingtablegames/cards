@@ -1,7 +1,7 @@
-name: cardhouse
-description: "Folding Table: classic card games in the browser, alone or with friends. No accounts."
+name: ftg
+description: "Folding Table: classic card games in the browser, alone or with friends. No account needed."
 publish_to: 'none'
-version: 0.1.1+1
+version: 0.2.0+1
 
 environment:
   sdk: ^3.14.3
@@ -15,12 +15,14 @@ dependencies:
   web_socket_channel: ^3.0.3
   url_launcher: ^6.3.0
   flutter_svg: ^2.0.0
-  cardhouse_core:
-    path: ../packages/cardhouse_core
-  cardhouse_games:
-    path: ../packages/cardhouse_games
-  cardhouse_ui:
-    path: ../packages/cardhouse_ui
+  # QR codes for linking another device (BSD-3-Clause).
+  qr_flutter: ^4.1.0
+  ftg_core:
+    path: ../packages/ftg_core
+  ftg_games:
+    path: ../packages/ftg_games
+  ftg_ui:
+    path: ../packages/ftg_ui
   gin_rummy:
     path: ../packages/gin_rummy
 

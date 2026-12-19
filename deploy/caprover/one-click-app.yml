@@ -4,21 +4,25 @@
 # paste this file's URL/contents), or:
 #   caprover one-click-app-deploy ... (see CapRover docs)
 #
-# The image is built by GitHub Actions from this repo's dev-server branch and
-# published to GHCR. The package must be public (or you must add GHCR
+# The image is built by GitHub Actions for every release and release
+# candidate and published to GHCR. The package must be public (or you must add GHCR
 # credentials under CapRover -> Cluster -> Registry) for the pull to succeed.
 captainVersion: 5
 services:
     '$$cap_appname':
         image: 'ghcr.io/foldingtablegames/cards:$$cap_image_tag'
         restart: always
+        # The image already sets PORT=8081, DATA_DIR=/data and WEB_ROOT, so
+        # CapRover's environment list only needs the settings below. Never
+        # set PORT to the container HTTP port: Caddy listens on 8080 in
+        # front of the game server, and both can't bind the same port.
         environment:
-            PORT: '$$cap_port'
             DATA_DIR: /data
+            FTG_RP_ID: '$$cap_rp_id'
         volumes:
             - '$$cap_appname-data:/data'
         caproverExtra:
-            containerHttpPort: '$$cap_port'
+            containerHttpPort: '8080'
 caproverOneClickApp:
     variables:
         - id: '$$cap_appname'
@@ -28,14 +32,14 @@ caproverOneClickApp:
           validRegex: "/^([a-z0-9-])+$/"
         - id: '$$cap_image_tag'
           label: Image tag
-          defaultValue: 'dev'
-          description: 'Tag of ghcr.io/foldingtablegames/cards to deploy. "dev" tracks the dev-server branch; every build also publishes immutable sha-<commit> tags.'
+          defaultValue: 'latest'
+          description: 'Tag of ghcr.io/foldingtablegames/cards to deploy. "latest" tracks the newest release and "rc" the newest release candidate; each release is also published as vX.Y.Z.'
           validRegex: "/^([^\\s^\\/])+$/"
-        - id: '$$cap_port'
-          label: Container HTTP port
-          defaultValue: '8080'
-          description: Port the game server listens on inside the container. Leave at 8080 unless it collides with another app.
-          validRegex: "/^([0-9])+$/"
+        - id: '$$cap_rp_id'
+          label: Public domain (passkeys)
+          defaultValue: 'foldingtable.cards'
+          description: 'The domain players use, without https://. Passkeys for optional accounts are tied to it for good, so set it to the final address.'
+          validRegex: "/^([a-z0-9.-])+$/"
     instructions:
         start: |-
             Folding Table is a collection of card games (Gin Rummy, Crazy Eights, Oh Hell, Cribbage, Canasta, solitaire variants and more) with a shared room server for online play. One container serves the web app and runs the room server; ratings and usernames persist in the attached volume.

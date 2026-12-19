@@ -46,16 +46,16 @@ Folding Table plays it — are on the
 ## How it fits together
 
 ```
-packages/cardhouse_core/   Shared deck, CardGame interface, TableView, bots
-packages/cardhouse_games/  Rules engines + computer players for each game
-packages/cardhouse_ui/     Theme system (decks, tables, avatars) + card widgets
+packages/ftg_core/   Shared deck, CardGame interface, TableView, bots
+packages/ftg_games/  Rules engines + computer players for each game
+packages/ftg_ui/     Theme system (decks, tables, avatars) + card widgets
 packages/gin_rummy/        Gin Rummy: its own engine, computer players and screens
 server/                    Room server: tables, quick match, names, ratings
 app/                       Flutter app (web first): lobby and shared table
 ```
 
 **One interface for every game.** Each game implements `CardGame`
-([`packages/cardhouse_core/lib/src/game.dart`](https://github.com/foldingtablegames/cards/blob/main/packages/cardhouse_core/lib/src/game.dart)):
+([`packages/ftg_core/lib/src/game.dart`](https://github.com/foldingtablegames/cards/blob/main/packages/ftg_core/lib/src/game.dart)):
 who is to act, the legal moves as string ids, `play(seat, moveId)`, and a
 `TableView` of what one seat may see. Because of that, the same engine runs
 on your device against computer players and on the server for online tables,
@@ -64,11 +64,11 @@ and one table screen draws every game. Computer players only ever see a
 
 **Shared assets.** Every game uses the same 52-card deck (`Card`, ids and
 codes compatible with Gin Rummy's engine) and the same card art
-(`packages/cardhouse_ui/lib/cards.dart`), drawn in the player's chosen
+(`packages/ftg_ui/lib/cards.dart`), drawn in the player's chosen
 theme.
 
 **Themes.** Card faces, card backs, the table and player avatars are
-themeable (`packages/cardhouse_ui/`, shared by every game's screens). The
+themeable (`packages/ftg_ui/`, shared by every game's screens). The
 default is the Folding Table theme, and players can switch decks (including
 one with the Folding Table logo on the back), tables and avatars under
 **Cards and table**. See

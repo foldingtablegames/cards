@@ -74,6 +74,8 @@ class Ratings {
           ..wins += placements[s] == 0 ? 1 : 0
           ..lastPlayed = now;
         changes.add(RatingChange(names[s]!, shown[s]!, rec.display));
+        // Accounts keep a rating history; plain names only the latest.
+        store.addHistory(game, names[s]!, rec.display);
       }
     }
     store.changed();

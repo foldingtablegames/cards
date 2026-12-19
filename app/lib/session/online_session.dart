@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cardhouse_core/cardhouse_core.dart';
+import 'package:ftg_core/ftg_core.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../services/profile.dart';
@@ -26,6 +26,9 @@ class RoomState {
   final int? you;
   final List<RoomSeat> seats;
 
+  /// House rules the host picked, if any.
+  final Map<String, Object?>? options;
+
   RoomState.fromJson(Map<String, dynamic> j)
     : code = j['code'] as String,
       game = j['game'] as String,
@@ -34,6 +37,7 @@ class RoomState {
       finished = j['finished'] as bool,
       host = j['host'] as bool,
       you = j['you'] as int?,
+      options = (j['options'] as Map?)?.cast<String, Object?>(),
       seats = [
         for (final s in j['seats'] as List)
           RoomSeat(
@@ -55,6 +59,9 @@ class OnlineSession extends GameSession {
   String? _error;
   bool connected = false;
   bool queued = false;
+
+  /// A short confirmation to show in the waiting room, such as an invite sent.
+  String? notice;
   int queueWaiting = 0;
   final List<String> _notes = [];
   bool _disposed = false;
@@ -66,13 +73,18 @@ class OnlineSession extends GameSession {
     _connect();
   }
 
-  factory OnlineSession.host(String game, int players, {bool rated = false}) =>
-      OnlineSession._({
-        't': 'create',
-        'game': game,
-        'players': players,
-        'rated': rated,
-      });
+  factory OnlineSession.host(
+    String game,
+    int players, {
+    bool rated = false,
+    Map<String, Object?>? options,
+  }) => OnlineSession._({
+    't': 'create',
+    'game': game,
+    'players': players,
+    'rated': rated,
+    'options': ?options,
+  });
 
   factory OnlineSession.join(String code) =>
       OnlineSession._({'t': 'join', 'code': code.trim().toUpperCase()});
@@ -154,6 +166,8 @@ class OnlineSession extends GameSession {
           final d = (c['after'] as int) - (c['before'] as int);
           _notes.add('${c['name']}: ${c['after']} (${d >= 0 ? '+' : ''}$d)');
         }
+      case 'invited':
+        notice = 'Invite sent to ${m['to']}.';
       case 'error':
         _error = m['message'] as String;
     }
@@ -165,6 +179,12 @@ class OnlineSession extends GameSession {
   }
 
   void start() => _send({'t': 'start'});
+
+  /// Sends a friend this table's code (account holders, mutual friends).
+  void invite(String friend) {
+    _error = null;
+    _send({'t': 'invite', 'to': friend});
+  }
 
   @override
   void play(String moveId) {

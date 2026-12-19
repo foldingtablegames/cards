@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:gin_rummy/engine/engine.dart';
 
 List<Card> c(String s) => Card.parseList(s);

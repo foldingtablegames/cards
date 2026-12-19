@@ -1,27 +1,46 @@
-import 'package:cardhouse_core/cardhouse_core.dart';
-import 'package:gin_rummy/ui/new_game_screen.dart' as gin;
+import 'package:ftg_core/ftg_core.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'dart:async';
+
+import '../services/account_api.dart';
+import '../services/presence.dart';
 import '../services/profile.dart';
 import '../session/online_session.dart';
 import 'appearance_screen.dart';
 import 'brand.dart';
 import 'game_screen.dart';
+import 'link_device.dart';
 import 'name_dialog.dart';
+import 'privacy.dart';
 import 'room_screen.dart';
 import 'solitaire_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   /// Table code from an invite link (`?room=CODE`).
   final String? inviteCode;
-  const HomeScreen({super.key, this.inviteCode});
+
+  /// Code from a scanned device-link QR code (`?link=CODE`).
+  final String? linkCode;
+
+  /// Ticket from an emailed sign-in link (`?signin=...`).
+  final String? signInTicket;
+
+  const HomeScreen({
+    super.key,
+    this.inviteCode,
+    this.linkCode,
+    this.signInTicket,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  StreamSubscription<Invite>? _invites;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +49,59 @@ class _HomeScreenState extends State<HomeScreen> {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => joinByCode(context, code),
       );
+    }
+    final link = widget.linkCode;
+    if (link != null && link.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _linkHere(link));
+    }
+    final ticket = widget.signInTicket;
+    if (ticket != null && ticket.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _emailSignIn(ticket));
+    }
+    _invites = presence.invites.stream.listen(_showInvite);
+  }
+
+  @override
+  void dispose() {
+    _invites?.cancel();
+    super.dispose();
+  }
+
+  void _toast(String text, {SnackBarAction? action}) =>
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(text),
+          action: action,
+          duration: Duration(seconds: action == null ? 4 : 30),
+        ),
+      );
+
+  void _showInvite(Invite i) {
+    if (!mounted) return;
+    _toast(
+      '${i.from} invited you to ${i.game}',
+      action: SnackBarAction(
+        label: 'Join',
+        onPressed: () => joinByCode(context, i.code),
+      ),
+    );
+  }
+
+  Future<void> _linkHere(String code) async {
+    if (profile.named) {
+      _toast('This device is already signed in as ${profile.name}.');
+      return;
+    }
+    final ok = await showLinkThisDevice(context, code: code);
+    if (ok == true && mounted) _toast('Signed in as ${profile.name}.');
+  }
+
+  Future<void> _emailSignIn(String ticket) async {
+    try {
+      await AccountApi.signInWithTicket(ticket);
+      if (mounted) _toast('Signed in as ${profile.name}.');
+    } on AccountError catch (e) {
+      if (mounted) _toast(e.message);
     }
   }
 
@@ -73,7 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
             applicationName: 'Folding Table',
             applicationIcon: const FoldingTableMark(width: 48),
             applicationLegalese:
-                'Free software under the GNU GPL v3 or later.\n'
+                'Free software under the GNU GPL v3 or later.\n\n'
+                '$privacyPromise\n'
+                'Privacy policy: foldingtable.games/privacy.html\n\n'
                 'Rules: foldingtable.games  Docs: docs.foldingtable.cards\n'
                 'Source code: github.com/foldingtablegames/cards\n\n'
                 'Built with Flutter, Dart and many open-source packages. '
@@ -149,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       constraints: const BoxConstraints(maxWidth: 560),
                       child: const Text(
                         'Play against the computer, or host a table and '
-                        'share its code with friends. No accounts, no '
+                        'share its code with friends. No account needed, no '
                         'downloads.',
                         style: TextStyle(
                           fontSize: 17,
@@ -165,9 +239,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverPadding(
               padding: EdgeInsets.fromLTRB(pad, 0, pad, pad * 1.5),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 320,
-                  mainAxisExtent: 132,
+                  // Taller tiles when the system text size is larger, so
+                  // the blurb keeps its three lines.
+                  mainAxisExtent: MediaQuery.textScalerOf(context).scale(144),
                   crossAxisSpacing: 28,
                   mainAxisSpacing: 20,
                 ),
@@ -175,6 +251,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   for (final g in gameCatalog)
                     if (g.listed) _GameTile(game: g),
                 ]),
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, pad),
+              sliver: SliverToBoxAdapter(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: const PrivacyNote(),
+                ),
               ),
             ),
           ],
@@ -277,9 +362,7 @@ class _GameTileState extends State<_GameTile> {
           ? null
           : () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => game.external
-                    ? const gin.NewGameScreen()
-                    : game.id == 'solitaire'
+                builder: (_) => game.id == 'solitaire'
                     ? const SolitaireScreen()
                     : GameScreen(game: game),
               ),
@@ -299,17 +382,22 @@ class _GameTileState extends State<_GameTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              game.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: display(
-                26,
-                color: !ready
-                    ? BrandColors.graphite
-                    : _hover
-                    ? BrandColors.ink
-                    : BrandColors.tableRed,
+            // Long names (Texas Hold'em on a phone) shrink to fit the tile
+            // instead of losing their ending.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                game.name,
+                maxLines: 1,
+                style: display(
+                  26,
+                  color: !ready
+                      ? BrandColors.graphite
+                      : _hover
+                      ? BrandColors.ink
+                      : BrandColors.tableRed,
+                ),
               ),
             ),
             const SizedBox(height: 8),

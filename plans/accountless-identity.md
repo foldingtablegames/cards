@@ -1,6 +1,8 @@
 # Accountless identity across web, Android and iOS
 
-Status: proposal, December 2026.
+Status: proposal, December 2026. **Superseded:** optional accounts were
+built passkeys-first; see [accounts.md](accounts.md) and
+[PRIVACY.md](../PRIVACY.md).
 
 Folding Table promises "no account necessary". This document looks at how to
 keep that promise once the same player may use the web app, an Android phone

@@ -1,4 +1,4 @@
-name: cardhouse_server
+name: ftg_server
 description: Folding Table room server. Hosts online tables, quick matches, usernames, skill ratings and leaderboards.
 publish_to: none
 version: 0.1.0
@@ -7,11 +7,15 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
-  cardhouse_core:
-    path: ../packages/cardhouse_core
-  cardhouse_games:
-    path: ../packages/cardhouse_games
+  ftg_core:
+    path: ../packages/ftg_core
+  ftg_games:
+    path: ../packages/ftg_games
   crypto: ^3.0.6
+  # Optional recovery emails over SMTP (MIT).
+  mailer: ^7.0.0
+  # Passkey signature checks: ECDSA P-256 and RSA (MIT).
+  pointycastle: ^4.0.0
   # Open-source (MIT) TrueSkill, Glicko-2 and Elo.
   matchmaker: ^0.3.0
   shelf: ^1.4.2

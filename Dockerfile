@@ -1,6 +1,6 @@
 # Folding Table server with the web app, in one image.
-#   docker build -t cardhouse .
-#   docker run -p 8080:8080 -v cardhouse-data:/data cardhouse
+#   docker build -t ftg .
+#   docker run -p 8080:8080 -v ftg-data:/data ftg
 #
 # Base images come from mirror.gcr.io (Google's Docker Hub mirror): Docker Hub
 # rate-limits GitHub Actions runner IPs (429 on auth.docker.io), which breaks
@@ -22,13 +22,15 @@ RUN apt-get update \
 ENV PUB_CACHE=/pub-cache PATH=/flutter/bin:/flutter/bin/cache/dart-sdk/bin:$PATH
 WORKDIR /src
 COPY . .
-RUN cd app && flutter pub get && flutter build web --release
+# --no-web-resources-cdn bundles CanvasKit, so browsers never fetch it from
+# Google's CDN (see PRIVACY.md).
+RUN cd app && flutter pub get && flutter build web --release --no-web-resources-cdn
 
 FROM mirror.gcr.io/library/dart:stable AS server
 WORKDIR /src
 COPY packages packages
 COPY server server
-RUN cd server && dart pub get && dart compile exe bin/server.dart -o /cardhouse-server
+RUN cd server && dart pub get && dart compile exe bin/server.dart -o /ftg-server
 
 FROM mirror.gcr.io/library/caddy:2 AS caddy
 
@@ -41,7 +43,7 @@ COPY --from=server /runtime/etc/ /etc/
 COPY --from=server /runtime/usr/ /usr/
 COPY --from=server /runtime/lib/ /usr/lib/
 COPY --from=server /runtime/lib64/ /usr/lib64/
-COPY --from=server /cardhouse-server /app/cardhouse-server
+COPY --from=server /ftg-server /app/ftg-server
 COPY --from=web /src/app/build/web /app/web
 # Caddy fronts the game server (see deploy/Caddyfile.container): it strips
 # the `Connection: upgrade` header CapRover's nginx puts on every request,
