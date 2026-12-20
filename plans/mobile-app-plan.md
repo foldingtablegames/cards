@@ -45,6 +45,8 @@ These are hard or impossible to change after the first store upload.
 - [ ] Decide poker and the license exception (table above).
 - [ ] Build flavors: `play`, `appstore`, `fdroid` (Dart defines + Gradle
       product flavors) so store-only code stays out of the F-Droid build.
+      Android `play` and `fdroid` done (#99, see `docs/fdroid.md`); iOS
+      `appstore` still to come.
 - [ ] Production server URL baked in with `--dart-define=FTG_SERVER`
       per flavor; a hidden "server" setting for testers.
 
@@ -135,6 +137,8 @@ From [accountless-identity.md](accountless-identity.md):
 - [ ] Version numbers from git tags (`v1.2.3` → `1.2.3+<run number>`).
 - [ ] F-Droid metadata (`fastlane/metadata/android/...` in the repo, then a
       merge request to `fdroiddata`); reproducible build if feasible.
+      Listing files and a draft recipe are in the repo (#99,
+      `docs/fdroid.md`); the merge request is still to come.
 - [ ] Integration tests (`integration_test`) for: start each game vs bots,
       join a room on a local server, reconnect after background. Run on an
       Android emulator in CI; iOS simulator on a macOS runner weekly.
