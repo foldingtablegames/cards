@@ -79,6 +79,26 @@ docker run --rm -v deploy_cardhouse-data:/from -v deploy_ftg-data:/to \
   mirror.gcr.io/library/debian:stable-slim cp -a /from/. /to/
 ```
 
+## Computer play styles in poker
+
+Computer players in Texas Hold'em each take a play style: how tight,
+aggressive, bluff-happy or risk-taking they are. The styles live in a plain
+text file, `/data/play-styles.conf`, which the server writes with the
+built-in styles the first time it starts. Open it to read what each
+attribute means (every value goes from 0 to 1, and 0.5 is the sensible
+default), change a style, add your own, or change the order computer seats
+take them in under `[table]`. The server reads the file again when it
+changes, so edits apply to the next game without a restart; problems are
+logged and anything unreadable falls back to the defaults. Set
+`FTG_PLAY_STYLES` to keep the file somewhere else. Games against the
+computer in the web app use the same styles.
+
+```sh
+docker compose cp ftg:/data/play-styles.conf ./play-styles.conf
+# edit, then copy it back
+docker compose cp ./play-styles.conf ftg:/data/play-styles.conf
+```
+
 ## Optional accounts (passkeys)
 
 Passkeys work out of the box over HTTPS. On a public server, pin the passkey

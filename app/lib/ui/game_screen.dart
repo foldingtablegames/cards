@@ -3,6 +3,8 @@ import 'package:ftg_games/ftg_games.dart';
 import 'package:gin_rummy/engine/rules.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import '../services/build_info.dart';
+import '../services/play_styles.dart';
 import '../services/profile.dart';
 import '../services/server.dart';
 import '../session/local_session.dart';
@@ -11,6 +13,7 @@ import 'gin_house_rules.dart';
 import 'guide_links.dart';
 import 'leaderboard.dart';
 import 'name_dialog.dart';
+import 'play_style_editor.dart';
 import 'room_screen.dart';
 import 'table_screen.dart';
 
@@ -31,6 +34,19 @@ class _GameScreenState extends State<GameScreen> {
   /// Gin Rummy's house rules, loaded from last time.
   GameRules? _ginRules;
 
+  /// Poker computer players' styles: the server's, and any seats tweaked in
+  /// the development-only editor (#96).
+  PlayStyleBook _styleBook = PlayStyleBook.builtIn;
+  Map<int, PlayStyle> _styleOverrides = {};
+
+  /// Styles for a game against the computer, or null for other games.
+  SeatStyles? get _styles => _def.usesPlayStyles
+      ? SeatStyles(_styleBook, {
+          for (final e in _styleOverrides.entries)
+            if (e.key < _players) e.key: e.value,
+        })
+      : null;
+
   GameDefinition get _def => gameRegistry[widget.game.id]!;
 
   bool get _isGin => widget.game.id == 'gin-rummy';
@@ -48,6 +64,11 @@ class _GameScreenState extends State<GameScreen> {
     if (_isGin) {
       loadGinRules().then((r) {
         if (mounted) setState(() => _ginRules = r);
+      });
+    }
+    if (_def.usesPlayStyles) {
+      PlayStyles.load().then((b) {
+        if (mounted) setState(() => _styleBook = b);
       });
     }
   }
@@ -75,6 +96,31 @@ class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
+
+  Widget _playStyles(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: ExpansionTile(
+      key: const Key('playStyles'),
+      tilePadding: EdgeInsets.zero,
+      title: const Text('Computer play styles'),
+      subtitle: Text(
+        _styleOverrides.keys.any((s) => s < _players)
+            ? 'Changed for this game'
+            : 'Development builds only',
+      ),
+      children: [
+        PlayStyleEditor(
+          book: _styleBook,
+          seats: [
+            for (var i = 1; i < _players; i++)
+              (i, LocalSession.botNames[i - 1]),
+          ],
+          overrides: _styleOverrides,
+          onChanged: (o) => setState(() => _styleOverrides = o),
+        ),
+      ],
+    ),
+  );
 
   void _open(Widget screen) =>
       Navigator.of(context)
@@ -152,6 +198,8 @@ class _GameScreenState extends State<GameScreen> {
                           setState(() => _level = s.first),
                     ),
                     if (_isGin) _houseRules(context),
+                    if (_def.usesPlayStyles && BuildInfo.isPreRelease)
+                      _playStyles(context),
                     const SizedBox(height: 20),
                     FilledButton.icon(
                       icon: const Icon(Icons.smart_toy_outlined),
@@ -166,6 +214,7 @@ class _GameScreenState extends State<GameScreen> {
                             level: _level,
                             playerName: profile.displayName,
                             options: _options,
+                            styles: _styles,
                           ),
                         ),
                       ),

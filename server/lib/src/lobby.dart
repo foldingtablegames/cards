@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:ftg_core/ftg_core.dart';
 import 'package:ftg_games/ftg_games.dart';
 
+import 'play_styles.dart';
 import 'ratings.dart';
 import 'store.dart';
 
@@ -59,6 +60,10 @@ class Room {
   CardGame? game;
   bool finished = false;
   Timer? botTimer;
+
+  /// Each computer seat's play style, for games that use them (poker),
+  /// fixed when the game starts so a style can't change mid-game.
+  SeatStyles? styles;
   DateTime lastActivity = DateTime.now();
   final Random random = Random.secure();
 
@@ -96,6 +101,9 @@ class Lobby {
   final List<Session> sessions = [];
   final Duration botDelay;
   final Duration reconnectGrace;
+
+  /// Play styles for computer players in poker games.
+  final PlayStyleSource playStyles;
   final Map<String, List<_QueueEntry>> _queue = {};
   final Random _random = Random.secure();
   Timer? _ticker;
@@ -104,8 +112,10 @@ class Lobby {
     this.store, {
     this.botDelay = const Duration(milliseconds: 800),
     this.reconnectGrace = const Duration(seconds: 60),
+    PlayStyleSource? playStyles,
     bool startTicker = true,
-  }) : ratings = Ratings(store) {
+  }) : ratings = Ratings(store),
+       playStyles = playStyles ?? PlayStyleSource.builtIn() {
     if (startTicker) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) => tick());
     }
@@ -388,6 +398,7 @@ class Lobby {
       room.random,
       options: room.options,
     );
+    if (room.def.usesPlayStyles) room.styles = SeatStyles(playStyles.book);
     room.lastActivity = DateTime.now();
     _broadcastRoom(room);
     _broadcastViews(room);
@@ -428,7 +439,7 @@ class Lobby {
     room.botTimer = Timer(botDelay, () {
       if (!rooms.containsKey(room.code) || game.isOver) return;
       if (!game.awaiting.contains(seat)) return _scheduleBots(room);
-      final bot = room.def.bot(room.botLevel, seat);
+      final bot = room.def.botFor(room.botLevel, seat, styles: room.styles);
       game.play(seat, bot.choose(game.view(seat), room.random));
       _afterMove(room);
     });

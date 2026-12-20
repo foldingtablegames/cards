@@ -22,6 +22,9 @@ class LocalSession extends GameSession {
 
   /// House rules, for games that have them (Gin Rummy).
   final Map<String, Object?>? options;
+
+  /// Each computer seat's play style, for games that use them (poker).
+  final SeatStyles? styles;
   final Duration botDelay;
   final Random _random = Random();
   late CardGame game;
@@ -47,6 +50,7 @@ class LocalSession extends GameSession {
     required this.level,
     required this.playerName,
     this.options,
+    this.styles,
     this.botDelay = const Duration(milliseconds: 700),
   }) {
     _newGame();
@@ -78,7 +82,7 @@ class LocalSession extends GameSession {
     // except that they do their own passing straight away.
     _timer = Timer(game.awaiting.contains(0) ? Duration.zero : botDelay, () {
       if (_disposed) return;
-      final bot = def.bot(level, seat);
+      final bot = def.botFor(level, seat, styles: styles);
       game.play(seat, bot.choose(game.view(seat), _random));
       _refresh();
     });

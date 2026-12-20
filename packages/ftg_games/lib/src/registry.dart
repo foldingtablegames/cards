@@ -16,6 +16,8 @@ import 'meld.dart';
 import 'oh_hell.dart';
 import 'old_maid.dart';
 import 'pinochle.dart';
+import 'play_style.dart';
+import 'poker_brain.dart';
 import 'solitaire.dart';
 import 'spades.dart';
 import 'texas_holdem.dart';
@@ -36,6 +38,10 @@ class GameDefinition {
   )?
   configure;
 
+  /// Makes a computer player with a given play style, for games whose
+  /// computer players take one (poker, #96). Null for other games.
+  final Bot Function(BotLevel level, PlayStyle style)? styledBot;
+
   /// Short names for the house rules in [configure]'s options that differ
   /// from standard, to show players before they sit down.
   final List<String> Function(Map<String, Object?> options)? describeOptions;
@@ -46,9 +52,20 @@ class GameDefinition {
     required this.bot,
     this.configure,
     this.describeOptions,
+    this.styledBot,
   });
 
   String get id => info.id;
+
+  /// True if this game's computer players take a [PlayStyle].
+  bool get usesPlayStyles => styledBot != null;
+
+  /// The computer player for [seat]: with its style from [styles] when this
+  /// game uses play styles and [styles] is given, otherwise the default.
+  Bot botFor(BotLevel level, int seat, {SeatStyles? styles}) =>
+      styledBot != null && styles != null
+      ? styledBot!(level, styles.forSeat(seat))
+      : bot(level, seat);
 
   /// True if this game takes house rules.
   bool get hasOptions => configure != null;
@@ -156,7 +173,8 @@ final Map<String, GameDefinition> gameRegistry = {
     GameDefinition(
       info: gameInfo('texas-holdem'),
       create: (n, r) => TexasHoldem(n, random: r),
-      bot: (l, s) => TexasHoldemBot(l, s),
+      bot: (l, s) => TexasHoldemBot(l, PlayStyleBook.builtIn.forSeat(s)),
+      styledBot: TexasHoldemBot.new,
     ),
     for (final draw in [1, 3])
       GameDefinition(

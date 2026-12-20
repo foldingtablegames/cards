@@ -13,6 +13,8 @@ import 'package:shelf/shelf_io.dart' as io;
 ///   PORT      port to listen on (default 8080)
 ///   DATA_DIR  where usernames, ratings and high scores are saved (default ./data)
 ///   WEB_ROOT  optional folder with the built web app to serve as well
+///   FTG_PLAY_STYLES  play styles for poker computer players (default
+///                    DATA_DIR/play-styles.conf, written on first start)
 ///
 /// Optional accounts (all optional, see plans/accounts.md):
 ///   FTG_RP_ID    passkey domain, e.g. foldingtable.cards (default: the
@@ -36,7 +38,13 @@ Future<void> main() async {
     file: legacyDataFile(dataDir, log: stdout.writeln),
     secret: _secret(dataDir, env['FTG_SECRET']),
   );
-  final lobby = Lobby(store);
+  final lobby = Lobby(
+    store,
+    playStyles: PlayStyleSource(
+      File(env['FTG_PLAY_STYLES'] ?? '$dataDir/play-styles.conf'),
+      log: stdout.writeln,
+    ),
+  );
   final appUrl = env['FTG_APP_URL'];
   final server = await io.serve(
     buildHandler(

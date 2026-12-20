@@ -16,6 +16,8 @@ export 'src/meld.dart';
 export 'src/oh_hell.dart';
 export 'src/old_maid.dart';
 export 'src/pinochle.dart';
+export 'src/play_style.dart';
+export 'src/poker_brain.dart';
 export 'src/registry.dart';
 export 'src/solitaire.dart';
 export 'src/spades.dart';

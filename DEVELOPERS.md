@@ -46,7 +46,17 @@ in the developer docs to make your own.
 
 **Open-source engines where the rules are deep.** Texas Hold'em uses
 [`card_table_engine`](https://pub.dev/packages/card_table_engine) (MIT) for
-betting, side pots, showdowns, the hand evaluator and its Monte Carlo bots.
+betting, side pots, showdowns, the hand evaluator and its Monte Carlo hand
+strength estimate. How computer players bet comes from our own
+`PokerBrain` (`packages/ftg_games/lib/src/poker_brain.dart`), steered by a
+`PlayStyle` per seat (`play_style.dart`): nine attributes from 0 to 1 in six
+categories, read from a `.conf` file the server keeps in
+`DATA_DIR/play-styles.conf` (see
+[Self-hosting](https://docs.foldingtable.cards/self-hosting.html)). A new
+poker variant only has to work out its hand strength and fill in a
+`PokerSpot` to get the same styles. Development and release-candidate
+copies of the app show a **Computer play styles** editor on the game's setup
+screen for trying styles out (#96).
 Ratings use TrueSkill from [`matchmaker`](https://pub.dev/packages/matchmaker)
 (MIT), which handles one-on-one, free-for-all and partnership games alike.
 
