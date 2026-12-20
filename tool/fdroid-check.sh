@@ -35,7 +35,12 @@ if [ -n "$sdk" ] && [ -d "$sdk/build-tools" ]; then
   dexdump="$(ls -d "$sdk"/build-tools/*/dexdump 2>/dev/null | sort -V | tail -n 1 || true)"
 fi
 if [ -n "$dexdump" ]; then
-  classes="$("$dexdump" "$apk" 2>/dev/null | sed -n "s/^ *Class descriptor *: '\(.*\)'$/\1/p")"
+  # dexdump reads only classes.dex from an APK, so unpack every classesN.dex.
+  work="$(mktemp -d)"
+  trap 'rm -rf "$work"' EXIT
+  unzip -q -o "$apk" 'classes*.dex' -d "$work"
+  classes="$(for dex in "$work"/classes*.dex; do "$dexdump" "$dex" 2>/dev/null; done \
+    | sed -n "s/^ *Class descriptor *: '\(.*\)'$/\1/p")"
   if [ -z "$classes" ]; then
     echo "FAIL: dexdump listed no classes in $apk." >&2
     fail=1
@@ -46,7 +51,7 @@ if [ -n "$dexdump" ]; then
     printf '%s\n' "$hits" | sed 's/^/  /' | head -n 20 >&2
     fail=1
   fi
-  echo "Checked $(printf '%s\n' "$classes" | grep -c .) classes with $dexdump."
+  echo "Checked $(printf '%s\n' "$classes" | grep -c .) classes in $(ls "$work"/classes*.dex | wc -l) dex file(s) with $dexdump."
 else
   echo "FAIL: dexdump not found (set ANDROID_HOME to an Android SDK with build-tools)." >&2
   fail=1
