@@ -38,6 +38,23 @@ The script uses `winget` and is safe to run again. It:
 Open a new terminal afterwards so the PATH changes apply. Budget about
 15–20 GB of disk for the SDK, images and Gradle caches.
 
+## Set up Android Studio
+
+`tool\windows\setup-android-studio.ps1` wires the repository into Android
+Studio so the app can be built, tested and debugged from the IDE. It checks
+the toolchain, points `PUB_CACHE` at a folder on the repository's drive (the
+Android Gradle plugin can't relate plugin paths across drive roots), checks
+the Flutter and Dart plugins (`-InstallPlugins` installs them for you), and
+writes run configurations under `app/.idea` that bake in the server config
+from `app/config`. It is safe to run again.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\windows\setup-android-studio.ps1
+```
+
+Then open `File > Open > <repo>\app`, pick an emulator and the
+`app (android emulator)` run configuration, and press Run.
+
 ## Everyday commands
 
 `tool\windows\android.ps1` wraps the common steps:
