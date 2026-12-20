@@ -127,7 +127,7 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
         // also the height: the top row and a fanned column must both fit
         // above the bar.
         final w = min(
-          min(96.0, (box.maxWidth - 16 - gap * (cols - 1)) / cols),
+          min(120.0, (box.maxWidth - 16 - gap * (cols - 1)) / cols),
           max(24.0, (box.maxHeight - 8 - 16 - barH - 8) / 3.4 * cardAspect),
         );
         final h = w / cardAspect;

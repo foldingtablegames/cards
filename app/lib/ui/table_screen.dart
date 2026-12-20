@@ -317,6 +317,22 @@ class _Metrics {
   static const minCardW = 36.0;
   static const minSeatCardW = 22.0;
 
+  /// The largest your hand gets, on a roomy desktop window.
+  static const maxCardW = 120.0;
+
+  /// Your hand's full size: a fifth of the width, so a phone held upright
+  /// still shows a 13-card hand without squeezing the corner indexes.
+  static double fullCardW(double width) => (width / 5).clamp(56.0, maxCardW);
+
+  /// The cards in the middle of the table may grow into the room left
+  /// there, up to this much larger than your hand.
+  static const middleGrowth = 1.4;
+
+  /// The smallest the middle of the table's cards get to fit its room:
+  /// three quarters of your hand's size. If they don't fit even then, they
+  /// stay your hand's size and the middle scrolls.
+  double get middleLeastCardW => min(cardW, max(minCardW, cardW * 0.75));
+
   _Metrics._(
     this.width,
     int opponents,
@@ -330,19 +346,26 @@ class _Metrics {
     this.ownBeside = false,
     this.scrolls = false,
   }) : seatRows = _rows(width, opponents),
-       cardW = max(minCardW, min(90.0, max(44.0, width / 11)) * scale),
+       cardW = max(minCardW, fullCardW(width) * scale),
        seatW = _seatW(width, opponents),
        seatCardW = max(minSeatCardW, min(48.0, max(30.0, width / 22)) * scale);
 
   /// The roomiest table that fits [box]. Cards shrink before the table
   /// turns compact, but not below 70% of their full size; only if the
   /// compact table still doesn't fit do they shrink further.
+  ///
+  /// [middleFits] says whether the middle of the table's piles fit a room
+  /// at a card width. The table first looks for a size at which they fit
+  /// at three quarters of your hand's size, so a big middle (the Kings
+  /// Corner layout, Rummy melds) takes room from your hand rather than
+  /// scrolling; if no such size is roomy enough, the middle may scroll.
   static _Metrics fit(
     BoxConstraints box,
     int opponents,
     int seatPileCards,
     double text, {
     double boardH = 0,
+    bool Function(_Metrics m, Size room, double cardW)? middleFits,
   }) {
     final w = box.maxWidth;
     final h = box.maxHeight;
@@ -372,17 +395,26 @@ class _Metrics {
       statusLines: l.lines,
       ownBeside: l.own && seatPileCards > 0,
     );
-    bool fits(_Metrics m) => m.fixedH + m.middleMinH <= h;
-    for (final least in [0.7, 0.0]) {
+    bool fits(_Metrics m, bool middle) =>
+        m.fixedH + m.middleMinH <= h &&
+        (!middle ||
+            middleFits == null ||
+            middleFits(m, Size(w, h - m.fixedH), m.middleLeastCardW));
+    for (final (least, middle) in [
+      (0.7, true),
+      (0.7, false),
+      (0.0, true),
+      (0.0, false),
+    ]) {
       for (final l in layouts) {
-        if (!fits(make(l, least))) continue;
+        if (!fits(make(l, least), middle)) continue;
         // Heights only grow with the cards, so halve the gap to the
         // largest scale that still fits.
         var lo = least, hi = 1.0;
-        if (fits(make(l, hi))) return make(l, hi);
+        if (fits(make(l, hi), middle)) return make(l, hi);
         for (var i = 0; i < 14; i++) {
           final mid = (lo + hi) / 2;
-          if (fits(make(l, mid))) {
+          if (fits(make(l, mid), middle)) {
             lo = mid;
           } else {
             hi = mid;
@@ -603,12 +635,29 @@ class _Table extends StatelessWidget {
         final board = view.extra['pegBoard'] is Map
             ? (view.extra['pegBoard'] as Map).cast<String, Object?>()
             : null;
+        final shared = [
+          for (final p in view.piles)
+            if (p.owner == null) p,
+        ];
         final m = _Metrics.fit(
           box,
           others.length,
           view.seatPileCards,
           MediaQuery.textScalerOf(context).scale(14) / 14,
           boardH: board == null ? 0 : PegBoard.heightFor(board),
+          // Only piles that keep their size through a game count, so the
+          // table never shifts when one appears (Gin Rummy's melds at the
+          // end of a hand); those piles size to the room left.
+          middleFits: (m, room, w) => middleFits(
+            [
+              for (final p in shared)
+                if (p.layout == PileLayout.stack || p.capacity != null) p,
+            ],
+            board == null ? null : Size(m.boardW, m.boardH),
+            m.lineH,
+            room,
+            w,
+          ),
         );
         // Only if the table can't fit even at its smallest does it scroll,
         // instead of being cut off (see _Metrics.scrolls).
@@ -632,22 +681,35 @@ class _Table extends StatelessWidget {
         ]);
         PileView? ownPile(int seat) =>
             view.piles.where((p) => p.owner == seat).firstOrNull;
-        final middle = Center(
+        Widget middleAt(double w) => Center(
           child: SingleChildScrollView(
             child: Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
+              spacing: _middleSpacing,
+              runSpacing: _middleRunSpacing,
               children: [
                 // Games with a scoring board (Cribbage) show it first.
                 if (board != null) PegBoard(data: board, width: m.boardW),
-                for (final p in view.piles)
-                  if (p.owner == null) _pile(context, p, m),
+                for (final p in shared) _pile(context, p, m, w),
               ],
             ),
           ),
         );
+        // The middle of the table's cards grow into the room it has, so
+        // the stock, discard and played cards are as large as fits.
+        final middle = scrolls
+            ? middleAt(m.cardW)
+            : LayoutBuilder(
+                builder: (context, mid) => middleAt(
+                  middleCardW(
+                    shared,
+                    m,
+                    Size(mid.maxWidth, mid.maxHeight),
+                    board == null ? null : Size(m.boardW, m.boardH),
+                  ),
+                ),
+              );
         // Your own pile (the card you played): above the status, or beside
         // your hand when the status and buttons sit there too.
         final ownPiles = me != null && m.seatPileCards > 0
@@ -820,9 +882,16 @@ class _Table extends StatelessWidget {
 
   Widget _hand(BuildContext context, double maxWidth, _Metrics m) {
     final hand = view.hand;
-    final cardW = m.cardW;
     if (hand.isEmpty) return SizedBox(height: m.handH);
     final avail = maxWidth - 24;
+    // A long hand (Canasta, a big Go Fish draw) takes smaller cards rather
+    // than covering their corners: each card shows at least 30% of itself.
+    final cardW = max(
+      _Metrics.minCardW,
+      min(m.cardW, avail / (1 + 0.3 * (hand.length - 1))),
+    );
+    // Smaller cards sit at the bottom of the room kept for the hand.
+    final drop = (m.cardW - cardW) / cardAspect;
     final step = hand.length == 1
         ? cardW
         : min(cardW * 0.62, (avail - cardW) / (hand.length - 1));
@@ -839,7 +908,7 @@ class _Table extends StatelessWidget {
                 final can = moves.isNotEmpty;
                 return Positioned(
                   left: i * step,
-                  top: can ? 0 : 14,
+                  top: drop + (can ? 0 : 14),
                   child: GestureDetector(
                     onTap: can ? () => _choose(context, moves) : null,
                     child: MouseRegion(
@@ -928,13 +997,87 @@ class _Table extends StatelessWidget {
     );
   }
 
-  Widget _pile(BuildContext context, PileView p, _Metrics m) {
-    final w = m.cardW;
+  static const _middleSpacing = 16.0;
+  static const _middleRunSpacing = 12.0;
+
+  /// How wide a shared pile is, cards and label, at card width [w].
+  static double pileBoxW(PileView p, double w) => max(pileWidth(p, w), w * 1.6);
+
+  /// Whether the middle of the table's [piles] (after the scoring [board],
+  /// if any) fit [room] at card width [w], wrapping onto rows the way the
+  /// middle's [Wrap] lays them out.
+  static bool middleFits(
+    List<PileView> piles,
+    Size? board,
+    double lineH,
+    Size room,
+    double w,
+  ) {
+    if (!room.width.isFinite || !room.height.isFinite) return true;
+    final across = room.width - 16;
+    final items = [
+      ?board,
+      for (final p in piles) Size(pileBoxW(p, w), w / cardAspect + 2 + lineH),
+    ];
+    var height = 0.0, runW = 0.0, runH = 0.0;
+    var first = true;
+    for (final it in items) {
+      if (it.width > across + 0.5) return false;
+      if (!first && runW + _middleSpacing + it.width > across + 0.5) {
+        height += runH + _middleRunSpacing;
+        runW = it.width;
+        runH = it.height;
+      } else {
+        runW += (first ? 0 : _middleSpacing) + it.width;
+        runH = max(runH, it.height);
+      }
+      first = false;
+    }
+    return height + runH <= room.height - 4;
+  }
+
+  /// The largest card width at which the middle of the table's piles fit
+  /// [room] without scrolling, from [_Metrics.middleLeastCardW] up to
+  /// [_Metrics.middleGrowth] times your hand's size.
+  static double middleCardW(
+    List<PileView> piles,
+    _Metrics m,
+    Size room,
+    Size? board,
+  ) {
+    if (piles.isEmpty) return m.cardW;
+    bool fits(double w) => middleFits(piles, board, m.lineH, room, w);
+    final most = m.cardW * _Metrics.middleGrowth;
+    if (fits(most)) return most;
+    var hi = most;
+    var lo = m.middleLeastCardW;
+    if (!fits(lo)) {
+      // Piles that only show for a moment (Gin Rummy's melds at the end of
+      // a hand) may shrink further, to the old phone size, to stay in view.
+      // If even that isn't enough (Rummy melds on a phone), the cards keep
+      // your hand's size and the middle scrolls.
+      const smallest = 44.0;
+      if (lo <= smallest || !fits(smallest)) return m.cardW;
+      hi = lo;
+      lo = smallest;
+    }
+    for (var i = 0; i < 14; i++) {
+      final mid = (lo + hi) / 2;
+      if (fits(mid)) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  Widget _pile(BuildContext context, PileView p, _Metrics m, double w) {
     final whole = _movesForPile(
       p.id,
       null,
     ).where((m) => m.index == null).toList();
-    final width = max(pileWidth(p, w), w * 1.6);
+    final width = pileBoxW(p, w);
     return GestureDetector(
       key: ValueKey('pile-${p.id}'),
       onTap: whole.isEmpty ? null : () => _choose(context, whole),
@@ -1134,48 +1277,52 @@ class _SeatBox extends StatelessWidget {
         ],
       ),
     );
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+    // Only the colours animate: a seat's size follows the table at once,
+    // so its contents never spill out while it would catch up.
+    return SizedBox(
       width: m.seatW,
       height: m.seatH,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: seat.toAct ? ts.seatActive : ts.seat,
-        border: Border.all(
-          color: seat.toAct ? ts.seatActiveBorder : Colors.transparent,
-          width: 2,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: seat.toAct ? ts.seatActive : ts.seat,
+          border: Border.all(
+            color: seat.toAct ? ts.seatActiveBorder : Colors.transparent,
+            width: 2,
+          ),
         ),
-      ),
-      child: m.pileBeside
-          // A wide, short window: the pile sits beside the seat's text.
-          ? Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [_nameLine(context, theme), compactLines],
+        child: m.pileBeside
+            // A wide, short window: the pile sits beside the seat's text.
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [_nameLine(context, theme), compactLines],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                ?pile,
-              ],
-            )
-          : Column(
-              children: [
-                _nameLine(context, theme),
-                if (m.compact)
-                  compactLines
-                else ...[
-                  lines[0],
-                  lines[1],
-                  const SizedBox(height: 4),
-                  back,
-                  const SizedBox(height: 4),
-                  lines[2],
+                  const SizedBox(width: 6),
+                  ?pile,
                 ],
-                if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
-              ],
-            ),
+              )
+            : Column(
+                children: [
+                  _nameLine(context, theme),
+                  if (m.compact)
+                    compactLines
+                  else ...[
+                    lines[0],
+                    lines[1],
+                    const SizedBox(height: 4),
+                    back,
+                    const SizedBox(height: 4),
+                    lines[2],
+                  ],
+                  if (m.pileH > 0) ...[const SizedBox(height: 4), ?pile],
+                ],
+              ),
+      ),
     );
   }
 
