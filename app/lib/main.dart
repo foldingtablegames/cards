@@ -1,6 +1,7 @@
 import 'package:ftg_ui/ftg_ui.dart';
 import 'package:material_ui/material_ui.dart' hide Card;
 
+import 'services/brightness.dart';
 import 'services/build_info.dart';
 import 'services/presence.dart';
 import 'services/profile.dart';
@@ -11,6 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await profile.load();
   await themeSettings.load();
+  await brightnessSetting.load();
   presence.start();
   final q = Uri.base.queryParameters;
   runApp(
@@ -39,22 +41,27 @@ class FoldingTableApp extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Folding Table',
-    debugShowCheckedModeBanner: false,
-    theme: brandTheme(),
-    // The deck, table and avatars the player picked, for every screen.
-    builder: (context, child) => ListenableBuilder(
-      listenable: themeSettings,
-      builder: (context, _) => GameTheme(
-        data: themeSettings.data,
-        child: BuildInfo.isPreRelease ? VersionBadge(child: child!) : child!,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: brightnessSetting,
+    builder: (context, _) => MaterialApp(
+      title: 'Folding Table',
+      debugShowCheckedModeBanner: false,
+      theme: brandTheme(),
+      darkTheme: brandTheme(dark: true),
+      themeMode: brightnessSetting.mode,
+      // The deck, table and avatars the player picked, for every screen.
+      builder: (context, child) => ListenableBuilder(
+        listenable: themeSettings,
+        builder: (context, _) => GameTheme(
+          data: themeSettings.data,
+          child: BuildInfo.isPreRelease ? VersionBadge(child: child!) : child!,
+        ),
       ),
-    ),
-    home: HomeScreen(
-      inviteCode: inviteCode,
-      linkCode: linkCode,
-      signInTicket: signInTicket,
+      home: HomeScreen(
+        inviteCode: inviteCode,
+        linkCode: linkCode,
+        signInTicket: signInTicket,
+      ),
     ),
   );
 }

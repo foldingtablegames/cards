@@ -104,7 +104,7 @@ class _AboutScreenState extends State<AboutScreen> {
   @override
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: BrandColors.graphite);
+        ?.copyWith(color: BrandScheme.of(context).graphite);
     return Scaffold(
       appBar: AppBar(title: const Text('About Folding Table')),
       body: Center(

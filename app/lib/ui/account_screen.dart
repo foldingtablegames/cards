@@ -442,7 +442,9 @@ class _AccountScreenState extends State<AccountScreen> {
           leading: Icon(
             Icons.circle,
             size: 12,
-            color: f['online'] == true ? BrandColors.felt : BrandColors.stone,
+            color: f['online'] == true
+                ? BrandColors.felt
+                : BrandScheme.of(context).stone,
           ),
           title: Text(f['name'] as String),
           subtitle: Text(
@@ -614,7 +616,7 @@ class _Perk extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: BrandColors.graphite),
+        Icon(icon, size: 20, color: BrandScheme.of(context).graphite),
         const SizedBox(width: 12),
         Expanded(child: Text(text)),
       ],

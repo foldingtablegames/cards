@@ -22,7 +22,9 @@ const textFont = 'Inter';
 /// Inter has no card suits; this subset draws them as text, not emoji.
 const suitFallback = ['Card Suits'];
 
-TextStyle display(double size, {Color color = BrandColors.ink}) => TextStyle(
+/// Display text. With no [color] it takes the colour of the text around
+/// it, so it reads in light and dark mode alike.
+TextStyle display(double size, {Color? color}) => TextStyle(
   fontFamily: displayFont,
   fontFamilyFallback: suitFallback,
   fontWeight: FontWeight.w600,
@@ -32,34 +34,123 @@ TextStyle display(double size, {Color color = BrandColors.ink}) => TextStyle(
   color: color,
 );
 
-/// Flat, square-cornered Swiss theme on Paper, matching the website.
-ThemeData brandTheme() {
-  const scheme = ColorScheme(
-    brightness: Brightness.light,
-    primary: BrandColors.ink,
-    onPrimary: BrandColors.paper,
-    primaryContainer: BrandColors.stone,
-    onPrimaryContainer: BrandColors.ink,
-    secondary: BrandColors.tableRed,
-    onSecondary: BrandColors.chalk,
-    secondaryContainer: Color(0xFFEBD9D5),
-    onSecondaryContainer: BrandColors.ink,
+/// The brand colours for light or dark mode (#85). Screens read them with
+/// [BrandScheme.of] instead of using [BrandColors] directly, so they follow
+/// the app's theme. Dark mode swaps Ink and Paper, lifts the surfaces off
+/// the page with darker greys, and uses the lighter red for accents.
+@immutable
+class BrandScheme extends ThemeExtension<BrandScheme> {
+  /// Text, lines and filled buttons.
+  final Color ink;
+
+  /// The page.
+  final Color paper;
+
+  /// Raised surfaces: cards and dialogs.
+  final Color chalk;
+
+  /// Quiet lines and fills.
+  final Color stone;
+
+  /// Secondary text.
+  final Color graphite;
+
+  /// Table Red, for accents and selection.
+  final Color accent;
+
+  const BrandScheme({
+    required this.ink,
+    required this.paper,
+    required this.chalk,
+    required this.stone,
+    required this.graphite,
+    required this.accent,
+  });
+
+  static const light = BrandScheme(
+    ink: BrandColors.ink,
+    paper: BrandColors.paper,
+    chalk: BrandColors.chalk,
+    stone: BrandColors.stone,
+    graphite: BrandColors.graphite,
+    accent: BrandColors.tableRed,
+  );
+
+  static const dark = BrandScheme(
+    ink: BrandColors.paper,
+    paper: Color(0xFF1A1917),
+    chalk: Color(0xFF262522),
+    stone: Color(0xFF45423D),
+    graphite: Color(0xFFA9A59D),
+    accent: BrandColors.redLight,
+  );
+
+  static BrandScheme of(BuildContext context) =>
+      Theme.of(context).extension<BrandScheme>() ?? light;
+
+  @override
+  BrandScheme copyWith({
+    Color? ink,
+    Color? paper,
+    Color? chalk,
+    Color? stone,
+    Color? graphite,
+    Color? accent,
+  }) => BrandScheme(
+    ink: ink ?? this.ink,
+    paper: paper ?? this.paper,
+    chalk: chalk ?? this.chalk,
+    stone: stone ?? this.stone,
+    graphite: graphite ?? this.graphite,
+    accent: accent ?? this.accent,
+  );
+
+  @override
+  BrandScheme lerp(BrandScheme? other, double t) {
+    if (other == null) return this;
+    return BrandScheme(
+      ink: Color.lerp(ink, other.ink, t)!,
+      paper: Color.lerp(paper, other.paper, t)!,
+      chalk: Color.lerp(chalk, other.chalk, t)!,
+      stone: Color.lerp(stone, other.stone, t)!,
+      graphite: Color.lerp(graphite, other.graphite, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+    );
+  }
+}
+
+/// Flat, square-cornered Swiss theme on Paper, matching the website. Pass
+/// `dark: true` for the dark theme (#85).
+ThemeData brandTheme({bool dark = false}) {
+  final b = dark ? BrandScheme.dark : BrandScheme.light;
+  final scheme = ColorScheme(
+    brightness: dark ? Brightness.dark : Brightness.light,
+    primary: b.ink,
+    onPrimary: b.paper,
+    primaryContainer: b.stone,
+    onPrimaryContainer: b.ink,
+    secondary: b.accent,
+    onSecondary: dark ? BrandColors.ink : BrandColors.chalk,
+    secondaryContainer: dark
+        ? const Color(0xFF4A2E29)
+        : const Color(0xFFEBD9D5),
+    onSecondaryContainer: b.ink,
     tertiary: BrandColors.felt,
     onTertiary: BrandColors.chalk,
-    error: BrandColors.tableRed,
-    onError: BrandColors.chalk,
-    surface: BrandColors.paper,
-    onSurface: BrandColors.ink,
-    onSurfaceVariant: BrandColors.graphite,
-    surfaceContainerLowest: BrandColors.chalk,
-    surfaceContainerLow: BrandColors.chalk,
-    surfaceContainer: BrandColors.chalk,
-    surfaceContainerHigh: BrandColors.chalk,
-    surfaceContainerHighest: BrandColors.stone,
-    outline: BrandColors.ink,
-    outlineVariant: BrandColors.stone,
-    inverseSurface: BrandColors.ink,
-    onInverseSurface: BrandColors.paper,
+    error: b.accent,
+    onError: dark ? BrandColors.ink : BrandColors.chalk,
+    surface: b.paper,
+    onSurface: b.ink,
+    onSurfaceVariant: b.graphite,
+    surfaceContainerLowest: b.chalk,
+    surfaceContainerLow: b.chalk,
+    surfaceContainer: b.chalk,
+    surfaceContainerHigh: b.chalk,
+    surfaceContainerHighest: b.stone,
+    outline: b.ink,
+    outlineVariant: b.stone,
+    inverseSurface: b.ink,
+    onInverseSurface: b.paper,
   );
   const square = RoundedRectangleBorder();
   final base = ThemeData(
@@ -67,8 +158,9 @@ ThemeData brandTheme() {
     colorScheme: scheme,
     fontFamily: textFont,
     fontFamilyFallback: suitFallback,
-    scaffoldBackgroundColor: BrandColors.paper,
+    scaffoldBackgroundColor: b.paper,
     splashFactory: NoSplash.splashFactory,
+    extensions: [b],
   );
   TextStyle? head(TextStyle? s) => s?.copyWith(
     fontFamily: displayFont,
@@ -87,27 +179,30 @@ ThemeData brandTheme() {
       titleLarge: head(t.titleLarge),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: BrandColors.paper,
-      foregroundColor: BrandColors.ink,
+      backgroundColor: b.paper,
+      foregroundColor: b.ink,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: display(20),
-      shape: const Border(bottom: BorderSide(color: BrandColors.ink)),
+      titleTextStyle: display(20, color: b.ink),
+      shape: Border(bottom: BorderSide(color: b.ink)),
     ),
-    tabBarTheme: const TabBarThemeData(
-      labelColor: BrandColors.ink,
-      unselectedLabelColor: BrandColors.graphite,
-      indicatorColor: BrandColors.tableRed,
-      dividerColor: BrandColors.ink,
-      labelStyle: TextStyle(fontFamily: textFont, fontWeight: FontWeight.w500),
+    tabBarTheme: TabBarThemeData(
+      labelColor: b.ink,
+      unselectedLabelColor: b.graphite,
+      indicatorColor: b.accent,
+      dividerColor: b.ink,
+      labelStyle: const TextStyle(
+        fontFamily: textFont,
+        fontWeight: FontWeight.w500,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style:
           FilledButton.styleFrom(
-            backgroundColor: BrandColors.ink,
-            foregroundColor: BrandColors.paper,
+            backgroundColor: b.ink,
+            foregroundColor: b.paper,
             shape: square,
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
             textStyle: const TextStyle(
@@ -119,80 +214,77 @@ ThemeData brandTheme() {
           ).copyWith(
             backgroundColor: WidgetStateProperty.resolveWith(
               (s) => s.contains(WidgetState.disabled)
-                  ? BrandColors.stone
+                  ? b.stone
                   : s.contains(WidgetState.hovered)
-                  ? BrandColors.tableRed
-                  : BrandColors.ink,
+                  ? b.accent
+                  : b.ink,
             ),
           ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: BrandColors.ink,
-        side: const BorderSide(color: BrandColors.ink, width: 1.5),
+        foregroundColor: b.ink,
+        side: BorderSide(color: b.ink, width: 1.5),
         shape: square,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: BrandColors.ink,
-        shape: square,
-      ),
+      style: TextButton.styleFrom(foregroundColor: b.ink, shape: square),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         shape: square,
-        side: const BorderSide(color: BrandColors.ink),
-        selectedBackgroundColor: BrandColors.ink,
-        selectedForegroundColor: BrandColors.paper,
+        side: BorderSide(color: b.ink),
+        selectedBackgroundColor: b.ink,
+        selectedForegroundColor: b.paper,
       ),
     ),
-    chipTheme: const ChipThemeData(
-      shape: RoundedRectangleBorder(side: BorderSide(color: BrandColors.ink)),
-      backgroundColor: BrandColors.paper,
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(side: BorderSide(color: b.ink)),
+      backgroundColor: b.paper,
     ),
-    cardTheme: const CardThemeData(
-      color: BrandColors.chalk,
+    cardTheme: CardThemeData(
+      color: b.chalk,
       elevation: 0,
-      shape: RoundedRectangleBorder(side: BorderSide(color: BrandColors.stone)),
+      shape: RoundedRectangleBorder(side: BorderSide(color: b.stone)),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: BrandColors.chalk,
+    dialogTheme: DialogThemeData(
+      backgroundColor: b.chalk,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(),
+      shape: const RoundedRectangleBorder(),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: BrandColors.ink,
-      contentTextStyle: TextStyle(color: BrandColors.paper),
-      shape: RoundedRectangleBorder(),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: b.ink,
+      contentTextStyle: TextStyle(color: b.paper),
+      shape: const RoundedRectangleBorder(),
     ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: UnderlineInputBorder(),
+    inputDecorationTheme: InputDecorationTheme(
+      border: const UnderlineInputBorder(),
       focusedBorder: UnderlineInputBorder(
-        borderSide: BorderSide(color: BrandColors.tableRed, width: 2),
+        borderSide: BorderSide(color: b.accent, width: 2),
       ),
     ),
-    dividerTheme: const DividerThemeData(color: BrandColors.stone, space: 1),
-    listTileTheme: const ListTileThemeData(iconColor: BrandColors.graphite),
+    dividerTheme: DividerThemeData(color: b.stone, space: 1),
+    listTileTheme: ListTileThemeData(iconColor: b.graphite),
   );
 }
 
 /// The mark: a Table Red tabletop over crossed legs, on a 72 x 54 box.
 class FoldingTableMark extends StatelessWidget {
   final double width;
-  final Color legs;
-  const FoldingTableMark({
-    super.key,
-    this.width = 36,
-    this.legs = BrandColors.ink,
-  });
+
+  /// The legs' colour; Ink on light pages and Paper on dark ones by default.
+  final Color? legs;
+  const FoldingTableMark({super.key, this.width = 36, this.legs});
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: width,
     height: width * 54 / 72,
-    child: CustomPaint(painter: _MarkPainter(legs)),
+    child: CustomPaint(
+      painter: _MarkPainter(legs ?? BrandScheme.of(context).ink),
+    ),
   );
 }
 
@@ -246,7 +338,7 @@ class GithubMarkIcon extends StatelessWidget {
     width: size,
     height: size,
     colorFilter: ColorFilter.mode(
-      IconTheme.of(context).color ?? BrandColors.ink,
+      IconTheme.of(context).color ?? BrandScheme.of(context).ink,
       BlendMode.srcIn,
     ),
   );
