@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart' hide Card;
 ///
 /// On a phone on its side the table is taller than the screen and scrolls
 /// (issue #72), so there only the sides are checked: nothing may sit under
-/// the camera cutout.
+/// the camera cutout. Phones are kept upright for now (PhoneOrientation),
+/// but the check stays for when landscape comes back.
 void main() {
   const phones = {
     // Status bar on top, three-button navigation bar at the bottom.

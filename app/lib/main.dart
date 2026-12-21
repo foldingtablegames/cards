@@ -5,6 +5,7 @@ import 'services/presence.dart';
 import 'services/profile.dart';
 import 'ui/brand.dart';
 import 'ui/home_screen.dart';
+import 'ui/orientation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,10 +44,13 @@ class FoldingTableApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: brandTheme(),
     // The deck, table and avatars the player picked, for every screen.
-    builder: (context, child) => ListenableBuilder(
-      listenable: themeSettings,
-      builder: (context, _) =>
-          GameTheme(data: themeSettings.data, child: child!),
+    // Phones stay upright (see PhoneOrientation).
+    builder: (context, child) => PhoneOrientation(
+      child: ListenableBuilder(
+        listenable: themeSettings,
+        builder: (context, _) =>
+            GameTheme(data: themeSettings.data, child: child!),
+      ),
     ),
     home: HomeScreen(
       inviteCode: inviteCode,
