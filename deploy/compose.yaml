@@ -6,7 +6,8 @@
 #   cp .env.example .env      # set FTG_DOMAIN
 #   docker compose up -d --build
 #
-# See docs/self-hosting.md for DNS, ports, and running without public ports.
+# See https://foldingtable.games/developers/self-hosting.html for DNS, ports,
+# and running without public ports.
 
 services:
   ftg:
