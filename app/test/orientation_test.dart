@@ -32,6 +32,12 @@ void main() {
     );
   }
 
+  // TargetPlatformVariant.mobile() also has Fuchsia, which the lock skips.
+  final phones = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  });
+
   const portraitOnly = [
     'DeviceOrientation.portraitUp',
     'DeviceOrientation.portraitDown',
@@ -40,24 +46,24 @@ void main() {
   testWidgets('a phone is locked to portrait', (tester) async {
     await show(tester, const Size(412, 915));
     expect(calls, [portraitOnly]);
-  }, variant: TargetPlatformVariant.mobile());
+  }, variant: phones);
 
   testWidgets('a phone on its side is locked too', (tester) async {
     await show(tester, const Size(915, 412));
     expect(calls, [portraitOnly]);
-  }, variant: TargetPlatformVariant.mobile());
+  }, variant: phones);
 
   testWidgets('a tablet rotates freely', (tester) async {
     await show(tester, const Size(800, 1280));
     expect(calls, [<String>[]]);
-  }, variant: TargetPlatformVariant.mobile());
+  }, variant: phones);
 
   testWidgets('a foldable unlocks when unfolded', (tester) async {
     await show(tester, const Size(412, 915));
     tester.view.physicalSize = const Size(884, 1104);
     await tester.pump();
     expect(calls, [portraitOnly, <String>[]]);
-  }, variant: TargetPlatformVariant.mobile());
+  }, variant: phones);
 
   testWidgets('desktop builds are left alone', (tester) async {
     await show(tester, const Size(412, 915));
