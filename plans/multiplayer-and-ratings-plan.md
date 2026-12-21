@@ -85,7 +85,7 @@ to give, and without turning a single self-hosted Dart server into a fleet.
 
 ## Phase 4: tournaments
 
-Built on rooms, ratings and clubs (DEVELOPERS.md roadmap item 9).
+Built on rooms, ratings and clubs (roadmap item 9, https://foldingtable.games/developers/roadmap.html).
 
 - **Formats:** single elimination for 2-player games, Swiss for larger
   fields, "best total over N hands" for trick and meld games.

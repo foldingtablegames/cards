@@ -1,20 +1,15 @@
-# Builds and publishes the documentation site at docs.foldingtable.cards
-# from the markdown in docs/ (see docs/README.md).
+# Publishes docs.foldingtable.cards, which now only redirects to the
+# documentation on the Folding Table Games site (https://foldingtable.games,
+# source in the site/ folder of foldingtablegames/.github). docs/build.mjs
+# writes one redirect page per old docs page; see docs/README.md.
 #
-# The theme (stylesheet, fonts, icons) and the marked dependency are taken
-# from the site source in foldingtablegames/.github (its site/ folder) at
-# build time, so the docs always look like the Folding Table Games site.
-#
-# This runs on EVERY push to main — not just docs/ changes — because every
-# merge to main is also a release: the Release workflow tags the version in
-# VERSION at that same commit, so the docs footer always names the current
-# release. The release workflow's automatic version bump commit is marked
-# [skip ci], which skips this workflow too.
+# Runs on pushes to main that change docs/ or this workflow, and by hand.
 name: Docs site
 
 on:
   push:
     branches: [main]
+    paths: ['docs/**', '.github/workflows/docs.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,23 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check out the site source (theme and marked)
-        uses: actions/checkout@v7
-        with:
-          repository: foldingtablegames/.github
-          path: _ftg
-          sparse-checkout: site
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: _ftg/site/package-lock.json
 
-      - name: Build the docs site
-        run: |
-          npm ci --prefix _ftg/site
-          node docs/build.mjs --assets _ftg/site/src/assets --marked _ftg/site/node_modules
+      - name: Build the redirect pages
+        run: node docs/build.mjs
 
       - uses: actions/upload-pages-artifact@v5
         with:
