@@ -45,6 +45,9 @@ jobs:
 
   # Builds a debug APK so Android-side breakage (Gradle, manifest,
   # plugins) shows up in every PR, and keeps it for 14 days to sideload.
+  # Also builds the F-Droid release APK from the clean checkout with no
+  # signing key, the way F-Droid's build server does (issue #99), and checks
+  # it carries no Google Play services, Firebase or Play Core code.
   android:
     runs-on: ubuntu-latest
     steps:
@@ -61,9 +64,16 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build apk --debug --dart-define-from-file=config/production.json
+          flutter build apk --debug --flavor play --dart-define-from-file=config/production.json
       - uses: actions/upload-artifact@v4
         with:
           name: folding-table-debug-apk
-          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          path: app/build/app/outputs/flutter-apk/app-play-debug.apk
           retention-days: 14
+      - name: Build F-Droid release APK (no signing key)
+        working-directory: app
+        run: |
+          test ! -e android/key.properties
+          flutter build apk --release --flavor fdroid --dart-define-from-file=config/production.json
+      - name: Check the F-Droid APK
+        run: tool/fdroid-check.sh app/build/app/outputs/flutter-apk/app-fdroid-release.apk

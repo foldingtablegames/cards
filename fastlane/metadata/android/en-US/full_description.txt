@@ -1,0 +1,26 @@
+Folding Table is a set of classic card games you can play alone against computer players or online with friends. No account or personal details are needed to play, and there are no ads, trackers or in-app purchases.
+
+<b>Games</b>
+<ul>
+<li>Gin Rummy, with house rules</li>
+<li>Crazy Eights, Old Maid and Go Fish</li>
+<li>Hearts, Spades, Bridge (Chicago scoring), Euchre, Oh Hell, Whist and Pinochle</li>
+<li>Rummy, Rummy 500, Canasta and Kings Corner</li>
+<li>Cribbage, with a pegging board</li>
+<li>Texas Hold'em and Blackjack, with play chips only and no real money</li>
+<li>Solitaire: Klondike (draw 1 or 3), FreeCell and Spider (1, 2 or 4 suits)</li>
+</ul>
+
+<b>Play your way</b>
+<ul>
+<li>Every game works offline against computer players at three skill levels.</li>
+<li>Host a table online and share its five-letter code or invite link. Friends can join from the app or a web browser at foldingtable.cards, and empty seats get computer players.</li>
+<li>Quick match pairs you with players of a similar skill, and skill ratings and leaderboards track how you do.</li>
+<li>Choose your card faces, card backs, table and avatar.</li>
+</ul>
+
+<b>Your privacy</b>
+Guests can play every game without giving any details. If you want your scores on the leaderboards, you can claim a username, and you can add a passkey to keep that name on all your devices. There is no password, and an email address is only kept, in scrambled form, if you add one for account recovery. You can download or delete everything the server holds about you from the app at any time.
+
+<b>Free and open source</b>
+Folding Table is free software under the GNU General Public License, version 3 or later. The game server is open source too, so you can run your own.

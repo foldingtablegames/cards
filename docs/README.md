@@ -10,6 +10,7 @@ This folder holds the **public-facing documentation** for Folding Table
 | `self-hosting.md` | Run the room server and web app yourself (Docker Compose + Caddy) |
 | `caprover.md` | Deploy on a CapRover server (one-click template, CI deployment) |
 | `android-development.md` | Windows 11 setup script, emulators, running and building the Android app, release signing |
+| `fdroid.md` | The F-Droid build flavor, checking a build, the store listing files and the fdroiddata recipe |
 | `build.mjs` | Renders the markdown into a static site in `_site/` |
 
 ## What belongs here

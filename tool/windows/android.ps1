@@ -9,12 +9,16 @@
       emulator [-Avd NAME]       Start an emulator (phone by default) and wait for it to boot
       run [-Server S] [-Avd N]   Start the emulator if needed and `flutter run` the app with hot reload
       server                     Start the local game server (port 8080) in a new window
-      build [-Release] [-Bundle] Build an APK (or an .aab for Google Play with -Bundle)
+      build [-Release] [-Bundle] Build an APK (or an .aab for Google Play with -Bundle); add -Flavor fdroid for F-Droid
       install                    Build a debug APK and install it on the running emulator/device
       screenshot [-Out FILE]     Save a PNG of the emulator screen (default: build\screenshots\)
       devices                    List emulators and connected devices
       doctor                     flutter doctor -v
       help                       Show this text
+
+    -Flavor picks the store build (app\android\app\build.gradle.kts):
+      play    Google Play (default)
+      fdroid  F-Droid; release builds are unsigned unless android\key.properties exists
 
     -Server picks the build-time server address (app\config):
       local   http://10.0.2.2:8080, the server from `android.ps1 server` (default for run)
@@ -27,6 +31,8 @@
     .\tool\windows\android.ps1 run -Avd FoldingTable_Tablet -Server prod
 .EXAMPLE
     .\tool\windows\android.ps1 build -Release -Bundle
+.EXAMPLE
+    .\tool\windows\android.ps1 build -Release -Flavor fdroid
 #>
 [CmdletBinding()]
 param(
@@ -38,6 +44,9 @@ param(
 
     [ValidateSet('local', 'prod', 'none')]
     [string]$Server,
+
+    [ValidateSet('play', 'fdroid')]
+    [string]$Flavor = 'play',
 
     [switch]$Release,
     [switch]$Bundle,
@@ -137,7 +146,7 @@ switch ($Command) {
         Push-Location $AppDir
         try {
             Write-Host "Running on $serial with server '$Server'. Press r to hot reload, R to restart, q to quit."
-            Invoke-Native $flutter (@('run', '-d', $serial) + (Get-DefineArgs $Server))
+            Invoke-Native $flutter (@('run', '-d', $serial, '--flavor', $Flavor) + (Get-DefineArgs $Server))
         } finally { Pop-Location }
     }
 
@@ -156,10 +165,14 @@ switch ($Command) {
         $kind = if ($Bundle) { 'appbundle' } else { 'apk' }
         $mode = if ($Release) { '--release' } else { '--debug' }
         if ($Release -and -not (Test-Path (Join-Path $AppDir 'android\key.properties'))) {
-            Write-Warning 'android\key.properties not found: this release build is signed with the DEBUG key and cannot be uploaded to Google Play.'
+            if ($Flavor -eq 'fdroid') {
+                Write-Host 'android\key.properties not found: this F-Droid release build is unsigned, as F-Droid builds it.'
+            } else {
+                Write-Warning 'android\key.properties not found: this release build is signed with the DEBUG key and cannot be uploaded to Google Play.'
+            }
         }
         Push-Location $AppDir
-        try { Invoke-Native $flutter (@('build', $kind, $mode) + (Get-DefineArgs $Server)) } finally { Pop-Location }
+        try { Invoke-Native $flutter (@('build', $kind, $mode, '--flavor', $Flavor) + (Get-DefineArgs $Server)) } finally { Pop-Location }
         $outDir = if ($Bundle) { 'build\app\outputs\bundle' } else { 'build\app\outputs\flutter-apk' }
         Write-Host "Output: $(Join-Path $AppDir $outDir)" -ForegroundColor Green
     }
@@ -170,8 +183,8 @@ switch ($Command) {
         $flutter = Get-Flutter
         Push-Location $AppDir
         try {
-            Invoke-Native $flutter (@('build', 'apk', '--debug') + (Get-DefineArgs $Server))
-            Invoke-Native $flutter @('install', '-d', $serial, '--debug')
+            Invoke-Native $flutter (@('build', 'apk', '--debug', '--flavor', $Flavor) + (Get-DefineArgs $Server))
+            Invoke-Native $flutter @('install', '-d', $serial, '--debug', '--flavor', $Flavor)
         } finally { Pop-Location }
     }
 

@@ -65,20 +65,37 @@ Then open `File > Open > <repo>\app`, pick an emulator and the
 | `android.ps1 run -Avd FoldingTable_Tablet` | Same on the tablet. |
 | `android.ps1 server` | Starts the local game server on port 8080 in a new window, for online play in the emulator. |
 | `android.ps1 screenshot` | Saves a PNG of the emulator screen to `build\screenshots\`. |
-| `android.ps1 build` / `build -Release` / `build -Release -Bundle` | Debug APK, release APK, or the `.aab` that Google Play takes. |
+| `android.ps1 build` / `build -Release` / `build -Release -Bundle` | Debug APK, release APK, or the `.aab` that Google Play takes. Add `-Flavor fdroid` for the F-Droid build. |
 | `android.ps1 install` | Builds a debug APK and installs it, without the debugger attached. |
 | `android.ps1 devices` / `doctor` | Lists emulators and devices / runs `flutter doctor -v`. |
 
-The plain Flutter commands work too, from `app/`:
+The plain Flutter commands work too, from `app/`. Android builds need a
+flavor (see [Store flavors](#store-flavors)):
 
 ```powershell
 flutter emulators --launch FoldingTable_Phone
-flutter run --dart-define-from-file=config/android-emulator.json
+flutter run --flavor play --dart-define-from-file=config/android-emulator.json
 ```
 
 In VS Code or Android Studio (with the Flutter plugin), pick the emulator
-from the device list and add `--dart-define-from-file=config/android-emulator.json`
+from the device list and add `--flavor play --dart-define-from-file=config/android-emulator.json`
 to the run arguments.
+
+## Store flavors
+
+The app has one Gradle product flavor per store, both with the same
+application id:
+
+- **`play`**: Google Play and everyday development. Release builds without
+  `key.properties` are signed with the debug key.
+- **`fdroid`**: F-Droid, which builds the app from source and signs it
+  itself. Release builds without `key.properties` are unsigned. This flavor
+  must never contain Google Play services, Firebase or any other closed
+  library; [F-Droid](fdroid.html) explains the rules and how to check a build.
+
+Pass `--flavor play` or `--flavor fdroid` to `flutter run`, `flutter build`
+and `flutter install`. The scripts pass `play` unless you add `-Flavor fdroid`.
+Debug APKs come out as `app-play-debug.apk` or `app-fdroid-debug.apk`.
 
 ## Which server the app talks to
 
@@ -106,8 +123,10 @@ and build with `--dart-define=FTG_SERVER=http://localhost:8080`.
   from `assets/brand/icons/android`.
 - Launch screen in brand colours: Paper, or Ink in dark mode, including the
   Android 12+ system splash.
-- Release signing from `android/key.properties`, with a fallback to the
-  debug key so local release builds still run.
+- `play` and `fdroid` product flavors ([Store flavors](#store-flavors)).
+- Release signing from `android/key.properties`. Without it, `play` release
+  builds fall back to the debug key so they still run, and `fdroid` release
+  builds stay unsigned.
 
 ## Release signing
 
@@ -134,10 +153,11 @@ mobile plan.
 
 ## CI
 
-Every push and PR builds a debug APK in GitHub Actions (`android` job in
-`.github/workflows/ci.yml`) and attaches it to the run as
+Every push and PR builds a `play` debug APK in GitHub Actions (`android`
+job in `.github/workflows/ci.yml`) and attaches it to the run as
 `folding-table-debug-apk` for 14 days, so you can sideload a build without
-a local setup.
+a local setup. The same job builds the `fdroid` release APK with no signing
+key, as F-Droid will, and checks it with `tool/fdroid-check.sh`.
 
 ## Troubleshooting
 
