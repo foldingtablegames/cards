@@ -117,6 +117,10 @@ and build with `--dart-define=FTG_SERVER=http://localhost:8080`.
   bundle id. Debug
   builds add `.debug` and show as "Folding Table (dev)", so they can sit
   next to a store install. The id can't change after the first Play upload.
+- Phones stay in portrait: a screen under 600 dp on its shortest side is
+  locked upright (`app/lib/ui/orientation.dart`), because the tables don't
+  fit a phone on its side yet (issue #72). Tablets and unfolded foldables
+  still rotate.
 - `INTERNET` permission in the main manifest (release builds need it for
   online play; Flutter's template only adds it to debug).
 - Adaptive launcher icon with the Android 13 themed (monochrome) layer,
