@@ -1,9 +1,11 @@
 # Deploy a final release to https://foldingtable.cards.
 #
-# The Release workflow calls this right after it tags a merge into `main`
-# as vX.Y.Z (a tag pushed with the workflow token starts no workflow by
-# itself, so it can't be a tag trigger). To deploy a release again, run it
-# by hand from the Actions tab with the release tag.
+# The Release workflow starts this on the release tag vX.Y.Z right after it
+# tags a merge into `main` (a tag pushed with the workflow token starts no
+# workflow by itself, but a workflow_dispatch does). Running on the tag means
+# the production environment only needs to allow vX.Y.Z tags, not `main`.
+# To deploy a release again, run it by hand from the Actions tab, with the
+# release tag as both the ref ("Use workflow from") and the input.
 #
 # It promotes the image that was tested on rc.foldingtable.cards: the
 # newest vX.Y.Z-rcN image in the release's history is tagged vX.Y.Z, prod
@@ -24,16 +26,10 @@
 name: Deploy production
 
 on:
-  workflow_call:
-    inputs:
-      tag:
-        description: Release tag (vX.Y.Z)
-        type: string
-        required: true
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to deploy again (e.g. v0.2.0)
+        description: Release tag to deploy (e.g. v0.2.0); pick the same tag under "Use workflow from"
         required: true
 
 permissions:

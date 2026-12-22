@@ -1,13 +1,23 @@
 # Final releases: a release candidate from staging/vX.Y.Z merges into
 # `main`, and this workflow tags that merge vX.Y.Z (the version in VERSION),
-# publishes the GitHub release, deploys it to foldingtable.cards (the
-# Deploy production workflow, through the `production` environment), and
-# opens the next staging branch.
+# publishes the GitHub release, starts the Deploy production workflow on the
+# new tag, and opens the next staging branch.
 # The whole flow: https://foldingtable.games/developers/releases.html
+#
+# Only a release candidate is released: the merged staging head must carry
+# a vX.Y.Z-rcN tag, which is the build that was tested on
+# rc.foldingtable.cards and that production promotes. Anything else fails
+# here without tagging. (The Release checks workflow refuses such pull
+# requests too; this catches merges that bypassed it.)
 #
 # Nothing is committed to `main` here: the ruleset on `main` only accepts
 # changes through pull requests, so VERSION is bumped on the staging branch
 # instead, before its first release candidate.
+#
+# Re-running a run finishes a half-done release: a tag already on this
+# commit is kept, and the GitHub release, the production deploy and the next
+# staging branch are each done if they are missing. A version already
+# released from another commit is left alone.
 name: Release
 
 on:
@@ -17,6 +27,8 @@ on:
 
 permissions:
   contents: write
+  # To start Deploy production with `gh workflow run`.
+  actions: write
 
 concurrency:
   group: release
@@ -24,57 +36,117 @@ concurrency:
 
 jobs:
   release:
+    # Only `main` holds releases; a manual run from any other branch stops.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    outputs:
-      tag: v${{ steps.version.outputs.ver }}
-      released: ${{ steps.version.outputs.exists == 'false' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Compute version
+      - name: Check the release candidate
         id: version
         run: |
           VER=$(tr -d ' \n\r' < VERSION)
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          if ! [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION says '$VER', not X.Y.Z"
+            exit 1
+          fi
+          echo "next=$(echo "$VER" | awk -F. -v OFS=. '{$NF = $NF + 1; print}')" >> "$GITHUB_OUTPUT"
+
+          # Already tagged: finish the release if the tag is on this commit,
+          # otherwise this push is not a release.
           if git rev-parse -q --verify "refs/tags/v$VER" > /dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Tag v$VER already exists; nothing to release."
+            TAGGED=$(git rev-list -n 1 "refs/tags/v$VER")
+            if [ "$TAGGED" = "$GITHUB_SHA" ]; then
+              echo "v$VER is already tagged on this commit; finishing the release"
+              echo "state=tagged" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::v$VER is already released from ${TAGGED:0:7}; this push to main is not a release (bump VERSION on the staging branch)"
+              echo "state=done" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
-          echo "exists=false" >> "$GITHUB_OUTPUT"
-          RC=$(git tag -l "v$VER-rc[0-9]" --merged HEAD | sort -V | tail -n 1)
-          if [ -z "$RC" ]; then
-            echo "::warning::No release candidate of v$VER is in this merge; releasing anyway"
-          else
-            echo "Releasing v$VER from $RC"
-          fi
-          echo "next=$(echo "$VER" | awk -F. -v OFS=. '{$NF++; print}')" >> "$GITHUB_OUTPUT"
 
-      - name: Tag and release
-        if: steps.version.outputs.exists == 'false'
+          # The version must be newer than every final release so far.
+          LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST" ] && [ "$(printf '%s\n' "${LATEST#v}" "$VER" | sort -V | tail -n 1)" != "$VER" ]; then
+            echo "::error::VERSION $VER is older than the latest release $LATEST"
+            exit 1
+          fi
+
+          # A merge into main has the staging head as its second parent.
+          if HEAD_RC=$(git rev-parse -q --verify "$GITHUB_SHA^2"); then
+            FROM="The merged staging head ${HEAD_RC:0:7}"
+          else
+            HEAD_RC="$GITHUB_SHA"
+            FROM="This commit"
+          fi
+          RC=$(git tag --points-at "$HEAD_RC" | grep -E "^v${VER//./\\.}-rc[0-9]$" | sort -V | tail -n 1 || true)
+          if [ -z "$RC" ]; then
+            echo "::error::$FROM is not tagged v$VER-rcN, so it is not a tested release candidate; nothing was tagged. Tag the candidate on staging/v$VER, let it deploy to rc.foldingtable.cards, then release it through a pull request into main."
+            exit 1
+          fi
+          echo "Releasing v$VER from $RC"
+          echo "rc=$RC" >> "$GITHUB_OUTPUT"
+          echo "state=new" >> "$GITHUB_OUTPUT"
+
+      - name: Set the git identity
+        if: steps.version.outputs.state != 'done'
+        run: |
+          # An annotated tag and the next staging branch's commit need one.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Tag the release
+        if: steps.version.outputs.state == 'new'
+        env:
+          VER: ${{ steps.version.outputs.ver }}
+          RC: ${{ steps.version.outputs.rc }}
+        run: |
+          git tag -a "v$VER" -m "Folding Table v$VER (from $RC)" "$GITHUB_SHA"
+          git push origin "refs/tags/v$VER"
+
+      - name: Publish the GitHub release
+        id: publish
+        if: steps.version.outputs.state != 'done'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           VER: ${{ steps.version.outputs.ver }}
         run: |
-          # An annotated tag needs a committer identity on the runner.
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "v$VER" -m "Folding Table v$VER" "$GITHUB_SHA"
-          git push origin "v$VER"
+          if gh release view "v$VER" > /dev/null 2>&1; then
+            echo "The v$VER release already exists"
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Notes run from the previous final release, not the last rc.
-          PREV=$(git tag -l 'v*' --merged HEAD | grep -v -- '-rc' | grep -vx "v$VER" | sort -V | tail -n 1 || true)
-          gh release create "v$VER" --latest --generate-notes \
+          PREV=$(git tag -l 'v*' --merged "$GITHUB_SHA" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "v$VER" | sort -V | tail -n 1 || true)
+          gh release create "v$VER" --verify-tag --latest --generate-notes \
             ${PREV:+--notes-start-tag "$PREV"} \
             --title "Folding Table v$VER"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      - name: Start Deploy production
+        # A tag pushed with the workflow token starts no workflow by itself,
+        # but a workflow_dispatch does. Running it on the release tag, not on
+        # main, means the production environment only has to allow vX.Y.Z
+        # tags. A re-run deploys again only if this run made the release.
+        if: steps.version.outputs.state == 'new' || steps.publish.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VER: ${{ steps.version.outputs.ver }}
+        run: |
+          gh workflow run deploy-production.yml --ref "v$VER" -f tag="v$VER"
+          echo "Started Deploy production for v$VER: https://github.com/$GH_REPO/actions/workflows/deploy-production.yml"
 
       - name: Open the next staging branch
         # The next patch version by default. For a minor or major release,
         # rename the branch on GitHub (Branches page); that retargets its
         # open pull requests too, then bump VERSION to match.
-        if: steps.version.outputs.exists == 'false'
+        if: steps.version.outputs.state != 'done'
         env:
           VER: ${{ steps.version.outputs.ver }}
           NEXT: ${{ steps.version.outputs.next }}
@@ -105,16 +177,3 @@ jobs:
           else
             echo "::warning::Could not open $BRANCH; create it from main by hand"
           fi
-
-  deploy:
-    # A tag pushed with the workflow token starts no other workflow, so the
-    # production deploy is called from here.
-    needs: release
-    if: needs.release.outputs.released == 'true'
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/deploy-production.yml
-    with:
-      tag: ${{ needs.release.outputs.tag }}
-    secrets: inherit
