@@ -5,6 +5,7 @@ import 'package:ftg_core/ftg_core.dart';
 import 'blackjack.dart';
 import 'bridge.dart';
 import 'canasta.dart';
+import 'cheat.dart';
 import 'crazy_eights.dart';
 import 'cribbage.dart';
 import 'euchre.dart';
@@ -99,6 +100,11 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('go-fish'),
       create: (n, r) => GoFish(n, random: r),
       bot: (l, _) => GoFishBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('cheat'),
+      create: (n, r) => Cheat(n, random: r),
+      bot: (l, _) => CheatBot(l),
     ),
     GameDefinition(
       info: gameInfo('old-maid'),
