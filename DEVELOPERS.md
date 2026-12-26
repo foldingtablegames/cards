@@ -51,3 +51,8 @@ The server can also serve the built web app, so one process (or the
 cd app && flutter build web
 cd ../server && WEB_ROOT=../app/build/web dart run bin/server.dart
 ```
+
+Android: on Windows 11, `tool\windows\setup-android.ps1` installs Flutter,
+the Android SDK and an emulator; then `tool\windows\android.ps1 run`. See
+[docs/android-development.md](docs/android-development.md), and
+[docs/fdroid.md](docs/fdroid.md) for the F-Droid build.

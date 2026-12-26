@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Online play, rooms and accounts talk to the Folding Table server. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Folding Table"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
