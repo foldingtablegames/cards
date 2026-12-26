@@ -8,7 +8,7 @@ import 'package:ftg_core/ftg_core.dart';
 ///
 /// A game adds its own auction (bids, calling trump, ordering up) through
 /// [auctionMoves] and [playAuction], and its scoring through [handFinished].
-/// Hearts predates this class and keeps its own copy of the trick logic.
+/// Hearts uses it too, with the pass in place of an auction.
 abstract class TrickGame extends CardGame {
   TrickGame(super.names, {super.random})
     : hands = List.generate(names.length, (_) => <Card>[]),
@@ -95,6 +95,18 @@ abstract class TrickGame extends CardGame {
 
   /// The last thing a seat did ("Bid 4", "Pass").
   String? seatAction(int seat) => null;
+
+  /// The last trick, in the middle of the table. Hearts shows the cards
+  /// being passed in the same spot before play.
+  PileView lastTrickPile(int seat) => PileView(
+    id: 'lastTrick',
+    label: lastTrickWinner == null
+        ? 'Last trick'
+        : 'Last trick (${names[lastTrickWinner!]})',
+    layout: PileLayout.fan,
+    capacity: seatCount,
+    cards: [for (final c in lastTrick) CardSlot(c)],
+  );
 
   /// Center piles besides the last trick. Must be the same list (with the
   /// same capacities) all game so the table doesn't shift.
@@ -311,15 +323,7 @@ abstract class TrickGame extends CardGame {
             owner: i,
             cards: [if (trick[i] != null) CardSlot(trick[i])],
           ),
-        PileView(
-          id: 'lastTrick',
-          label: lastTrickWinner == null
-              ? 'Last trick'
-              : 'Last trick (${names[lastTrickWinner!]})',
-          layout: PileLayout.fan,
-          capacity: seatCount,
-          cards: [for (final c in lastTrick) CardSlot(c)],
-        ),
+        lastTrickPile(seat),
         ...centerPiles(seat),
       ],
       moves: moves(seat),
