@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:ftg_core/ftg_core.dart';
 
+import 'trick.dart';
+
 enum PassDirection { left, right, across, hold }
 
-/// Hearts for four players.
+/// Hearts for four players, on the shared [TrickGame] machinery.
 ///
 /// Each hand everyone passes three cards (left, right, across, then no
 /// pass). The 2♣ leads the first trick. Follow suit if you can. Hearts
@@ -12,38 +14,31 @@ enum PassDirection { left, right, across, hold }
 /// the first trick unless you have nothing else. Each heart is 1 point and
 /// the Q♠ is 13. Take all 26 and you shoot the moon: everyone else gets 26.
 /// The game ends when someone reaches [target]; lowest score wins.
-class Hearts extends CardGame {
+class Hearts extends TrickGame {
   static const queen = Card(12, Suit.spades);
   static const twoClubs = Card(2, Suit.clubs);
 
   final int target;
   final List<int> scores;
-  final List<List<Card>> hands = List.generate(4, (_) => <Card>[]);
   final List<List<Card>> taken = List.generate(4, (_) => <Card>[]);
   final List<Set<Card>> passing = List.generate(4, (_) => <Card>{});
   final List<bool> passConfirmed = List.filled(4, false);
 
-  int handNumber = 0;
   bool passingPhase = false;
   bool heartsBroken = false;
-  int tricksPlayed = 0;
-  int leader = 0;
-  int turn = 0;
-
-  /// Cards in the current trick, by seat.
-  final List<Card?> trick = List.filled(4, null);
-  List<Card?> lastTrick = List.filled(4, null);
-  int? lastTrickWinner;
   final List<List<int>> history = [];
 
   Hearts(super.names, {super.random, this.target = 100})
     : scores = List.filled(4, 0) {
     if (names.length != 4) throw ArgumentError('Hearts needs 4 players');
-    _deal();
+    deal();
   }
 
   @override
   String get gameId => 'hearts';
+
+  @override
+  int get handSize => 13;
 
   PassDirection get passDirection => PassDirection.values[handNumber % 4];
 
@@ -54,19 +49,14 @@ class Hearts extends CardGame {
     PassDirection.hold => seat,
   };
 
-  void _deal() {
-    final deck = shuffledDeck(random);
+  @override
+  void dealt(List<Card> rest) {
     for (var i = 0; i < 4; i++) {
-      hands[i]
-        ..clear()
-        ..addAll(deck.sublist(i * 13, i * 13 + 13));
       taken[i].clear();
       passing[i].clear();
       passConfirmed[i] = false;
     }
     heartsBroken = false;
-    tricksPlayed = 0;
-    trick.fillRange(0, 4, null);
     passingPhase = passDirection != PassDirection.hold;
     if (passingPhase) {
       addLog('Hand ${handNumber + 1}: pass three cards ${passDirection.name}.');
@@ -78,27 +68,12 @@ class Hearts extends CardGame {
 
   void _startPlay() {
     passingPhase = false;
-    leader = turn = [
-      for (var i = 0; i < 4; i++)
-        if (hands[i].contains(twoClubs)) i,
-    ].single;
-  }
-
-  @override
-  bool get isOver => scores.any((s) => s >= target) && !_handInProgress;
-
-  bool get _handInProgress => tricksPlayed > 0 && tricksPlayed < 13;
-
-  @override
-  List<int> get awaiting {
-    if (isOver) return const [];
-    if (passingPhase) {
-      return [
+    startPlay(
+      [
         for (var i = 0; i < 4; i++)
-          if (!passConfirmed[i]) i,
-      ];
-    }
-    return [turn];
+          if (hands[i].contains(twoClubs)) i,
+      ].single,
+    );
   }
 
   static int points(Card c) =>
@@ -106,60 +81,76 @@ class Hearts extends CardGame {
 
   bool get _firstTrick => tricksPlayed == 0;
 
-  /// Cards [seat] may legally play to the current trick.
+  @override
+  bool canLead(int seat, Card c) => heartsBroken || c.suit != Suit.hearts;
+
+  @override
+  bool wantsTricks(int seat) => false;
+
+  /// Cards [seat] may legally play to the current trick: the shared rules,
+  /// plus the 2♣ lead and no points on the first trick.
+  @override
   List<Card> legalCards(int seat) {
-    final hand = hands[seat];
-    final led = trick[leader];
-    if (led == null) {
-      if (_firstTrick) return [twoClubs];
-      final nonHearts = hand.where((c) => c.suit != Suit.hearts).toList();
-      return heartsBroken || nonHearts.isEmpty ? hand.toList() : nonHearts;
-    }
-    final follow = hand.where((c) => c.suit == led.suit).toList();
-    if (follow.isNotEmpty) return follow;
     if (_firstTrick) {
+      final l = led;
+      if (l == null) return [twoClubs];
+      final hand = hands[seat];
+      final follow = hand.where((c) => c.suit == l.suit).toList();
+      if (follow.isNotEmpty) return follow;
       final clean = hand.where((c) => points(c) == 0).toList();
-      if (clean.isNotEmpty) return clean;
+      return clean.isNotEmpty ? clean : hand.toList();
     }
-    return hand.toList();
+    return super.legalCards(seat);
+  }
+
+  // ---- The pass ----------------------------------------------------------
+
+  @override
+  List<int> get awaiting {
+    if (finished) return const [];
+    if (passingPhase) {
+      return [
+        for (var i = 0; i < 4; i++)
+          if (!passConfirmed[i]) i,
+      ];
+    }
+    return super.awaiting;
   }
 
   @override
   List<MoveOption> moves(int seat) {
-    if (isOver || seat < 0) return const [];
-    if (passingPhase) {
-      if (passConfirmed[seat]) return const [];
-      final chosen = passing[seat];
-      return [
-        if (chosen.length < 3)
-          for (final c in hands[seat])
-            if (!chosen.contains(c))
-              MoveOption('pass:${c.code}', 'Pass ${c.label}', card: c.code),
-        for (final c in chosen)
-          MoveOption(
-            'unpass:${c.code}',
-            'Keep ${c.label}',
-            pile: 'passing',
-            index: chosen.toList().indexOf(c),
-          ),
-        if (chosen.length == 3)
-          MoveOption(
-            'confirm',
-            'Pass ${passDirection.name == 'across' ? 'across' : 'to the ${passDirection.name}'}',
-          ),
-      ];
-    }
-    if (seat != turn) return const [];
+    if (passingPhase && !finished && seat >= 0) return auctionMoves(seat);
+    return super.moves(seat);
+  }
+
+  /// Hearts has no auction; its moves before play are the pass.
+  @override
+  List<MoveOption> auctionMoves(int seat) {
+    if (passConfirmed[seat]) return const [];
+    final chosen = passing[seat];
     return [
-      for (final c in legalCards(seat))
-        MoveOption('play:${c.code}', 'Play ${c.label}', card: c.code),
+      if (chosen.length < 3)
+        for (final c in hands[seat])
+          if (!chosen.contains(c))
+            MoveOption('pass:${c.code}', 'Pass ${c.label}', card: c.code),
+      for (final c in chosen)
+        MoveOption(
+          'unpass:${c.code}',
+          'Keep ${c.label}',
+          pile: 'passing',
+          index: chosen.toList().indexOf(c),
+        ),
+      if (chosen.length == 3)
+        MoveOption(
+          'confirm',
+          'Pass ${passDirection.name == 'across' ? 'across' : 'to the ${passDirection.name}'}',
+        ),
     ];
   }
 
   @override
-  void play(int seat, String moveId) {
-    requireMove(seat, moveId);
-    final parts = moveId.split(':');
+  void playAuction(int seat, String id) {
+    final parts = id.split(':');
     switch (parts[0]) {
       case 'pass':
         passing[seat].add(Card.parse(parts[1]));
@@ -168,8 +159,6 @@ class Hearts extends CardGame {
       case 'confirm':
         passConfirmed[seat] = true;
         if (passConfirmed.every((x) => x)) _exchange();
-      case 'play':
-        _playCard(seat, Card.parse(parts[1]));
     }
   }
 
@@ -185,39 +174,30 @@ class Hearts extends CardGame {
     _startPlay();
   }
 
-  void _playCard(int seat, Card c) {
-    hands[seat].remove(c);
-    trick[seat] = c;
+  // ---- Play and scoring --------------------------------------------------
+
+  @override
+  void playCard(int seat, Card c) {
     if (c.suit == Suit.hearts && !heartsBroken) {
       heartsBroken = true;
       addLog('Hearts are broken.');
     }
-    turn = (turn + 1) % 4;
-    if (trick.every((t) => t != null)) _finishTrick();
+    super.playCard(seat, c);
   }
 
-  void _finishTrick() {
-    final led = trick[leader]!.suit;
-    var winner = leader;
-    for (var i = 0; i < 4; i++) {
-      final c = trick[i]!;
-      if (c.suit == led && c.aceHigh > trick[winner]!.aceHigh) winner = i;
-    }
-    final pts = trick.fold(0, (n, c) => n + points(c!));
-    taken[winner].addAll(trick.cast<Card>());
+  @override
+  void trickTaken(int winner, List<Card?> cards) {
+    final won = cards.whereType<Card>().toList();
+    final pts = won.fold(0, (n, c) => n + points(c));
+    taken[winner].addAll(won);
     addLog('${names[winner]} took the trick${pts > 0 ? ' (+$pts)' : ''}.');
-    lastTrick = List.of(trick);
-    lastTrickWinner = winner;
-    trick.fillRange(0, 4, null);
-    tricksPlayed++;
-    leader = turn = winner;
-    if (tricksPlayed == 13) _scoreHand();
   }
 
   /// Scores the hand as it stands. For tests.
-  void debugScoreHand() => _scoreHand();
+  void debugScoreHand() => handFinished();
 
-  void _scoreHand() {
+  @override
+  void handFinished() {
     final pts = [for (final t in taken) t.fold(0, (n, c) => n + points(c))];
     final moon = pts.indexWhere((p) => p == 26);
     if (moon >= 0) {
@@ -234,120 +214,91 @@ class Hearts extends CardGame {
       'Hand ${handNumber + 1} scores: ${[for (var i = 0; i < 4; i++) '${names[i]} ${pts[i]}'].join(', ')}.',
     );
     handNumber++;
-    tricksPlayed = 0;
-    if (!scores.any((s) => s >= target)) _deal();
+    if (scores.any((s) => s >= target)) {
+      finished = true;
+    } else {
+      dealer = (dealer + 1) % 4;
+      deal();
+    }
   }
 
   @override
-  List<int> get placements => CardGame.rankByScore(scores, lowWins: true);
+  List<num> get standings => [for (final s in scores) -s];
+
+  // ---- View --------------------------------------------------------------
+
+  int _handPoints(int seat) => taken[seat].fold(0, (n, c) => n + points(c));
+
+  /// During the pass, the cards being passed leave the hand for the
+  /// passing spot.
+  @override
+  List<Card> displayOrder(int seat) => sortBySuit(
+    hands[seat].where((c) => !passingPhase || !passing[seat].contains(c)),
+  );
 
   @override
-  TableView view(int seat) {
-    final handPts = [
-      for (final t in taken) t.fold(0, (n, c) => n + Hearts.points(c)),
-    ];
-    String status;
-    if (isOver) {
+  String seatDetail(int seat) {
+    final h = _handPoints(seat);
+    return '${scores[seat]} pts${h > 0 ? ' (+$h)' : ''}';
+  }
+
+  @override
+  String statusFor(int seat) {
+    if (finished) {
       final best = scores.reduce(min);
-      status = seat >= 0 && scores[seat] == best
+      return seat >= 0 && scores[seat] == best
           ? 'You win with ${scores[seat]}!'
           : '${names[scores.indexOf(best)]} wins with $best.';
-    } else if (passingPhase) {
-      status = seat >= 0 && !passConfirmed[seat]
+    }
+    if (passingPhase) {
+      return seat >= 0 && !passConfirmed[seat]
           ? 'Choose three cards to pass ${passDirection == PassDirection.across ? 'across' : 'to the ${passDirection.name}'} (${passing[seat].length}/3).'
           : 'Waiting for the others to pass.';
-    } else if (seat == turn) {
-      status = trick[leader] == null
-          ? (_firstTrick ? 'Lead the 2♣.' : 'Your lead.')
-          : 'Follow ${trick[leader]!.suit.plural} if you can.';
-    } else {
-      status = 'Waiting for ${names[turn]}.';
     }
-    return TableView(
-      gameId: gameId,
-      you: seat,
-      seats: [
-        for (var i = 0; i < 4; i++)
-          SeatView(
-            seat: i,
-            name: names[i],
-            handCount: hands[i].length,
-            detail:
-                '${scores[i]} pts${handPts[i] > 0 ? ' (+${handPts[i]})' : ''}',
-            toAct: awaiting.contains(i),
-          ),
-      ],
-      hand: seat >= 0
-          ? sortBySuit(
-              hands[seat].where(
-                (c) => !passingPhase || !passing[seat].contains(c),
-              ),
-            )
-          : const [],
-      piles: [
-        for (var i = 0; i < 4; i++)
-          PileView(
-            id: 'played$i',
-            label: names[i],
-            owner: i,
-            cards: [if (trick[i] != null) CardSlot(trick[i])],
-          ),
-        // One spot in the middle that is always there: the cards you are
-        // passing during the pass, the last trick during play.
-        if (passingPhase)
-          PileView(
-            id: 'passing',
-            label: 'Passing',
-            layout: PileLayout.fan,
-            capacity: 4,
-            cards: [
-              if (seat >= 0)
-                for (final c in passing[seat]) CardSlot(c),
-            ],
-          )
-        else
-          PileView(
-            id: 'lastTrick',
-            label: lastTrickWinner == null
-                ? 'Last trick'
-                : 'Last trick (${names[lastTrickWinner!]})',
-            layout: PileLayout.fan,
-            capacity: 4,
-            cards: [
-              if (lastTrickWinner != null)
-                for (final c in lastTrick) CardSlot(c),
-            ],
-          ),
-      ],
-      moves: moves(seat),
-      status: status,
-      log: events,
-      scores: [
-        [
-          'Player',
-          for (var h = 0; h < history.length; h++) 'H${h + 1}',
-          'Total',
-        ],
-        for (var i = 0; i < 4; i++)
-          [names[i], for (final h in history) '${h[i]}', '${scores[i]}'],
-      ],
-      over: isOver,
-      seatPileCards: 1,
-      extra: {
-        'leader': leader,
-        'trick': [for (final c in trick) c?.code],
-        'heartsBroken': heartsBroken,
-        'passing': passingPhase,
-        'taken': [
-          for (final t in taken)
-            [
-              for (final c in t)
-                if (points(c) > 0) c.code,
-            ],
-        ],
-      },
-    );
+    if (seat == turn) {
+      final l = led;
+      return l == null
+          ? (_firstTrick ? 'Lead the 2♣.' : 'Your lead.')
+          : 'Follow ${l.suit.plural} if you can.';
+    }
+    return 'Waiting for ${names[turn]}.';
   }
+
+  /// One spot in the middle that is always there: the cards you are
+  /// passing during the pass, the last trick during play.
+  @override
+  PileView lastTrickPile(int seat) => passingPhase
+      ? PileView(
+          id: 'passing',
+          label: 'Passing',
+          layout: PileLayout.fan,
+          capacity: 4,
+          cards: [
+            if (seat >= 0)
+              for (final c in passing[seat]) CardSlot(c),
+          ],
+        )
+      : super.lastTrickPile(seat);
+
+  @override
+  List<List<String>> get scoreSheet => [
+    ['Player', for (var h = 0; h < history.length; h++) 'H${h + 1}', 'Total'],
+    for (var i = 0; i < 4; i++)
+      [names[i], for (final h in history) '${h[i]}', '${scores[i]}'],
+  ];
+
+  @override
+  Map<String, Object?> extraFor(int seat) => {
+    'heartsBroken': heartsBroken,
+    'passing': passingPhase,
+    'taken': [
+      for (final t in taken)
+        [
+          for (final c in t)
+            if (points(c) > 0) c.code,
+        ],
+    ],
+  };
 }
 
 /// A sensible Hearts player: passes its most dangerous cards, ducks under

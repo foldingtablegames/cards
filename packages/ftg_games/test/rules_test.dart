@@ -130,6 +130,48 @@ void main() {
       expect(g.scores[0] - before[0], 26);
     });
 
+    test('runs on TrickGame: the pass and the last trick share a spot', () {
+      final g = Hearts(['A', 'B', 'C', 'D'], random: Random(6));
+      expect(g, isA<TrickGame>());
+      g.play(0, 'pass:${g.hands[0].first.code}');
+      final passing = g.view(0);
+      expect(passing.pile('passing')!.cards, hasLength(1));
+      expect(passing.pile('lastTrick'), isNull);
+      expect(passing.hand, hasLength(12));
+      for (var s = 0; s < 4; s++) {
+        for (final card
+            in g.hands[s]
+                .where((x) => !g.passing[s].contains(x))
+                .take(3 - g.passing[s].length)
+                .toList()) {
+          g.play(s, 'pass:${card.code}');
+        }
+        g.play(s, 'confirm');
+      }
+      final playing = g.view(0);
+      expect(playing.pile('passing'), isNull);
+      expect(playing.pile('lastTrick'), isNotNull);
+      expect(g.awaiting, [g.turn]);
+    });
+
+    test('no points on the first trick unless you have nothing else', () {
+      final g = Hearts(['A', 'B', 'C', 'D'], random: Random(7));
+      g.passingPhase = false;
+      g.hands[0]
+        ..clear()
+        ..addAll(c('2C 3D'));
+      g.hands[1]
+        ..clear()
+        ..addAll(c('QS 5H 9D'));
+      g.startPlay(0);
+      g.play(0, 'play:2C');
+      expect(g.legalCards(1), c('9D'));
+      g.hands[1]
+        ..clear()
+        ..addAll(c('QS 5H'));
+      expect(g.legalCards(1), containsAll(c('QS 5H')));
+    });
+
     test("can't lead hearts before they're broken", () {
       final g = Hearts(['A', 'B', 'C', 'D'], random: Random(8));
       g.passingPhase = false;
