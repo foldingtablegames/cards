@@ -23,6 +23,24 @@ class BlackjackHand {
   bool get blackjack => !fromSplit && cards.length == 2 && total == 21;
 }
 
+/// When the shoe is shuffled (a house rule, see [Blackjack.fromOptions]).
+enum BlackjackShuffle {
+  /// When too few cards are left for the next round (the standard rule).
+  whenLow,
+
+  /// Before every round, with every card back in the shoe.
+  everyHand,
+
+  /// When the cut card comes out, three quarters of the way through.
+  cutCard;
+
+  String get label => switch (this) {
+    whenLow => 'shuffled when low',
+    everyHand => 'shuffled every hand',
+    cutCard => 'shuffled at the cut card',
+  };
+}
+
 /// Blackjack against a computer dealer.
 ///
 /// Every seat plays its own hands against the dealer, who is not a seat.
@@ -30,7 +48,8 @@ class BlackjackHand {
 /// hands; whoever finishes with the most chips places first. A player who
 /// can't cover the smallest bet sits out the rest of the game.
 ///
-/// House rules: one 52-card deck, reshuffled when it runs low. The dealer
+/// Standard rules: one 52-card deck, reshuffled when it runs low; a host
+/// may pick more decks and when they are shuffled ([decks], [shuffle]). The dealer
 /// stands on soft 17 and checks for blackjack when showing an Ace or a
 /// ten-value card. Blackjack pays 3 to 2. Double on any first two cards,
 /// including after a split. Split any two cards of equal value, up to four
@@ -40,6 +59,11 @@ class Blackjack extends CardGame {
   static const betSizes = [10, 20, 50, 100];
   static const maxHands = 4;
 
+  /// Shoe sizes a host may pick, and how far through the shoe the cut card
+  /// sits.
+  static const deckChoices = [1, 2, 4, 6, 8];
+  static const penetration = 0.75;
+
   /// Shuffle the discards back in before a round when fewer cards than this
   /// are left for each hand at the table (the dealer's included), with
   /// at least [reshuffleBelow] in all.
@@ -47,6 +71,8 @@ class Blackjack extends CardGame {
   static const reshuffleBelow = 20;
 
   final int rounds;
+  final int decks;
+  final BlackjackShuffle shuffle;
   final List<int> chips;
   final List<List<BlackjackHand>> hands;
   final List<Card> dealer = [];
@@ -68,18 +94,69 @@ class Blackjack extends CardGame {
   int turnHand = 0;
   bool _over = false;
 
-  Blackjack(super.names, {super.random, this.rounds = 10})
-    : chips = List.filled(names.length, startingChips),
-      hands = List.generate(names.length, (_) => <BlackjackHand>[]),
-      bets = List.filled(names.length, null),
-      lastAction = List.filled(names.length, null),
-      lastResult = List.filled(names.length, null) {
+  Blackjack(
+    super.names, {
+    super.random,
+    this.rounds = 10,
+    this.decks = 1,
+    this.shuffle = BlackjackShuffle.whenLow,
+  }) : chips = List.filled(names.length, startingChips),
+       hands = List.generate(names.length, (_) => <BlackjackHand>[]),
+       bets = List.filled(names.length, null),
+       lastAction = List.filled(names.length, null),
+       lastResult = List.filled(names.length, null) {
     if (names.isEmpty || names.length > 7) {
       throw ArgumentError('Blackjack needs 1 to 7 players');
     }
-    shoe.addAll(shuffledDeck(random));
+    if (!deckChoices.contains(decks)) {
+      throw ArgumentError('Blackjack takes 1, 2, 4, 6 or 8 decks');
+    }
+    shoe.addAll(_freshShoe());
+    final house = describeOptions(options);
+    if (house.isNotEmpty) addLog('House rules: ${house.join(', ')}.');
     _startBetting();
   }
+
+  /// A game with a host's house rules: `decks` (1, 2, 4, 6 or 8) and
+  /// `shuffle` (a [BlackjackShuffle] name). Missing keys keep the standard
+  /// rule; anything else is refused, since options can come from anyone
+  /// online.
+  factory Blackjack.fromOptions(
+    List<String> names,
+    Random random,
+    Map<String, Object?> options,
+  ) {
+    final decks = options['decks'] ?? 1;
+    final shuffle = options['shuffle'] ?? BlackjackShuffle.whenLow.name;
+    if (decks is! int || !deckChoices.contains(decks)) {
+      throw ArgumentError('House rules out of range');
+    }
+    final mode = BlackjackShuffle.values.where((m) => m.name == shuffle);
+    if (mode.isEmpty) throw ArgumentError('House rules out of range');
+    return Blackjack(names, random: random, decks: decks, shuffle: mode.first);
+  }
+
+  /// This game's house rules, as [Blackjack.fromOptions] takes them.
+  Map<String, Object?> get options => {
+    if (decks != 1) 'decks': decks,
+    if (shuffle != BlackjackShuffle.whenLow) 'shuffle': shuffle.name,
+  };
+
+  /// Short names for the house rules in [options] that differ from
+  /// standard, such as "6 decks" and "shuffled every hand".
+  static List<String> describeOptions(Map<String, Object?> options) {
+    final decks = options['decks'];
+    final shuffle = BlackjackShuffle.values
+        .where((m) => m.name == options['shuffle'])
+        .firstOrNull;
+    return [
+      if (decks is int && decks != 1) '$decks decks',
+      if (shuffle != null && shuffle != BlackjackShuffle.whenLow) shuffle.label,
+    ];
+  }
+
+  List<Card> _freshShoe() =>
+      [for (var d = 0; d < decks; d++) ...fullDeck()]..shuffle(random);
 
   @override
   String get gameId => 'blackjack';
@@ -246,9 +323,11 @@ class Blackjack extends CardGame {
       discards.clear();
       addLog('The discards were shuffled back into the deck.');
     } else if (shoe.isEmpty) {
-      // Every card is on the table: a second deck keeps the round going.
-      shoe.addAll(shuffledDeck(random));
-      addLog('A fresh deck was opened.');
+      // Every card is on the table: another shoe keeps the round going.
+      shoe.addAll(_freshShoe());
+      addLog(
+        decks == 1 ? 'A fresh deck was opened.' : 'A fresh shoe was opened.',
+      );
     }
     return shoe.removeLast();
   }
@@ -265,12 +344,19 @@ class Blackjack extends CardGame {
     discards.addAll(dealer);
     dealer.clear();
     final atTable = bets.where((b) => b! > 0).length + 1;
-    if (shoe.length < max(reshuffleBelow, cardsPerHand * atTable)) {
+    final low = shoe.length < max(reshuffleBelow, cardsPerHand * atTable);
+    final due = switch (shuffle) {
+      BlackjackShuffle.whenLow => low,
+      BlackjackShuffle.everyHand => discards.isNotEmpty,
+      BlackjackShuffle.cutCard =>
+        low || discards.length >= decks * 52 * penetration,
+    };
+    if (due) {
       shoe
         ..addAll(discards)
         ..shuffle(random);
       discards.clear();
-      addLog('The deck was shuffled.');
+      addLog(decks == 1 ? 'The deck was shuffled.' : 'The shoe was shuffled.');
     }
     for (var i = 0; i < names.length; i++) {
       lastResult[i] = null;

@@ -168,6 +168,8 @@ final Map<String, GameDefinition> gameRegistry = {
     GameDefinition(
       info: gameInfo('blackjack'),
       create: (n, r) => Blackjack(n, random: r),
+      configure: Blackjack.fromOptions,
+      describeOptions: Blackjack.describeOptions,
       bot: (l, _) => BlackjackBot(l),
     ),
     GameDefinition(
