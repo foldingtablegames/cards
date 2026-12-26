@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart' hide Card;
 /// on their side, the camera cutout (Android 15 makes this the rule). The
 /// table's seats, hand and buttons must stay clear of all of them.
 ///
-/// On a phone on its side the table is taller than the screen and scrolls
-/// (issue #72), so there only the sides are checked: nothing may sit under
-/// the camera cutout. Phones are kept upright for now (PhoneOrientation),
-/// but the check stays for when landscape comes back.
+/// A phone on its side is checked the same way, top and bottom as well as
+/// the camera cutout at the side: the table fits it since it was sized to
+/// the window (issue #72), even though phones are kept upright for now
+/// (PhoneOrientation).
 void main() {
   const phones = {
     // Status bar on top, three-button navigation bar at the bottom.
@@ -25,7 +25,7 @@ void main() {
     'phone, landscape': (
       size: Size(915, 412),
       padding: FakeViewPadding(left: 32, top: 24, bottom: 24),
-      vertical: false,
+      vertical: true,
     ),
   };
   for (final def in gameRegistry.values) {

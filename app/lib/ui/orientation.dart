@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart' hide Card;
 /// Screens narrower than this on their shortest side are phones.
 const phoneShortestSide = 600.0;
 
-/// Keeps phones upright. The tables don't fit a phone on its side yet
-/// (issue #72), so phones stay in portrait; tablets, and foldables once
-/// unfolded, still rotate. Only the Android and iOS apps are affected.
+/// Keeps phones upright. The table fits a phone on its side (issue #72),
+/// but only with cards about half their upright size, so phones stay in
+/// portrait; tablets, and foldables once unfolded, still rotate. Only the
+/// Android and iOS apps are affected.
 class PhoneOrientation extends StatefulWidget {
   final Widget child;
   const PhoneOrientation({super.key, required this.child});
