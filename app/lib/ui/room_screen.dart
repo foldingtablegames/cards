@@ -47,12 +47,15 @@ class _RoomScreenState extends State<RoomScreen> {
       }
       return Scaffold(
         appBar: AppBar(title: Text(widget.game.name)),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: room == null ? _waiting(s) : _room(context, s, room),
+        body: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: room == null ? _waiting(s) : _room(context, s, room),
+              ),
             ),
           ),
         ),

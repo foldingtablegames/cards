@@ -230,42 +230,45 @@ class _AccountScreenState extends State<AccountScreen> {
     final s = _s;
     return Scaffold(
       appBar: AppBar(title: Text(profile.name ?? 'Your name')),
-      body: LayoutBuilder(
-        builder: (context, box) {
-          final pad = box.maxWidth < 600 ? 16.0 : 32.0;
-          return Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(pad, pad, pad, pad * 2),
-                children: [
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final pad = box.maxWidth < 600 ? 16.0 : 32.0;
+            return Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(pad, pad, pad, pad * 2),
+                  children: [
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          _error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
-                    ),
-                  if (s == null && _error == null)
-                    const Center(child: CircularProgressIndicator())
-                  else if (s != null) ...[
-                    if (s['account'] == true)
-                      ..._accountSections(s)
-                    else
-                      ..._nameSections(s),
-                    ..._shared(s),
+                    if (s == null && _error == null)
+                      const Center(child: CircularProgressIndicator())
+                    else if (s != null) ...[
+                      if (s['account'] == true)
+                        ..._accountSections(s)
+                      else
+                        ..._nameSections(s),
+                      ..._shared(s),
+                    ],
+                    const SizedBox(height: 24),
+                    const PrivacyNote(),
                   ],
-                  const SizedBox(height: 24),
-                  const PrivacyNote(),
-                ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -21,4 +21,8 @@ them to GitHub Pages on every push to `main`; the custom domain is set in the
 repository's Pages settings.
 
 Internal plans and design notes stay in [`../plans/`](../plans/) and are not
-published.
+published. Two Android developer notes also live here until they move to the
+developer docs: [`android-development.md`](android-development.md) (Windows 11
+setup script, emulators, running and building the Android app, release
+signing) and [`fdroid.md`](fdroid.md) (the F-Droid build flavor, checking a
+build, the store listing files and the fdroiddata recipe).
