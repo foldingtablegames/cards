@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:ftg_core/ftg_core.dart';
 
-enum PileKind { stock, waste, foundation, cell, tableau }
+enum PileKind { stock, waste, foundation, cell, tableau, pyramid }
 
 /// One pile in a Solitaire layout. The bottom [faceDown] cards are face down.
 class SolitairePile {
@@ -212,8 +212,8 @@ abstract class SolitaireGame extends CardGame {
   TableView view(int seat) {
     final status = won
         ? 'You won! Score $finalScore'
-        : resigned
-        ? 'Game over.'
+        : isOver
+        ? (finalScore == null ? 'Game over.' : 'Game over. Score $finalScore')
         : 'Score $score · Moves $moveCount';
     return TableView(
       gameId: gameId,
@@ -655,6 +655,356 @@ class Spider extends SolitaireGame {
 
 // ---------------------------------------------------------------------------
 
+/// Yukon: Klondike's layout with every card dealt and no stock. Any face-up
+/// card can be moved with the cards on top of it, whatever their order, as
+/// long as it goes on a card one higher of the other colour; only Kings go
+/// to empty columns. Foundations build up by suit from the Ace.
+///
+/// Scoring follows Klondike: +10 to a foundation, +5 turning over a column
+/// card, -15 back from a foundation, -5 per undo, and a time bonus of
+/// 700,000 / seconds for a win over 30s.
+class Yukon extends SolitaireGame {
+  Yukon(super.names, {super.random, super.clock}) {
+    for (var i = 0; i < 4; i++) {
+      piles.add(SolitairePile('f$i', PileKind.foundation));
+    }
+    final deck = shuffledDeck(random);
+    // One card in the first column; then i face down and five face up.
+    for (var i = 0; i < 7; i++) {
+      final n = i == 0 ? 1 : i + 5;
+      final t = SolitairePile('t$i', PileKind.tableau)
+        ..cards.addAll(deck.sublist(deck.length - n))
+        ..faceDown = i;
+      deck.removeRange(deck.length - n, deck.length);
+      piles.add(t);
+    }
+  }
+
+  @override
+  String get gameId => 'yukon';
+
+  @override
+  bool get won =>
+      ofKind(PileKind.foundation).every((f) => f.cards.length == 13);
+
+  @override
+  bool canPick(SolitairePile p, int index) => switch (p.kind) {
+    PileKind.foundation => index == p.cards.length - 1,
+    PileKind.tableau => p.isFaceUp(index),
+    _ => false,
+  };
+
+  @override
+  bool canDrop(List<Card> run, SolitairePile from, SolitairePile dest) {
+    switch (dest.kind) {
+      case PileKind.foundation:
+        return foundationAccepts(run, dest);
+      case PileKind.tableau:
+        final top = dest.top;
+        if (top == null) return run.first.rank == 13;
+        return top.suit.isRed != run.first.suit.isRed &&
+            top.rank == run.first.rank + 1;
+      default:
+        return false;
+    }
+  }
+
+  @override
+  int pointsFor(SolitairePile from, SolitairePile to, int n) {
+    if (to.kind == PileKind.foundation) return 10;
+    if (from.kind == PileKind.foundation) return -15;
+    return 0;
+  }
+
+  @override
+  void afterMove() {
+    flipTops(points: 5);
+    if (score < 0) score = 0;
+  }
+
+  @override
+  void onUndo() => score = max(0, score - 5);
+
+  @override
+  bool get canFinish =>
+      !won && ofKind(PileKind.tableau).every((t) => t.faceDown == 0);
+
+  @override
+  int? get finalScore {
+    if (!won) return null;
+    final s = seconds;
+    return score + (s >= 30 ? 700000 ~/ s : 0);
+  }
+
+  @override
+  Map<String, Object?> viewExtra() => {'variant': 'yukon'};
+}
+
+// ---------------------------------------------------------------------------
+
+/// Golf: seven columns of five cards, all face up, and a 17-card stock.
+/// Play the top card of any column onto the waste if it is one higher or
+/// one lower than the waste's top card (Aces and Kings don't wrap), or turn
+/// the next stock card onto the waste. Clear all 35 column cards to win.
+///
+/// Scoring: one point for each card cleared from the columns, and five for
+/// each card still in the stock when the columns are cleared. The deal ends
+/// when the stock is empty and no column card can be played; its score
+/// still goes on the high-score table.
+class Golf extends SolitaireGame {
+  Golf(super.names, {super.random, super.clock}) {
+    piles.add(SolitairePile('stock', PileKind.stock));
+    piles.add(SolitairePile('waste', PileKind.waste));
+    final deck = shuffledDeck(random);
+    for (var i = 0; i < 7; i++) {
+      piles.add(
+        SolitairePile('t$i', PileKind.tableau)
+          ..cards.addAll(deck.sublist(deck.length - 5)),
+      );
+      deck.removeRange(deck.length - 5, deck.length);
+    }
+    pile('waste').cards.add(deck.removeLast());
+    pile('stock').cards.addAll(deck);
+    pile('stock').faceDown = deck.length;
+  }
+
+  @override
+  String get gameId => 'golf-solitaire';
+
+  int get _left =>
+      ofKind(PileKind.tableau).fold(0, (n, t) => n + t.cards.length);
+
+  @override
+  bool get won => _left == 0;
+
+  /// No column card can be played and the stock is empty.
+  bool get stuck =>
+      !won &&
+      pile('stock').isEmpty &&
+      !ofKind(
+        PileKind.tableau,
+      ).any((t) => t.top != null && _fits(t.top!, pile('waste').top));
+
+  @override
+  bool get isOver => won || resigned || stuck;
+
+  static bool _fits(Card c, Card? onto) =>
+      onto == null || (c.rank - onto.rank).abs() == 1;
+
+  @override
+  bool canPick(SolitairePile p, int index) =>
+      p.kind == PileKind.tableau && index == p.cards.length - 1;
+
+  @override
+  bool canDrop(List<Card> run, SolitairePile from, SolitairePile dest) =>
+      dest.kind == PileKind.waste &&
+      from.kind == PileKind.tableau &&
+      run.length == 1 &&
+      _fits(run.single, dest.top);
+
+  @override
+  int pointsFor(SolitairePile from, SolitairePile to, int n) =>
+      to.kind == PileKind.waste ? n : 0;
+
+  @override
+  List<MoveOption> extraMoves() => [
+    if (pile('stock').cards.isNotEmpty)
+      const MoveOption('draw', 'Turn a card', pile: 'stock'),
+  ];
+
+  @override
+  bool playExtra(String id) {
+    if (id != 'draw') return false;
+    final stock = pile('stock');
+    pile('waste').cards.add(stock.cards.removeLast());
+    stock.faceDown = stock.cards.length;
+    return true;
+  }
+
+  @override
+  void afterMove() {
+    if (won) {
+      score += 5 * pile('stock').cards.length;
+    } else if (stuck) {
+      finishedAt ??= clock();
+      addLog('No more moves: $_left cards left.');
+    }
+  }
+
+  @override
+  bool get canFinish => false;
+
+  @override
+  int? get finalScore => resigned || !isOver ? null : score;
+
+  @override
+  Map<String, Object?> viewExtra() => {'variant': 'golf', 'left': _left};
+}
+
+// ---------------------------------------------------------------------------
+
+/// Pyramid: 28 cards in a pyramid of seven rows, each row overlapping the
+/// one above, and a 24-card stock. Remove pairs of uncovered cards that add
+/// up to 13 (Jacks count 11, Queens 12) by dropping one on the other, and
+/// Kings on their own; the top of the waste can pair too. A card is
+/// uncovered once both cards overlapping it are gone. Turn the stock one
+/// card at a time, through it three times in all. Clear the pyramid to win.
+///
+/// Scoring: five points for each card removed, and a bonus for a win of
+/// 500 less a point per second, at least 0.
+class Pyramid extends SolitaireGame {
+  static const rows = 7;
+  static const size = rows * (rows + 1) ~/ 2;
+  static const passesAllowed = 3;
+  int passes = 1;
+
+  Pyramid(super.names, {super.random, super.clock}) {
+    piles.add(SolitairePile('stock', PileKind.stock));
+    piles.add(SolitairePile('waste', PileKind.waste));
+    piles.add(SolitairePile('done', PileKind.foundation));
+    final deck = shuffledDeck(random);
+    for (var k = 0; k < size; k++) {
+      piles.add(SolitairePile('p$k', PileKind.pyramid)..cards.add(deck[k]));
+    }
+    pile('stock').cards.addAll(deck.sublist(size));
+    pile('stock').faceDown = deck.length - size;
+  }
+
+  @override
+  String get gameId => 'pyramid';
+
+  /// Row and position in the row of pyramid place [k].
+  static (int, int) place(int k) {
+    var r = 0;
+    while ((r + 1) * (r + 2) ~/ 2 <= k) {
+      r++;
+    }
+    return (r, k - r * (r + 1) ~/ 2);
+  }
+
+  /// The two places overlapping place [k], or none on the bottom row.
+  static List<int> coveredBy(int k) {
+    final (r, j) = place(k);
+    if (r == rows - 1) return const [];
+    final below = (r + 1) * (r + 2) ~/ 2 + j;
+    return [below, below + 1];
+  }
+
+  bool uncovered(SolitairePile p) {
+    if (p.kind != PileKind.pyramid) return true;
+    final k = int.parse(p.id.substring(1));
+    return coveredBy(k).every((b) => pile('p$b').isEmpty);
+  }
+
+  @override
+  bool get won => ofKind(PileKind.pyramid).every((p) => p.isEmpty);
+
+  @override
+  bool canPick(SolitairePile p, int index) => switch (p.kind) {
+    PileKind.pyramid => p.cards.isNotEmpty && uncovered(p),
+    PileKind.waste => index == p.cards.length - 1,
+    _ => false,
+  };
+
+  @override
+  bool canDrop(List<Card> run, SolitairePile from, SolitairePile dest) {
+    if (run.length != 1) return false;
+    final c = run.single;
+    if (dest.kind == PileKind.foundation) return c.rank == 13;
+    if (dest.kind != PileKind.pyramid && dest.kind != PileKind.waste) {
+      return false;
+    }
+    final top = dest.top;
+    return top != null &&
+        canPick(dest, dest.cards.length - 1) &&
+        c.rank + top.rank == 13;
+  }
+
+  @override
+  void moveCards(SolitairePile from, int index, SolitairePile to) {
+    final done = pile('done');
+    done.cards.add(from.cards.removeLast());
+    if (to.kind != PileKind.foundation) done.cards.add(to.cards.removeLast());
+    score += 5 * (to.kind == PileKind.foundation ? 1 : 2);
+  }
+
+  /// No pair or King can be played and the stock can't be turned again.
+  bool get stuck {
+    if (won || extraMoves().isNotEmpty) return false;
+    for (final from in piles) {
+      final top = from.cards.length - 1;
+      if (top < 0 || !canPick(from, top)) continue;
+      for (final to in piles) {
+        if (!identical(to, from) && canDrop([from.top!], from, to)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  @override
+  bool get isOver => won || resigned || stuck;
+
+  @override
+  List<MoveOption> extraMoves() {
+    final stock = pile('stock'), waste = pile('waste');
+    return [
+      if (stock.cards.isNotEmpty)
+        const MoveOption('draw', 'Turn a card', pile: 'stock')
+      else if (waste.cards.isNotEmpty && passes < passesAllowed)
+        const MoveOption('recycle', 'Turn the waste over', pile: 'stock'),
+    ];
+  }
+
+  @override
+  bool playExtra(String id) {
+    final stock = pile('stock'), waste = pile('waste');
+    if (id == 'draw') {
+      waste.cards.add(stock.cards.removeLast());
+      stock.faceDown = stock.cards.length;
+      return true;
+    }
+    if (id == 'recycle') {
+      stock.cards.addAll(waste.cards.reversed);
+      waste.cards.clear();
+      stock.faceDown = stock.cards.length;
+      passes++;
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void afterMove() {
+    if (!won && stuck) {
+      finishedAt ??= clock();
+      addLog('No more moves.');
+    }
+  }
+
+  @override
+  Map<String, Object?> saveExtra() => {'passes': passes};
+
+  @override
+  void loadExtra(Map<String, Object?> e) => passes = e['passes'] as int;
+
+  @override
+  bool get canFinish => false;
+
+  @override
+  int? get finalScore => won ? score + max(0, 500 - seconds) : null;
+
+  @override
+  Map<String, Object?> viewExtra() => {
+    'variant': 'pyramid',
+    'passes': passes,
+    'passesAllowed': passesAllowed,
+  };
+}
+
+// ---------------------------------------------------------------------------
+
 /// A simple greedy player, used for tests and demos: foundations first,
 /// then moves that uncover a card, then the stock. Gives up when it stops
 /// making progress.
@@ -690,6 +1040,8 @@ class SolitaireBot extends Bot {
       if (to.cards.isEmpty && to.label == 'tableau') s -= m.index == 0 ? 20 : 2;
       if (to.label == 'cell') s -= 3;
       if (from.label == 'waste') s += 2;
+      // Golf plays onto the waste; Pyramid pairs onto a card.
+      if (to.label == 'waste' || to.label == 'pyramid') s += 5;
       // Moving a whole run between two columns gains nothing by itself.
       if (from.label == 'tableau' &&
           to.label == 'tableau' &&

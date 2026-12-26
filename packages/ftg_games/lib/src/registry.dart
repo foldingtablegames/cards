@@ -193,6 +193,21 @@ final Map<String, GameDefinition> gameRegistry = {
         create: (n, r) => Spider(n, suits: suits, random: r),
         bot: (_, _) => const SolitaireBot(),
       ),
+    GameDefinition(
+      info: gameInfo('yukon'),
+      create: (n, r) => Yukon(n, random: r),
+      bot: (_, _) => const SolitaireBot(),
+    ),
+    GameDefinition(
+      info: gameInfo('pyramid'),
+      create: (n, r) => Pyramid(n, random: r),
+      bot: (_, _) => const SolitaireBot(),
+    ),
+    GameDefinition(
+      info: gameInfo('golf-solitaire'),
+      create: (n, r) => Golf(n, random: r),
+      bot: (_, _) => const SolitaireBot(),
+    ),
   ])
     d.id: d,
 };

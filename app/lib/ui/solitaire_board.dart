@@ -73,8 +73,23 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
       null,
       'done',
     ],
+    'yukon' => [null, null, null, 'f0', 'f1', 'f2', 'f3'],
+    'golf' => ['stock', 'waste', null, null, null, null, null],
+    'pyramid' => ['stock', 'waste', null, null, null, null, 'done'],
     _ => ['stock', 'waste', null, 'f0', 'f1', 'f2', 'f3'],
   };
+
+  /// Variants whose empty columns take only a King.
+  bool get _kingsOnly => variant == 'klondike' || variant == 'yukon';
+
+  /// Variants that play cards onto the waste (Golf), or pair them with its
+  /// top card (Pyramid).
+  bool get _wasteTakes => variant == 'golf' || variant == 'pyramid';
+
+  List<String> get _pyramid => [
+    for (final p in view.piles)
+      if (p.label == 'pyramid') p.id,
+  ];
 
   List<MoveOption> _movesFrom(String pile, int index) => [
     for (final m in view.moves)
@@ -126,9 +141,12 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
         // Cards fit the width, and on a short screen (a phone on its side)
         // also the height: the top row and a fanned column must both fit
         // above the bar.
+        // The pyramid is five cards tall: its top card and six rows half
+        // a card apart, plus a whole card for the bottom row.
+        final tall = variant == 'pyramid' ? 5.0 : 3.4;
         final w = min(
           min(120.0, (box.maxWidth - 16 - gap * (cols - 1)) / cols),
-          max(24.0, (box.maxHeight - 8 - 16 - barH - 8) / 3.4 * cardAspect),
+          max(24.0, (box.maxHeight - 8 - 16 - barH - 8) / tall * cardAspect),
         );
         final h = w / cardAspect;
         final left = (box.maxWidth - (w * cols + gap * (cols - 1))) / 2;
@@ -152,6 +170,19 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
                 top: tableTop,
                 child: _column(tableau[i], w, h, columnH),
               ),
+            // Pyramid rows, top first, so each row overlaps the one above.
+            for (final (i, id) in _pyramid.indexed)
+              Builder(
+                builder: (context) {
+                  final (row, at) = _place(i);
+                  final rowW = (row + 1) * w + row * gap;
+                  return Positioned(
+                    left: (box.maxWidth - rowW) / 2 + at * (w + gap),
+                    top: tableTop + row * h * 0.5,
+                    child: _pyramidCard(id, w, h),
+                  );
+                },
+              ),
             Positioned(
               left: 0,
               right: 0,
@@ -165,29 +196,35 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
     );
   }
 
-  Widget _target(String id, double w, double h, Widget child) =>
-      DragTarget<_Drag>(
-        onWillAcceptWithDetails: (d) => _accepts(d.data, id),
-        onAcceptWithDetails: (d) => _drop(d.data, id),
-        builder: (context, candidates, _) => Container(
-          key: ValueKey('sol-$id'),
-          width: w,
-          height: h,
-          decoration: candidates.isEmpty
-              ? null
-              : BoxDecoration(
-                  borderRadius: BorderRadius.circular(w * 0.1),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0xCCFAF8F4),
-                      blurRadius: 12,
-                      spreadRadius: 2,
-                    ),
-                  ],
+  /// A drop zone keyed `sol-[id]` for pile [accept] (by default [id]).
+  Widget _target(
+    String id,
+    double w,
+    double h,
+    Widget child, {
+    String? accept,
+  }) => DragTarget<_Drag>(
+    onWillAcceptWithDetails: (d) => _accepts(d.data, accept ?? id),
+    onAcceptWithDetails: (d) => _drop(d.data, accept ?? id),
+    builder: (context, candidates, _) => Container(
+      key: ValueKey('sol-$id'),
+      width: w,
+      height: h,
+      decoration: candidates.isEmpty
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(w * 0.1),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0xCCFAF8F4),
+                  blurRadius: 12,
+                  spreadRadius: 2,
                 ),
-          child: child,
-        ),
-      );
+              ],
+            ),
+      child: child,
+    ),
+  );
 
   Widget _topPile(String id, double w, double h) {
     final p = view.pile(id);
@@ -199,7 +236,34 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
         onTap: _tapStock,
         child: p.count > 0
             ? CardBackView(width: w, label: label)
-            : EmptySlot(width: w, label: variant == 'klondike' ? '↻' : ''),
+            : EmptySlot(
+                width: w,
+                label: view.moves.any((m) => m.id == 'recycle') ? '↻' : '',
+              ),
+      );
+    }
+    if (id == 'done' && variant != 'spider') {
+      // Pyramid: the cards removed so far, with their count. Kings are
+      // dropped here.
+      return _target(
+        'done',
+        w,
+        h,
+        p.cards.isEmpty
+            ? EmptySlot(width: w, label: 'K')
+            : Stack(
+                children: [
+                  PlayingCardView(card: p.cards.last.card!, width: w),
+                  Positioned(
+                    right: 4,
+                    bottom: 4,
+                    child: Text(
+                      '${p.count}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
       );
     }
     if (id == 'done') {
@@ -231,8 +295,8 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
           ? min(3, p.cards.length)
           : min(1, p.cards.length);
       final step = w * 0.22;
-      return SizedBox(
-        key: const ValueKey('sol-waste'),
+      final waste = SizedBox(
+        key: _wasteTakes ? null : const ValueKey('sol-waste'),
         width: w,
         height: h,
         child: Stack(
@@ -249,6 +313,7 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
           ],
         ),
       );
+      return _wasteTakes ? _target(id, w, h, waste) : waste;
     }
     final empty = EmptySlot(
       width: w,
@@ -259,6 +324,26 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
       w,
       h,
       p.cards.isEmpty ? empty : _card(p, p.cards.length - 1, w, h, run: false),
+    );
+  }
+
+  /// Row and place in the row of the pyramid's [k]th card.
+  static (int, int) _place(int k) {
+    var r = 0;
+    while ((r + 1) * (r + 2) ~/ 2 <= k) {
+      r++;
+    }
+    return (r, k - r * (r + 1) ~/ 2);
+  }
+
+  /// One place in the pyramid. Every place keeps its spot when emptied.
+  Widget _pyramidCard(String id, double w, double h) {
+    final p = view.pile(id)!;
+    return _target(
+      id,
+      w,
+      h,
+      p.cards.isEmpty ? const SizedBox.shrink() : _card(p, 0, w, h, run: false),
     );
   }
 
@@ -287,8 +372,7 @@ class _SolitaireBoardState extends State<SolitaireBoard> {
       maxH,
       Stack(
         children: [
-          if (n == 0)
-            EmptySlot(width: w, label: variant == 'klondike' ? 'K' : ''),
+          if (n == 0) EmptySlot(width: w, label: _kingsOnly ? 'K' : ''),
           for (var i = 0; i < n; i++)
             Positioned(
               top: offsets[i],
