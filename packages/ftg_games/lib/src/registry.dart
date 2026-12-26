@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:ftg_core/ftg_core.dart';
 
+import 'acey_deucey.dart';
 import 'blackjack.dart';
 import 'bridge.dart';
 import 'canasta.dart';
@@ -169,6 +170,11 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('blackjack'),
       create: (n, r) => Blackjack(n, random: r),
       bot: (l, _) => BlackjackBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('acey-deucey'),
+      create: (n, r) => AceyDeucey(n, random: r),
+      bot: (l, _) => AceyDeuceyBot(l),
     ),
     GameDefinition(
       info: gameInfo('texas-holdem'),

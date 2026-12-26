@@ -2,6 +2,7 @@
 /// one to its catalog entry and computer players.
 library;
 
+export 'src/acey_deucey.dart';
 export 'src/blackjack.dart';
 export 'src/bridge.dart';
 export 'src/canasta.dart';
