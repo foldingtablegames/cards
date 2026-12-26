@@ -83,6 +83,15 @@ const gameCatalog = <GameInfo>[
     status: GameStatus.playable,
   ),
   GameInfo(
+    id: 'acey-deucey',
+    name: 'Acey Deucey',
+    blurb: 'Bet that the next card falls between two posts. Most chips wins.',
+    minPlayers: 2,
+    maxPlayers: 7,
+    defaultPlayers: 4,
+    status: GameStatus.playable,
+  ),
+  GameInfo(
     id: 'hearts',
     name: 'Hearts',
     blurb: 'Avoid hearts and the Queen of Spades, or shoot the moon.',
@@ -224,7 +233,8 @@ const solitaireVariants = <GameInfo>[
   GameInfo(
     id: 'klondike-1',
     name: 'Klondike (draw 1)',
-    blurb: 'The classic. Build up the foundations from Ace to King; turn one card at a time.',
+    blurb:
+        'The classic. Build up the foundations from Ace to King; turn one card at a time.',
     minPlayers: 1,
     maxPlayers: 1,
     status: GameStatus.playable,
