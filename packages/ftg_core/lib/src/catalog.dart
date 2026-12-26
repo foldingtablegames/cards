@@ -210,7 +210,7 @@ const gameCatalog = <GameInfo>[
   GameInfo(
     id: 'solitaire',
     name: 'Solitaire',
-    blurb: 'Klondike, FreeCell and Spider.',
+    blurb: 'Klondike, FreeCell, Spider, Yukon, Pyramid and Golf.',
     minPlayers: 1,
     maxPlayers: 1,
     status: GameStatus.playable,
@@ -224,7 +224,8 @@ const solitaireVariants = <GameInfo>[
   GameInfo(
     id: 'klondike-1',
     name: 'Klondike (draw 1)',
-    blurb: 'The classic. Build up the foundations from Ace to King; turn one card at a time.',
+    blurb:
+        'The classic. Build up the foundations from Ace to King; turn one card at a time.',
     minPlayers: 1,
     maxPlayers: 1,
     status: GameStatus.playable,
@@ -280,6 +281,42 @@ const solitaireVariants = <GameInfo>[
     id: 'spider-4',
     name: 'Spider (4 suits)',
     blurb: 'All four suits. For experts.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'yukon',
+    name: 'Yukon',
+    blurb:
+        'Klondike without a stock: every card is dealt, and any face-up card moves with the cards on top of it.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'pyramid',
+    name: 'Pyramid',
+    blurb:
+        'Pair uncovered cards that add up to 13, and clear the pyramid. Kings go on their own.',
+    minPlayers: 1,
+    maxPlayers: 1,
+    status: GameStatus.playable,
+    rating: RatingMode.highScore,
+    family: 'solitaire',
+    listed: false,
+  ),
+  GameInfo(
+    id: 'golf-solitaire',
+    name: 'Golf',
+    blurb:
+        'Play column cards one higher or lower than the waste, and clear all seven columns.',
     minPlayers: 1,
     maxPlayers: 1,
     status: GameStatus.playable,
