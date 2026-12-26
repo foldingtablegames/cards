@@ -9,6 +9,7 @@ import '../services/profile.dart';
 import '../services/server.dart';
 import '../session/local_session.dart';
 import '../session/online_session.dart';
+import 'blackjack_house_rules.dart';
 import 'gin_house_rules.dart';
 import 'guide_links.dart';
 import 'leaderboard.dart';
@@ -34,6 +35,10 @@ class _GameScreenState extends State<GameScreen> {
   /// Gin Rummy's house rules, loaded from last time.
   GameRules? _ginRules;
 
+  /// Blackjack's house rules (decks and shuffling, #49), as options;
+  /// empty for standard rules.
+  Map<String, Object?> _blackjackRules = const {};
+
   /// Poker computer players' styles: the server's, and any seats tweaked in
   /// the development-only editor (#96).
   PlayStyleBook _styleBook = PlayStyleBook.builtIn;
@@ -50,9 +55,14 @@ class _GameScreenState extends State<GameScreen> {
   GameDefinition get _def => gameRegistry[widget.game.id]!;
 
   bool get _isGin => widget.game.id == 'gin-rummy';
+  bool get _isBlackjack => widget.game.id == 'blackjack';
+
+  /// Games with house rules on this page.
+  bool get _hasHouseRules => _isGin || _isBlackjack;
 
   /// House rules to play with, or null for standard rules.
   Map<String, Object?>? get _options {
+    if (_isBlackjack) return _blackjackRules.isEmpty ? null : _blackjackRules;
     final r = _ginRules;
     if (!_isGin || r == null || r == GameRules.standard) return null;
     return r.toJson();
@@ -64,6 +74,11 @@ class _GameScreenState extends State<GameScreen> {
     if (_isGin) {
       loadGinRules().then((r) {
         if (mounted) setState(() => _ginRules = r);
+      });
+    }
+    if (_isBlackjack) {
+      loadBlackjackRules().then((r) {
+        if (mounted) setState(() => _blackjackRules = r);
       });
     }
     if (_def.usesPlayStyles) {
@@ -78,9 +93,16 @@ class _GameScreenState extends State<GameScreen> {
     saveGinRules(r);
   }
 
+  void _setBlackjackRules(Map<String, Object?> o) {
+    setState(() => _blackjackRules = o);
+    saveBlackjackRules(o);
+  }
+
   Widget _houseRules(BuildContext context) {
     final r = _ginRules ?? GameRules.standard;
-    final changed = describeHouseRules(r);
+    final changed = _isBlackjack
+        ? Blackjack.describeOptions(_blackjackRules)
+        : describeHouseRules(r);
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: ExpansionTile(
@@ -92,7 +114,15 @@ class _GameScreenState extends State<GameScreen> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        children: [GinHouseRules(rules: r, onChanged: _setGinRules)],
+        children: [
+          if (_isBlackjack)
+            BlackjackHouseRules(
+              options: _blackjackRules,
+              onChanged: _setBlackjackRules,
+            )
+          else
+            GinHouseRules(rules: r, onChanged: _setGinRules),
+        ],
       ),
     );
   }
@@ -197,7 +227,7 @@ class _GameScreenState extends State<GameScreen> {
                       onSelectionChanged: (s) =>
                           setState(() => _level = s.first),
                     ),
-                    if (_isGin) _houseRules(context),
+                    if (_hasHouseRules) _houseRules(context),
                     if (_def.usesPlayStyles && BuildInfo.isPreRelease)
                       _playStyles(context),
                     const SizedBox(height: 20),
@@ -272,7 +302,7 @@ class _GameScreenState extends State<GameScreen> {
                     Text(
                       'Hosting gives you a code and link to share. Seats nobody takes are filled with computer players. '
                       'Quick matches pair you with players near your skill and count toward your rating.'
-                      '${_isGin ? ' Your house rules apply to games against the computer and tables you host; quick matches use standard rules.' : ''}',
+                      '${_hasHouseRules ? ' Your house rules apply to games against the computer and tables you host; quick matches use standard rules.' : ''}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

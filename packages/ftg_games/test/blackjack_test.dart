@@ -173,6 +173,84 @@ void main() {
     });
   });
 
+  group('Blackjack house rules', () {
+    Blackjack withRules(Map<String, Object?> o, {int players = 1}) =>
+        Blackjack.fromOptions(
+          [for (var i = 0; i < players; i++) 'P$i'],
+          Random(1),
+          o,
+        );
+
+    /// Plays one round: everyone bets 10 and stands.
+    void round(Blackjack g) {
+      for (final s in List.of(g.awaiting)) {
+        g.play(s, 'bet:10');
+      }
+      while (!g.betting && !g.isOver) {
+        final s = g.awaiting.first;
+        g.play(s, 'stand');
+      }
+    }
+
+    test('a shoe of several decks', () {
+      final g = withRules({'decks': 6});
+      expect(g.decks, 6);
+      expect(g.shoe, hasLength(312));
+      expect(g.shoe.where((c) => c == Card.parse('7H')), hasLength(6));
+      expect(g.options, {'decks': 6});
+    });
+
+    test('refuses house rules out of range', () {
+      expect(() => withRules({'decks': 3}), throwsArgumentError);
+      expect(() => withRules({'decks': '6'}), throwsArgumentError);
+      expect(() => withRules({'shuffle': 'never'}), throwsArgumentError);
+    });
+
+    test('shuffling every hand puts every card back before each deal', () {
+      final g = withRules({'decks': 2, 'shuffle': 'everyHand'}, players: 2);
+      for (var i = 0; i < 4; i++) {
+        round(g);
+        for (final s in List.of(g.awaiting)) {
+          g.play(s, 'bet:10');
+        }
+        expect(g.discards, isEmpty, reason: 'round ${i + 2}');
+        while (!g.betting && !g.isOver) {
+          g.play(g.awaiting.first, 'stand');
+        }
+      }
+    });
+
+    test('the cut card shuffles three quarters of the way through', () {
+      final g = Blackjack(
+        ['A', 'B', 'C'],
+        random: Random(1),
+        decks: 2,
+        shuffle: BlackjackShuffle.cutCard,
+        rounds: 30,
+      );
+      var shuffled = false;
+      for (var i = 0; i < 29 && !g.isOver; i++) {
+        final before = g.discards.length;
+        round(g);
+        if (g.discards.length < before) {
+          // The table's cards join the discards before the deal.
+          expect(before, greaterThanOrEqualTo(60));
+          shuffled = true;
+        }
+      }
+      expect(shuffled, isTrue);
+    });
+
+    test('names the rules that differ from standard', () {
+      expect(Blackjack.describeOptions(const {}), isEmpty);
+      expect(
+        Blackjack.describeOptions(const {'decks': 6, 'shuffle': 'cutCard'}),
+        ['6 decks', 'shuffled at the cut card'],
+      );
+      expect(gameRegistry['blackjack']!.hasOptions, isTrue);
+    });
+  });
+
   group('Blackjack computer players', () {
     test('basic strategy', () {
       String move(String hand, int up) =>
