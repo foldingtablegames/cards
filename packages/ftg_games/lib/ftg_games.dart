@@ -5,6 +5,7 @@ library;
 export 'src/blackjack.dart';
 export 'src/bridge.dart';
 export 'src/canasta.dart';
+export 'src/cheat.dart';
 export 'src/crazy_eights.dart';
 export 'src/cribbage.dart';
 export 'src/euchre.dart';
