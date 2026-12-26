@@ -79,6 +79,8 @@ TrueSkill, Glicko-2 and Elo rating systems. Folding Table uses its TrueSkill imp
 | [pointycastle](https://pub.dev/packages/pointycastle) | A Dart library implementing cryptographic algorithms, modeled on Bouncy Castle. Checks passkey signatures (ECDSA P-256 and RSA). | Server | MIT | <https://github.com/bcgit/pc-dart> |
 | [mailer](https://pub.dev/packages/mailer) | Compose and send emails from Dart. Sends optional account recovery links over SMTP. | Server | MIT | <https://github.com/dart-mailer/mailer> |
 | [qr_flutter](https://pub.dev/packages/qr_flutter) | QR code rendering as a Flutter widget. Shows the code for linking another device. | App | BSD-3-Clause | <https://github.com/theyakka/qr.flutter> |
+| [url_launcher](https://pub.dev/packages/url_launcher) | Flutter plugin for launching a URL. Opens outside links in the browser. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher> |
+| [flutter_svg](https://pub.dev/packages/flutter_svg) | An SVG rendering and widget library for Flutter. Draws the logo and header icons. | App | MIT | <https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg> |
 | [test](https://pub.dev/packages/test) | A full featured library for writing and running Dart tests across platforms. | Server | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test> |
 | [lints](https://pub.dev/packages/lints) | Official Dart lint rules. Defines the 'core' and 'recommended' set of lints suggested by the Dart team. | App & Server | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/lints> |
 | [flutter_lints](https://pub.dev/packages/flutter_lints) | Recommended lints for Flutter apps, packages, and plugins to encourage good coding practices. | App | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/flutter_lints> |
@@ -129,9 +131,11 @@ These packages come in as dependencies of the packages above.
 | [objective_c](https://pub.dev/packages/objective_c) | BSD-3-Clause | <https://github.com/dart-lang/native/tree/main/pkgs/objective_c> |
 | [package_config](https://pub.dev/packages/package_config) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/package_config> |
 | [path](https://pub.dev/packages/path) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/path> |
+| [path_parsing](https://pub.dev/packages/path_parsing) | MIT | <https://github.com/flutter/packages/tree/main/third_party/packages/path_parsing> |
 | [path_provider_linux](https://pub.dev/packages/path_provider_linux) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_linux> |
 | [path_provider_platform_interface](https://pub.dev/packages/path_provider_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_platform_interface> |
 | [path_provider_windows](https://pub.dev/packages/path_provider_windows) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/path_provider/path_provider_windows> |
+| [petitparser](https://pub.dev/packages/petitparser) | MIT | <https://github.com/petitparser/dart-petitparser> |
 | [platform](https://pub.dev/packages/platform) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/platform> |
 | [plugin_platform_interface](https://pub.dev/packages/plugin_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/plugin_platform_interface> |
 | [pool](https://pub.dev/packages/pool) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/pool> |
@@ -155,6 +159,16 @@ These packages come in as dependencies of the packages above.
 | [test_api](https://pub.dev/packages/test_api) | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test_api> |
 | [test_core](https://pub.dev/packages/test_core) | BSD-3-Clause | <https://github.com/dart-lang/test/tree/master/pkgs/test_core> |
 | [typed_data](https://pub.dev/packages/typed_data) | BSD-3-Clause | <https://github.com/dart-lang/core/tree/main/pkgs/typed_data> |
+| [url_launcher_android](https://pub.dev/packages/url_launcher_android) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_android> |
+| [url_launcher_ios](https://pub.dev/packages/url_launcher_ios) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_ios> |
+| [url_launcher_linux](https://pub.dev/packages/url_launcher_linux) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_linux> |
+| [url_launcher_macos](https://pub.dev/packages/url_launcher_macos) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_macos> |
+| [url_launcher_platform_interface](https://pub.dev/packages/url_launcher_platform_interface) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_platform_interface> |
+| [url_launcher_web](https://pub.dev/packages/url_launcher_web) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_web> |
+| [url_launcher_windows](https://pub.dev/packages/url_launcher_windows) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/url_launcher/url_launcher_windows> |
+| [vector_graphics](https://pub.dev/packages/vector_graphics) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/vector_graphics> |
+| [vector_graphics_codec](https://pub.dev/packages/vector_graphics_codec) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/vector_graphics_codec> |
+| [vector_graphics_compiler](https://pub.dev/packages/vector_graphics_compiler) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/vector_graphics_compiler> |
 | [vector_math](https://pub.dev/packages/vector_math) | BSD-3-Clause | <https://github.com/flutter/core-packages/tree/main/packages/vector_math> |
 | [vm_service](https://pub.dev/packages/vm_service) | BSD-3-Clause | <https://github.com/dart-lang/sdk/tree/main/pkg/vm_service> |
 | [watcher](https://pub.dev/packages/watcher) | BSD-3-Clause | <https://github.com/dart-lang/tools/tree/main/pkgs/watcher> |
@@ -162,7 +176,21 @@ These packages come in as dependencies of the packages above.
 | [web_socket](https://pub.dev/packages/web_socket) | BSD-3-Clause | <https://github.com/dart-lang/http/tree/master/pkgs/web_socket> |
 | [webkit_inspection_protocol](https://pub.dev/packages/webkit_inspection_protocol) | BSD-3-Clause | <https://github.com/google/webkit_inspection_protocol.dart> |
 | [xdg_directories](https://pub.dev/packages/xdg_directories) | BSD-3-Clause | <https://github.com/flutter/packages/tree/main/packages/xdg_directories> |
+| [xml](https://pub.dev/packages/xml) | MIT | <https://github.com/renggli/dart-xml> |
 | [yaml](https://pub.dev/packages/yaml) | MIT | <https://github.com/dart-lang/tools/tree/main/pkgs/yaml> |
+
+## Android app
+
+The Android app adds these libraries through the Flutter plugins above. All
+of them are free software; none comes from Google Play services or Firebase,
+which keeps the F-Droid build (`--flavor fdroid`) free of closed code.
+
+| Project | What it is | License | Website / repository |
+| --- | --- | --- | --- |
+| [Flutter Android embedding](https://github.com/flutter/flutter/tree/master/engine/src/flutter/shell/platform/android) | Runs the Flutter app inside an Android activity | BSD-3-Clause | <https://github.com/flutter/flutter> |
+| [AndroidX](https://developer.android.com/jetpack/androidx) (core, annotation, browser, datastore, preference) | Android support libraries used by `url_launcher` and `shared_preferences` | Apache-2.0 | <https://android.googlesource.com/platform/frameworks/support> |
+| [Kotlin standard library](https://kotlinlang.org/) | Runtime for the Kotlin code in the Android plugins | Apache-2.0 | <https://github.com/JetBrains/kotlin> |
+| [Android Gradle Plugin](https://developer.android.com/build) and [Gradle](https://gradle.org/) | Build the Android app | Apache-2.0 | <https://github.com/gradle/gradle> |
 
 ## Hosting, build and deployment tools
 
@@ -173,6 +201,7 @@ These packages come in as dependencies of the packages above.
 | [Flutter](https://flutter.dev/) | Builds the web app in the `Dockerfile` | BSD-3-Clause | <https://github.com/flutter/flutter> |
 | [Debian](https://www.debian.org/) | Base image for the server container | Various free licenses ([DFSG](https://www.debian.org/social_contract#guidelines)) | <https://salsa.debian.org/> |
 | [subosito/flutter-action](https://github.com/subosito/flutter-action) | Installs Flutter in GitHub Actions | MIT | <https://github.com/subosito/flutter-action> |
+| [actions/setup-java](https://github.com/actions/setup-java) | Installs Java for the Android build in GitHub Actions | MIT | <https://github.com/actions/setup-java> |
 | [actions/checkout](https://github.com/actions/checkout), [upload-pages-artifact](https://github.com/actions/upload-pages-artifact), [deploy-pages](https://github.com/actions/deploy-pages) | Build and publish the site with GitHub Actions | MIT | <https://github.com/actions> |
 
 ## Brand fonts and tools

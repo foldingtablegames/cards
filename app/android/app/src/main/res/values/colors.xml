@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colours (assets/brand/tokens). -->
+<resources>
+    <color name="ic_launcher_background">#F1EEE7</color>
+    <color name="paper">#F1EEE7</color>
+    <color name="ink">#1F1E1C</color>
+</resources>
