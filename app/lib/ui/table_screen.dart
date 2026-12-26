@@ -45,6 +45,9 @@ String seatLine(SeatView me) => [
 ].join(' · ');
 
 class _TableScreenState extends State<TableScreen> {
+  /// The table's sizes, kept for the whole game at one window size.
+  final _metrics = _MetricsCache();
+
   @override
   void dispose() {
     if (widget.ownsSession) widget.session.dispose();
@@ -117,7 +120,11 @@ class _TableScreenState extends State<TableScreen> {
                             onMove: widget.session.play,
                           )
                         else
-                          _Table(view: view, onMove: widget.session.play),
+                          _Table(
+                            view: view,
+                            onMove: widget.session.play,
+                            metrics: _metrics,
+                          ),
                         if (view.over) _gameOver(context, view, style),
                       ],
                     ),
@@ -282,6 +289,21 @@ class _ScoreTable extends StatelessWidget {
 ///
 /// Every line of text gets a box tall enough for its font at the current
 /// text size, so labels are never cut off at the top or bottom.
+/// Keeps a table's [_Metrics] while the window, the players, the text size
+/// and the scoring board stay the same, so the table doesn't shift mid-game.
+class _MetricsCache {
+  Object? _key;
+  _Metrics? _metrics;
+
+  _Metrics get(Object key, _Metrics Function() fit) {
+    if (_metrics == null || key != _key) {
+      _key = key;
+      _metrics = fit();
+    }
+    return _metrics!;
+  }
+}
+
 class _Metrics {
   final double cardW;
   final double seatW;
@@ -582,8 +604,13 @@ Widget _fitLine(String text, TextStyle style, {TextAlign? align}) => FittedBox(
 class _Table extends StatelessWidget {
   final TableView view;
   final void Function(String) onMove;
+  final _MetricsCache metrics;
 
-  const _Table({required this.view, required this.onMove});
+  const _Table({
+    required this.view,
+    required this.onMove,
+    required this.metrics,
+  });
 
   List<MoveOption> _movesForCard(Card c) => [
     for (final m in view.moves)
@@ -639,24 +666,32 @@ class _Table extends StatelessWidget {
           for (final p in view.piles)
             if (p.owner == null) p,
         ];
-        final m = _Metrics.fit(
-          box,
-          others.length,
-          view.seatPileCards,
-          MediaQuery.textScalerOf(context).scale(14) / 14,
-          boardH: board == null ? 0 : PegBoard.heightFor(board),
-          // Only piles that keep their size through a game count, so the
-          // table never shifts when one appears (Gin Rummy's melds at the
-          // end of a hand); those piles size to the room left.
-          middleFits: (m, room, w) => middleFits(
-            [
-              for (final p in shared)
-                if (p.layout == PileLayout.stack || p.capacity != null) p,
-            ],
-            board == null ? null : Size(m.boardW, m.boardH),
-            m.lineH,
-            room,
-            w,
+        final text = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final boardH = board == null ? 0.0 : PegBoard.heightFor(board);
+        // Sized once per window size: a pile that turns up mid-game (a
+        // ninth Canasta meld) scrolls in the middle rather than shrinking
+        // your hand and moving everything below it.
+        final m = metrics.get(
+          (box, others.length, view.seatPileCards, text, boardH),
+          () => _Metrics.fit(
+            box,
+            others.length,
+            view.seatPileCards,
+            text,
+            boardH: boardH,
+            // Only piles that keep their size through a game count, so the
+            // table never shifts when one appears (Gin Rummy's melds at the
+            // end of a hand); those piles size to the room left.
+            middleFits: (m, room, w) => middleFits(
+              [
+                for (final p in shared)
+                  if (p.layout == PileLayout.stack || p.capacity != null) p,
+              ],
+              board == null ? null : Size(m.boardW, m.boardH),
+              m.lineH,
+              room,
+              w,
+            ),
           ),
         );
         // Only if the table can't fit even at its smallest does it scroll,

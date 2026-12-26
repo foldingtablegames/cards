@@ -20,6 +20,46 @@ void main() {
     'phone on its side': Size(844, 340),
     'laptop': Size(1366, 657),
   };
+  // A side's melds can outgrow the eight slots Canasta reserves; the extra
+  // pile must scroll in the middle, not shrink the hand and move the status
+  // line (this deal makes a tenth meld at step 37).
+  testWidgets('Canasta: an extra meld pile moves nothing', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final def = gameRegistry['canasta']!;
+    final session = LocalSession(
+      def,
+      players: 4,
+      level: BotLevel.normal,
+      playerName: 'Me',
+      botDelay: const Duration(milliseconds: 1),
+      random: Random(15),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TableScreen(session: session, title: def.info.name),
+      ),
+    );
+    await tester.pump();
+    Rect status() => tester.getRect(find.byKey(const ValueKey('status')));
+    final first = status();
+    final piles = session.view!.piles.length;
+    final rng = Random(3);
+    for (var i = 0; i < 60 && !session.view!.over; i++) {
+      await tester.pump(const Duration(milliseconds: 5));
+      final v = session.view!;
+      if (v.moves.isNotEmpty) {
+        session.play(def.bot(BotLevel.normal, 0).choose(v, rng));
+        await tester.pump();
+      }
+      expect(status(), first, reason: 'status moved at step $i');
+    }
+    expect(session.view!.piles.length, greaterThan(piles));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   for (final def in gameRegistry.values) {
     for (final e in screens.entries) {
       testWidgets('${def.info.name} (${e.key}): layout stays put', (
@@ -36,6 +76,8 @@ void main() {
           level: BotLevel.normal,
           playerName: 'Me',
           botDelay: const Duration(milliseconds: 1),
+          // A fixed deal, so a failure can be replayed.
+          random: Random(11),
         );
         await tester.pumpWidget(
           MaterialApp(
