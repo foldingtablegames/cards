@@ -26,7 +26,7 @@ class LocalSession extends GameSession {
   /// Each computer seat's play style, for games that use them (poker).
   final SeatStyles? styles;
   final Duration botDelay;
-  final Random _random = Random();
+  final Random _random;
   late CardGame game;
   TableView? _view;
   String? _error;
@@ -52,7 +52,8 @@ class LocalSession extends GameSession {
     this.options,
     this.styles,
     this.botDelay = const Duration(milliseconds: 700),
-  }) {
+    Random? random,
+  }) : _random = random ?? Random() {
     _newGame();
   }
 
