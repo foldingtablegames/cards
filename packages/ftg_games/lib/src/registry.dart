@@ -10,6 +10,7 @@ import 'cribbage.dart';
 import 'euchre.dart';
 import 'gin_rummy.dart';
 import 'go_fish.dart';
+import 'golf.dart';
 import 'hearts.dart';
 import 'kings_corner.dart';
 import 'meld.dart';
@@ -99,6 +100,11 @@ final Map<String, GameDefinition> gameRegistry = {
       info: gameInfo('go-fish'),
       create: (n, r) => GoFish(n, random: r),
       bot: (l, _) => GoFishBot(l),
+    ),
+    GameDefinition(
+      info: gameInfo('golf'),
+      create: (n, r) => SixCardGolf(n, random: r),
+      bot: (l, _) => SixCardGolfBot(l),
     ),
     GameDefinition(
       info: gameInfo('old-maid'),

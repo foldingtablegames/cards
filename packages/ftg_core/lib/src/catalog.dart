@@ -83,6 +83,16 @@ const gameCatalog = <GameInfo>[
     status: GameStatus.playable,
   ),
   GameInfo(
+    id: 'golf',
+    name: 'Golf',
+    blurb:
+        'Six cards each, mostly face down. Swap in low cards and pairs; lowest score after nine holes wins.',
+    minPlayers: 2,
+    maxPlayers: 6,
+    defaultPlayers: 4,
+    status: GameStatus.playable,
+  ),
+  GameInfo(
     id: 'hearts',
     name: 'Hearts',
     blurb: 'Avoid hearts and the Queen of Spades, or shoot the moon.',
@@ -224,7 +234,8 @@ const solitaireVariants = <GameInfo>[
   GameInfo(
     id: 'klondike-1',
     name: 'Klondike (draw 1)',
-    blurb: 'The classic. Build up the foundations from Ace to King; turn one card at a time.',
+    blurb:
+        'The classic. Build up the foundations from Ace to King; turn one card at a time.',
     minPlayers: 1,
     maxPlayers: 1,
     status: GameStatus.playable,
