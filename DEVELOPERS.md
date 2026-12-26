@@ -20,9 +20,22 @@ To change those pages, edit the Markdown in the
 
 ## Before you open a pull request
 
-Open pull requests against the open `staging/vX.Y.Z` branch, **not `main`**.
+Each upcoming version has a development branch, `develop/vX.Y.Z`. Its
+target issues are in the matching
+[milestone](https://github.com/foldingtablegames/cards/milestones).
+
+1. Branch from the version's develop branch, naming the branch
+   `develop/vX.Y.Z-<feature>`, for example `develop/v0.5.0-pyramid`.
+   (Git cannot hold `develop/v0.5.0/pyramid` beside a branch named
+   `develop/v0.5.0`, so the feature name follows a hyphen.)
+2. Open the pull request against `develop/vX.Y.Z`, **not `staging/…` or
+   `main`**, and link its issue.
+
+When a version is ready, its develop branch merges into `staging/vX.Y.Z`
+for release candidates. Fixes found while testing a candidate go straight
+into `staging/vX.Y.Z`.
 [Branches and releases](https://foldingtable.games/developers/releases.html)
-explains why.
+explains the whole path.
 
 ## Quick commands
 
